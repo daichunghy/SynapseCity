@@ -53,18 +53,9 @@ Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4). Recorded 2026
 
 ## Architecture
 
-```text
-Browser / Android App
-   │
-   ▼
-apps/gateway (:8085 host -> :8080 container, Rust/Axum)
-   ├──► apps/city-service (:8083, Rust/Axum domain backend)
-   ├──► apps/console (React public map, incident reporting & API docs)
-   └──► apps/contribution-service + apps/contribution-console (community GIS portal)
-   │
-   ▼  HTTPS (@synapsedx/capabilities)
-SynapseDX (Tier 2) ──► SynapseOne (Tier 1)
-```
+<p align="center">
+  <img src="docs/screenshots/architecture-light.png" width="100%" alt="SynapseCity Tier-3 Urban Infrastructure Architecture">
+</p>
 
 > **Product Boundary:** SynapseCity owns physical urban infrastructure only. Emergency hazards, EOPs, responder dispatch, SITREPs, and the public hazard map live in its sibling product, [SynapseCitySOS](https://github.com/vku-open-source-2026/SynapseCitySOS). See [PRODUCT_BOUNDARY.md](PRODUCT_BOUNDARY.md).
 
