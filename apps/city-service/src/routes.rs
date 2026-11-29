@@ -3244,7 +3244,12 @@ async fn incidents_create(ctx: &Ctx<'_>) -> ApiResult<Response> {
     );
     incident.insert(
         "status".into(),
-        json!(web::string_field(&body, "status").unwrap_or_else(|| "open".into())),
+        json!(web::string_field(&body, "status").unwrap_or_else(|| "reported".into())),
+    );
+    incident.insert(
+        "ai_verification_status".into(),
+        json!(web::string_field(&body, "ai_verification_status")
+            .unwrap_or_else(|| "pending".into())),
     );
     incident.insert(
         "occurredAt".into(),
@@ -3546,10 +3551,13 @@ async fn incidents_action(ctx: &Ctx<'_>, id: &str, action: &str) -> ApiResult<Re
         }
         "reject" => {
             let reason = web::string_field(&body, "reason")
+                .or_else(|| web::string_field(&body, "notes"))
                 .or_else(|| ctx.query.get("reason").cloned())
+                .or_else(|| ctx.query.get("notes").cloned())
                 .unwrap_or_default();
             let mut patch = Map::new();
-            patch.insert("status".into(), json!("closed"));
+            patch.insert("status".into(), json!("rejected"));
+            patch.insert("ai_verification_status".into(), json!("rejected"));
             patch.insert("resolution_type".into(), json!("not_an_issue"));
             patch.insert("resolution_notes".into(), json!(reason));
             patch.insert("resolved_at".into(), json!(now));
@@ -3604,14 +3612,30 @@ async fn incidents_action(ctx: &Ctx<'_>, id: &str, action: &str) -> ApiResult<Re
             Ok(web::json_response(Value::Object(updated)))
         }
         "verify" => {
+            let notes = web::string_field(&body, "notes")
+                .or_else(|| ctx.query.get("notes").cloned())
+                .unwrap_or_default();
+            let current_status = existing
+                .get("status")
+                .and_then(Value::as_str)
+                .unwrap_or("reported")
+                .to_lowercase();
             let mut patch = Map::new();
             patch.insert("ai_verification_status".into(), json!("verified"));
             patch.insert("ai_confidence_score".into(), json!(1));
             patch.insert(
                 "ai_verification_reason".into(),
-                json!("verified_by_city_operator"),
+                json!(if notes.is_empty() {
+                    "verified_by_city_operator".to_string()
+                } else {
+                    notes
+                }),
             );
             patch.insert("ai_verified_at".into(), json!(now));
+            if current_status == "reported" || current_status == "open" {
+                patch.insert("status".into(), json!("acknowledged"));
+                patch.insert("acknowledged_at".into(), json!(now));
+            }
             let updated = update_incident(ctx, id, patch).await?;
             Ok(web::json_response(Value::Object(updated)))
         }
@@ -7018,6 +7042,7 @@ async fn public_incident_create(ctx: &Ctx<'_>) -> ApiResult<Response> {
         json!(web::string_field(&body, "severity").unwrap_or_else(|| "medium".into())),
     );
     incident.insert("status".into(), json!("reported"));
+    incident.insert("ai_verification_status".into(), json!("pending"));
     incident.insert("reporter_type".into(), json!("citizen"));
     incident.insert("reported_by".into(), json!("anonymous"));
     incident.insert("reported_via".into(), json!("web"));
@@ -8329,6 +8354,8 @@ mod route_tests {
         .await;
         assert_eq!(status, StatusCode::CREATED);
         assert_eq!(body["title"], "Broken pump");
+        assert_eq!(body["status"], "reported");
+        assert_eq!(body["ai_verification_status"], "pending");
         assert_eq!(body["reporter_type"], "citizen");
         assert!(body["edit_token"]
             .as_str()

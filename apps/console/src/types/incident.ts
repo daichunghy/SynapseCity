@@ -2,13 +2,15 @@
 // SPDX-FileCopyrightText: 2026 VKU.VIC
 export type IncidentStatus =
     | "reported"
+    | "open"
     | "acknowledged"
     | "assigned"
     | "investigating"
     | "in_progress"
     | "waiting_approval"
     | "resolved"
-    | "closed";
+    | "closed"
+    | "rejected";
 export type IncidentSeverity = "low" | "medium" | "high" | "critical";
 export type IncidentCategory =
     | "damage"
@@ -73,15 +75,27 @@ export interface Incident {
   upvotes: number;
   comments: IncidentComment[];
   reported_at?: string;
+  acknowledged_at?: string;
+  closed_at?: string;
   created_at: string;
   updated_at: string;
   // Merge/Related incidents
   merged_reporter_ids?: string[];
   related_incidents?: string[];
-  // AI Verification
-  ai_verification_status?: 'pending' | 'verified' | 'to_be_verified' | 'failed';
+  // AI Verification & Synapse Decision Engine Triage
+  ai_verification_status?:
+    | 'pending'
+    | 'suggested_approve'
+    | 'suggested_reject'
+    | 'verified'
+    | 'rejected'
+    | 'to_be_verified'
+    | 'failed';
+  ai_suggested_action?: 'approve' | 'reject';
   ai_confidence_score?: number;
   ai_verification_reason?: string;
+  ai_decision_model?: string;
+  ai_triaged_at?: string;
   ai_verified_at?: string;
   /** Returned once to the anonymous creator, never by public reads. */
   edit_token?: string;

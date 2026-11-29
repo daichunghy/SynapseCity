@@ -286,5 +286,18 @@
       "status": "source_ready",
       "credentialRef": "synapsedx-organization"
     }
+  ],
+  "cronWorkflows": [
+    {
+      "operation": "incidents.spamTriage",
+      "workflow": "city-incident-spam-triage",
+      "file": "plugins/workflows/city-incident-spam-triage.workflow.json",
+      "dataset": "city-incidents",
+      "method": "PATCH",
+      "resource": "incidents",
+      "schedule": "*/1 * * * *",
+      "decisionModel": "synapse-decision-engine",
+      "status": "source_ready"
+    }
   ]
 }

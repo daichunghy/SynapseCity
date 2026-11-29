@@ -1,0 +1,262 @@
+{
+  "name": "city-incident-spam-triage",
+  "nodes": [
+    {
+      "id": "cron-trigger",
+      "name": "Cron schedule",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        180,
+        300
+      ],
+      "parameters": {
+        "cronExpression": "*/1 * * * *"
+      }
+    },
+    {
+      "id": "fetch-incidents",
+      "name": "Fetch city incidents",
+      "type": "httpRequest",
+      "typeVersion": 4,
+      "position": [
+        400,
+        300
+      ],
+      "parameters": {
+        "url": "https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records/query",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "auth": {
+          "credentialRef": "synapsedx-organization",
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
+        },
+        "body": {
+          "orderBy": {
+            "field": "createdAt",
+            "direction": "desc"
+          },
+          "limit": 100
+        },
+        "timeoutMs": 15000
+      }
+    },
+    {
+      "id": "select-unverified",
+      "name": "Select next unverified incident",
+      "type": "code",
+      "typeVersion": 2,
+      "position": [
+        620,
+        300
+      ],
+      "parameters": {
+        "code": "const response = $input || {};\nconst body = response.body && typeof response.body === 'object' ? response.body : response;\nconst items = Array.isArray(body.items) ? body.items : [];\nconst candidate = items.find((entry) => {\n  const d = entry && typeof entry.data === 'object' && entry.data ? entry.data : null;\n  if (!d) return false;\n  const status = String(d.status || 'reported').toLowerCase();\n  if (!['reported', 'open'].includes(status)) return false;\n  const aiStatus = String(d.ai_verification_status || 'pending').toLowerCase();\n  return !aiStatus || aiStatus === 'pending' || aiStatus === 'to_be_verified';\n});\nif (!candidate || !Number.isInteger(candidate.version)) {\n  return { hasCandidate: false, scanned: items.length };\n}\nconst d = candidate.data || {};\nconst recordId = String(candidate.id || d.id || d.incidentId || '');\nif (!recordId) return { hasCandidate: false, scanned: items.length };\nconst addr = d.location && typeof d.location === 'object' ? String(d.location.address || '') : '';\nconst photos = Array.isArray(d.photos) ? d.photos.length : 0;\nconst triageInput = [\n  'Title: ' + String(d.title || ''),\n  'Category: ' + String(d.category || 'other'),\n  'Severity: ' + String(d.severity || 'medium'),\n  'Description: ' + String(d.description || ''),\n  'Address: ' + (addr || 'N/A'),\n  'Photos attached: ' + String(photos),\n  'Source: ' + String(d.source || 'public'),\n].join('\\n');\nreturn {\n  hasCandidate: true,\n  scanned: items.length,\n  recordId,\n  encodedId: encodeURIComponent(recordId),\n  version: candidate.version,\n  recordData: d,\n  triageInput,\n};"
+      }
+    },
+    {
+      "id": "if-candidate",
+      "name": "Has unverified incident?",
+      "type": "if",
+      "typeVersion": 1,
+      "position": [
+        840,
+        300
+      ],
+      "parameters": {
+        "condition": "={{ $json.hasCandidate === true }}"
+      }
+    },
+    {
+      "id": "no-pending",
+      "name": "No pending incidents",
+      "type": "code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        460
+      ],
+      "parameters": {
+        "code": "return { triaged: false, reason: 'no_unverified_incidents', scanned: Number($input && $input.scanned) || 0 };"
+      }
+    },
+    {
+      "id": "decision-spam-check",
+      "name": "Synapse Decision Engine: Spam Check",
+      "type": "decision",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        200
+      ],
+      "parameters": {
+        "input": "={{ $json.triageInput }}",
+        "instruction": "Classify whether this citizen/operator urban infrastructure incident report is a genuine infrastructure issue that should be approved for triage, or spam/prank/gibberish/nonsense/non-infrastructure content that should be rejected.",
+        "choices": {
+          "approve": "Legitimate urban infrastructure incident report describing a real physical asset problem (broken streetlight, pothole, flooding, damaged sign, power/water outage, safety hazard, vandalism) with coherent details. Suggest approve.",
+          "reject_spam": "Spam, prank, gibberish, test text, absurd/impossible claim, advertisement, or non-infrastructure noise. Suggest reject as spam."
+        },
+        "fallbackBranch": 0,
+        "minConfidence": 0.55
+      }
+    },
+    {
+      "id": "prepare-triage-patch",
+      "name": "Prepare triage suggestion",
+      "type": "code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        200
+      ],
+      "parameters": {
+        "code": "const payload = $input || {};\nconst data = payload.recordData && typeof payload.recordData === 'object' ? payload.recordData : null;\nif (!data || !Number.isInteger(payload.version)) throw new Error('triage_candidate_missing');\nconst dec = payload.decision && typeof payload.decision === 'object' ? payload.decision : {};\nconst choice = String(dec.choice || 'approve');\nconst rawConfidence = Number(dec.confidence);\nconst confidence = Number.isFinite(rawConfidence) ? Math.max(0, Math.min(1, rawConfidence)) : 0.75;\nconst isSpam = choice === 'reject_spam';\nconst pct = Math.round(confidence * 100);\n\nconst INTERNAL_FIELDS = [\"reported_by\",\"contact_info\",\"reporter_name\",\"reporter_phone\",\"reporter_email\",\"reporter_id_card\",\"internal_notes\",\"internal_attachments\",\"assigned_to\",\"assigned_at\",\"resolution_notes\",\"merged_reporter_ids\",\"maintenance_record_id\",\"cost_status\",\"cost_approved_at\",\"cost_approval_id\",\"cost_approved_by\",\"cost_approval_roles\",\"reporter_type\",\"internal_comments\",\"upvoters\",\"merge_notes\"];\nconst publicComment = (entry) => {\n  if (!entry || typeof entry !== 'object' || entry.is_internal === true) return null;\n  const clean = {};\n  for (const key of ['id', 'comment', 'posted_at', 'created_at']) {\n    if (entry[key] !== undefined) clean[key] = entry[key];\n  }\n  clean.is_internal = false;\n  if (entry.public_author === true && entry.user_name) clean.user_name = entry.user_name;\n  return clean;\n};\nconst next = { ...data };\nfor (const field of INTERNAL_FIELDS) delete next[field];\nnext.reporter_type = 'citizen';\nnext.comments = (Array.isArray(data.comments) ? data.comments : []).map(publicComment).filter(Boolean);\nnext.status = next.status || 'reported';\nnext.ai_verification_status = isSpam ? 'suggested_reject' : 'suggested_approve';\nnext.ai_suggested_action = isSpam ? 'reject' : 'approve';\nnext.ai_confidence_score = Number(confidence.toFixed(4));\nnext.ai_decision_model = 'synapse-decision-engine';\nnext.ai_triaged_at = $now;\nnext.updated_at = $now;\nnext.ai_verification_reason = isSpam\n  ? 'Synapse Decision Engine phát hiện dấu hiệu spam/không hợp lệ (' + pct + '% tin cậy) — đề xuất từ chối.'\n  : 'Synapse Decision Engine xác nhận báo cáo sự cố hạ tầng hợp lệ (' + pct + '% tin cậy) — đề xuất duyệt.';\n\nreturn {\n  encodedId: payload.encodedId,\n  recordId: payload.recordId,\n  body: { data: next, ifVersion: payload.version, publish: false },\n  verdict: {\n    ai_verification_status: next.ai_verification_status,\n    ai_suggested_action: next.ai_suggested_action,\n    ai_confidence_score: next.ai_confidence_score,\n    ai_decision_model: next.ai_decision_model,\n    fallback: Boolean(dec.fallback)\n  }\n};"
+      }
+    },
+    {
+      "id": "patch-incident-triage",
+      "name": "Patch incident with AI suggestion",
+      "type": "httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1580,
+        200
+      ],
+      "parameters": {
+        "url": "={{ 'https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records/' + $json.encodedId }}",
+        "method": "PATCH",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        "auth": {
+          "credentialRef": "synapsedx-organization",
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
+        },
+        "timeoutMs": 15000,
+        "body": "={{ $json.body }}",
+        "includeInput": true
+      }
+    },
+    {
+      "id": "summarize-triage",
+      "name": "Summarize spam triage",
+      "type": "code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        200
+      ],
+      "parameters": {
+        "code": "const response = $input || {};\nconst state = response.input || {};\nif (![200, 201].includes(response.statusCode)) throw new Error('triage_patch_failed');\nreturn {\n  triaged: true,\n  incident_id: state.recordId,\n  ...(state.verdict || {})\n};"
+      }
+    }
+  ],
+  "connections": {
+    "Cron schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch city incidents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch city incidents": {
+      "main": [
+        [
+          {
+            "node": "Select next unverified incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select next unverified incident": {
+      "main": [
+        [
+          {
+            "node": "Has unverified incident?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has unverified incident?": {
+      "main": [
+        [
+          {
+            "node": "Synapse Decision Engine: Spam Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No pending incidents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synapse Decision Engine: Spam Check": {
+      "main": [
+        [
+          {
+            "node": "Prepare triage suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare triage suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare triage suggestion": {
+      "main": [
+        [
+          {
+            "node": "Patch incident with AI suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Patch incident with AI suggestion": {
+      "main": [
+        [
+          {
+            "node": "Summarize spam triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "access": {
+      "mode": "owner-only"
+    }
+  }
+}

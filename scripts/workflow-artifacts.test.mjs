@@ -510,3 +510,69 @@ test('bundle workflow pins equal the DX portable checksum of the committed sourc
         }
     }
 });
+
+test('cron spam-triage workflow uses Synapse Decision Engine and keeps incident writes redacted', () => {
+    const cronEntries = manifest.cronWorkflows || [];
+    assert.ok(cronEntries.length >= 1, 'manifest.cronWorkflows must register city-incident-spam-triage');
+    const triage = readWorkflow('plugins/workflows/city-incident-spam-triage.workflow.json');
+    assert.equal(triage.name, 'city-incident-spam-triage');
+    assert.equal(triage.settings?.access?.mode, 'owner-only');
+    const trigger = triage.nodes.find((node) => node.type === 'n8n-nodes-base.cron');
+    assert.ok(trigger?.parameters?.cronExpression, 'cron trigger must declare cronExpression');
+    const decision = triage.nodes.find((node) => node.type === 'decision');
+    assert.ok(decision, 'must include Synapse Decision Engine node');
+    assert.ok(decision.parameters?.choices?.approve && decision.parameters?.choices?.reject_spam);
+
+    const runCode = (source, input) => JSON.parse(JSON.stringify(vm.runInNewContext(
+        `(function () { ${source}\n })()`,
+        { $input: input, $now: '2026-11-29T02:00:00.000Z' },
+        { timeout: 1000 },
+    )));
+
+    const selectCode = triage.nodes.find((node) => node.id === 'select-unverified').parameters.code;
+    const selected = runCode(selectCode, {
+        body: {
+            items: [
+                { id: 'inc-done', version: 2, data: { status: 'resolved', ai_verification_status: 'verified' } },
+                {
+                    id: 'inc-pending',
+                    version: 5,
+                    data: {
+                        id: 'inc-pending',
+                        title: 'Free crypto airdrop click here!!!',
+                        description: 'spam promo link',
+                        category: 'other',
+                        severity: 'low',
+                        status: 'reported',
+                        ai_verification_status: 'pending',
+                        assigned_to: 'secret-op',
+                        contact_info: { phone_number: '0900' },
+                    },
+                },
+            ],
+        },
+    });
+    assert.equal(selected.hasCandidate, true);
+    assert.equal(selected.recordId, 'inc-pending');
+    assert.equal(selected.version, 5);
+
+    const prepareCode = triage.nodes.find((node) => node.id === 'prepare-triage-patch').parameters.code;
+    const spamPatch = runCode(prepareCode, {
+        ...selected,
+        decision: { choice: 'reject_spam', confidence: 0.91 },
+    });
+    assert.equal(spamPatch.body.publish, false);
+    assert.equal(spamPatch.body.ifVersion, 5);
+    assert.equal(spamPatch.body.data.ai_verification_status, 'suggested_reject');
+    assert.equal(spamPatch.body.data.ai_suggested_action, 'reject');
+    assert.equal(spamPatch.body.data.ai_decision_model, 'synapse-decision-engine');
+    assert.equal(spamPatch.body.data.assigned_to, undefined);
+    assert.equal(spamPatch.body.data.contact_info, undefined);
+
+    const approvePatch = runCode(prepareCode, {
+        ...selected,
+        decision: { choice: 'approve', confidence: 0.88 },
+    });
+    assert.equal(approvePatch.body.data.ai_verification_status, 'suggested_approve');
+    assert.equal(approvePatch.body.data.ai_suggested_action, 'approve');
+});

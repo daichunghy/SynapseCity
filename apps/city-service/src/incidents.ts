@@ -58,6 +58,13 @@ const PUBLIC_FIELDS = [
   'merged_into',
   'source',
   'sourceVersion',
+  'ai_verification_status',
+  'ai_suggested_action',
+  'ai_confidence_score',
+  'ai_verification_reason',
+  'ai_decision_model',
+  'ai_triaged_at',
+  'ai_verified_at',
 ] as const;
 
 export type IncidentRecord = Record<string, unknown>;

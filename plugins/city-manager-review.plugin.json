@@ -137,6 +137,9 @@
           "title",
           "severity",
           "status",
+          "ai_verification_status",
+          "ai_suggested_action",
+          "ai_confidence_score",
           "assigned_to"
         ],
         "resource": "incidents",
@@ -236,7 +239,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-verify",
-          "checksum": "3d310f96babf58a64f5a96bd108e6a6c110c0d0f3f56d270d36c518fc0a385d9"
+          "checksum": "96b0c2f5d5abf144c020a335dc44571b8bbb1313d5f7b9e4658f34b35b2db867"
         },
         "onSubmit": "act-incident-verify-submit"
       },
@@ -729,5 +732,5 @@
     "path": "plugins/city-manager-review.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:f913aef67299210676df8879acc6832309388de0b8536d8b9ea319f84ccab09f"
+  "checksum": "sha256:5d2868ee3d2e6a1ce783d47a0e777f159ecf45625df033d69eeddf84665b3579"
 }

@@ -268,9 +268,9 @@ export const vi = {
         lookupNotFound: "Không tìm thấy báo cáo. Vui lòng kiểm tra lại mã.",
         nextTitle: "Sau khi bạn gửi",
         next: [
-            "Bạn nhận được mã báo cáo để theo dõi.",
-            "Cán bộ kiểm tra, xác minh và giao việc xử lý.",
-            "Trạng thái được cập nhật công khai đến khi hoàn tất.",
+            "Báo cáo vào hàng đợi Chưa kiểm tra kèm mã theo dõi.",
+            "SynapseFlow dùng Synapse Decision Engine sàng lọc spam và gợi ý duyệt.",
+            "Cán bộ xác nhận, phân công kỹ thuật viên và cập nhật đến khi đóng.",
         ],
         emergency: "Nguy hiểm đến tính mạng? Gọi 112 hoặc dùng SynapseCity SOS.",
         emergencyLink: "Mở SOS",

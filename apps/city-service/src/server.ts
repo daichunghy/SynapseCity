@@ -2135,7 +2135,8 @@ app.post('/v1/incidents', async (req, res, next) => {
       description: String(body.description || ''),
       category: requiredString(body, 'category'),
       severity: String(body.severity || 'medium'),
-      status: String(body.status || 'open'),
+      status: String(body.status || 'reported'),
+      ai_verification_status: String(body.ai_verification_status || 'pending'),
       ...(body.location !== undefined ? { location: body.location } : {}),
       ...(body.asset_id !== undefined ? { asset_id: String(body.asset_id) } : {}),
       ...(body.assetId !== undefined && body.asset_id === undefined ? { asset_id: String(body.assetId) } : {}),
@@ -2320,9 +2321,9 @@ app.post('/v1/incidents/:id/close', async (req, res, next) => {
 app.post('/v1/incidents/:id/reject', async (req, res, next) => {
   try {
     const body = privateInput(req);
-    const reason = String(body.reason || req.query.reason || '');
+    const reason = String(body.reason || body.notes || req.query.reason || req.query.notes || '');
     if (!(await findIncident(req, req.params.id))) return res.status(404).json({ error: 'incident_not_found' });
-    res.json(await updateIncident(req, req.params.id, { status: 'closed', resolution_type: 'not_an_issue', resolution_notes: reason, resolved_at: new Date().toISOString() }));
+    res.json(await updateIncident(req, req.params.id, { status: 'rejected', ai_verification_status: 'rejected', resolution_type: 'not_an_issue', resolution_notes: reason, resolved_at: new Date().toISOString() }));
   } catch (error) { next(error); }
 });
 
@@ -2393,12 +2394,20 @@ app.post('/v1/incidents/:id/approve-cost', async (req, res, next) => {
 
 app.post('/v1/incidents/:id/verify', async (req, res, next) => {
   try {
-    if (!(await findIncident(req, req.params.id))) return res.status(404).json({ error: 'incident_not_found' });
+    const existing = await findIncident(req, req.params.id);
+    if (!existing) return res.status(404).json({ error: 'incident_not_found' });
+    const body = privateInput(req);
+    const notes = String(body.notes || req.query.notes || '').trim();
+    const currentStatus = String(existing.status || 'reported').toLowerCase();
+    const now = new Date().toISOString();
     res.json(await updateIncident(req, req.params.id, {
       ai_verification_status: 'verified',
       ai_confidence_score: 1,
-      ai_verification_reason: 'verified_by_city_operator',
-      ai_verified_at: new Date().toISOString(),
+      ai_verification_reason: notes || 'verified_by_city_operator',
+      ai_verified_at: now,
+      ...(currentStatus === 'reported' || currentStatus === 'open'
+        ? { status: 'acknowledged', acknowledged_at: now }
+        : {}),
     }));
   } catch (error) { next(error); }
 });
@@ -3972,6 +3981,7 @@ app.post('/v1/public/incidents', publicReportRateLimit, async (req, res, next) =
       category,
       severity,
       status: 'reported',
+      ai_verification_status: 'pending',
       reporter_type: 'citizen',
       reported_by: 'anonymous',
       reported_via: 'web',

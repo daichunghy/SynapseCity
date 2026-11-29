@@ -37,7 +37,7 @@ pub const INTERNAL_INCIDENT_FIELDS: [&str; 19] = [
     "cost_approval_roles",
 ];
 
-pub const PUBLIC_FIELDS: [&str; 25] = [
+pub const PUBLIC_FIELDS: [&str; 32] = [
     "id",
     "incidentId",
     "incident_number",
@@ -63,6 +63,13 @@ pub const PUBLIC_FIELDS: [&str; 25] = [
     "merged_into",
     "source",
     "sourceVersion",
+    "ai_verification_status",
+    "ai_suggested_action",
+    "ai_confidence_score",
+    "ai_verification_reason",
+    "ai_decision_model",
+    "ai_triaged_at",
+    "ai_verified_at",
 ];
 
 fn public_comment(comment: &Value) -> Option<JsonMap> {
@@ -461,6 +468,29 @@ mod tests {
             })))
             .is_err());
         }
+    }
+
+    #[test]
+    fn published_projection_preserves_ai_triage_fields_and_drops_private_fields() {
+        let record = map(json!({
+            "id": "inc-2",
+            "title": "Pothole",
+            "status": "reported",
+            "ai_verification_status": "suggested_approve",
+            "ai_suggested_action": "approve",
+            "ai_confidence_score": 0.94,
+            "ai_verification_reason": "Genuine road damage",
+            "ai_decision_model": "synapse-decision-engine",
+            "ai_triaged_at": "2026-11-29T00:00:00Z",
+            "reported_by": "citizen-1",
+            "comments": []
+        }));
+        let published = to_published_incident(&record);
+        assert_eq!(published.get("ai_verification_status").unwrap(), "suggested_approve");
+        assert_eq!(published.get("ai_suggested_action").unwrap(), "approve");
+        assert_eq!(published.get("ai_confidence_score").unwrap(), 0.94);
+        assert_eq!(published.get("ai_decision_model").unwrap(), "synapse-decision-engine");
+        assert!(!published.contains_key("reported_by"));
     }
 
     #[test]

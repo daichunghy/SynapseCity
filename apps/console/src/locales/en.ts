@@ -270,9 +270,9 @@ export const en: Messages = {
         lookupNotFound: "Report not found. Please check the code.",
         nextTitle: "After you send",
         next: [
-            "You get a report code to follow progress.",
-            "Staff check, verify and assign the work.",
-            "The status is updated publicly until it is done.",
+            "Your ticket enters the Unverified queue with a tracking code.",
+            "SynapseFlow runs Synapse Decision Engine to screen spam and suggest triage.",
+            "Staff confirm, dispatch technicians and update status until closed.",
         ],
         emergency: "Life in danger? Call 112 or use SynapseCity SOS.",
         emergencyLink: "Open SOS",

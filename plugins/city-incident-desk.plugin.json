@@ -119,6 +119,9 @@
           "category",
           "severity",
           "status",
+          "ai_verification_status",
+          "ai_suggested_action",
+          "ai_confidence_score",
           "assigned_to",
           "reported_at"
         ],
@@ -199,7 +202,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "fb09d3dbb17caee462140d974b5493ff72058fb66da0a41308f97797b471d744"
+          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
         },
         "onSubmit": "act-incident-create-submit"
       },
@@ -252,7 +255,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-acknowledge",
-          "checksum": "2afb7135bb3eeb6a49a7d72478669222932259c8d8a93d0092866e3e9ff0d4dc"
+          "checksum": "9d08ec8865f9713fe9c0b7c651af041db1426a80b0ebd315d4742a5bf1233e38"
         },
         "onSubmit": "act-incident-acknowledge-submit"
       },
@@ -309,7 +312,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-verify",
-          "checksum": "3d310f96babf58a64f5a96bd108e6a6c110c0d0f3f56d270d36c518fc0a385d9"
+          "checksum": "96b0c2f5d5abf144c020a335dc44571b8bbb1313d5f7b9e4658f34b35b2db867"
         },
         "onSubmit": "act-incident-verify-submit"
       },
@@ -327,7 +330,7 @@
             "required": true
           },
           {
-            "name": "notes",
+            "name": "reason",
             "type": "textarea",
             "label": "Reason"
           }
@@ -335,7 +338,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-reject",
-          "checksum": "2452cd9da65c84c4f1f739b7e3325017997a5057a3f899216fe6eeeb70d39617"
+          "checksum": "31baa89b850fcbbbf213ff0b7331116a6f7b98f658a7ddd23ebd83520188e04c"
         },
         "onSubmit": "act-incident-reject-submit"
       },
@@ -1050,9 +1053,9 @@
               "required": true
             },
             {
-              "field": "notes",
+              "field": "reason",
               "source": "event",
-              "value": "values.notes",
+              "value": "values.reason",
               "required": false
             }
           ],
@@ -1282,5 +1285,5 @@
     "path": "plugins/city-incident-desk.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:d3df1c6344156d546b46a8354358a97ecdf91c624febd9f97c06e5cf01bcac4c"
+  "checksum": "sha256:9dfa7e971c9afb96ed3401605bb75df5e8f626a83bdd0378e80fa17c52627e57"
 }

@@ -160,7 +160,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "fb09d3dbb17caee462140d974b5493ff72058fb66da0a41308f97797b471d744"
+          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
         },
         "onSubmit": "act-incident-report-submit"
       },
@@ -495,5 +495,5 @@
     "path": "plugins/city-volunteer-desk.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:a98c549d1418493da0c1c6560b423984503805327cb18f1b5f8cf059b085f115"
+  "checksum": "sha256:532361b71edb083d4d75aa6193b456aaf71801ecddb3b43c7e0f0b68aea40900"
 }

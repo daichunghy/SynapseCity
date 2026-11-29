@@ -25,14 +25,16 @@ export const IncidentStatusBadge: React.FC<IncidentStatusBadgeProps> = ({
                 | "warning";
         }
     > = {
-        reported: { label: "Đã báo cáo", variant: "secondary" },
-        acknowledged: { label: "Đã nhận", variant: "default" },
+        reported: { label: "Chưa kiểm tra", variant: "secondary" },
+        open: { label: "Chưa kiểm tra", variant: "secondary" },
+        acknowledged: { label: "Đã tiếp nhận", variant: "default" },
         assigned: { label: "Đã phân công", variant: "default" },
-        investigating: { label: "Đang điều tra", variant: "warning" },
+        investigating: { label: "Đang xử lý", variant: "warning" },
         in_progress: { label: "Đang thực hiện", variant: "warning" },
         waiting_approval: { label: "Đang chờ phê duyệt", variant: "warning" },
-        resolved: { label: "Đã xử lý", variant: "success" },
+        resolved: { label: "Đã khắc phục", variant: "success" },
         closed: { label: "Đã đóng", variant: "outline" },
+        rejected: { label: "Đã từ chối", variant: "destructive" },
     };
 
     const severityConfig: Record<
