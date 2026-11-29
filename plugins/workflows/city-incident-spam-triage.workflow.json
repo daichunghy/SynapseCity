@@ -38,10 +38,7 @@
           ]
         },
         "body": {
-          "orderBy": {
-            "field": "createdAt",
-            "direction": "desc"
-          },
+          "orderBy": "createdAt:desc",
           "limit": 100
         },
         "timeoutMs": 15000
