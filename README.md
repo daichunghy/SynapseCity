@@ -36,6 +36,13 @@
   <img src="docs/screenshots/landing-light.png" width="88%" alt="SynapseCity Public Portal">
 </p>
 
+### Demo
+
+![SynapseCity citizen report flow](docs/demos/synapsecity.gif)
+
+Short screen recording with real clicks (English captions): public asset map → open an asset → inspect its detail → fill and submit a citizen report → receive a public tracking reference (test report deleted afterwards).
+Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4). Recorded 2026-11-30 against the live demo.
+
 ## Key Features
 
 - **Public GIS Asset Map & Lookup** — Browse street lights, drains, charging stations, and sensors with QR/NFC asset codes and aggregated maintenance summaries.
@@ -78,18 +85,46 @@ curl -s "https://synapsecity.sbs/v1/public/assets/DN-LIGHT-0001/maintenance-summ
 
 ### 2. Self-Host with Docker Compose (Recommended)
 
-Requires **Docker Engine 24+** and **Docker Compose v2.24+**:
+Requires **Docker Engine 24+** and **Docker Compose v2.24+**. Because **SynapseCity** (Tier 3) runs strictly on **SynapseDX** (Tier 2) — which authenticates credentials through **SynapseOne** (Tier 1) — you need a scoped API key (`SYNAPSEDX_API_KEY`) and the Tier-2 base URL (`SYNAPSEDX_BASE_URL`):
 
-```bash
-git clone https://github.com/vku-open-source-2026/SynapseCity.git
-cd SynapseCity
-cp .env.example .env                 # configure SYNAPSEDX_BASE_URL, SYNAPSEDX_API_KEY, AUTH_SECRET
-export SYNAPSECITY_VERSION=v0.3.0    # or latest
+1. **Obtain an API Key (`SYNAPSEDX_API_KEY`):**
+   - Create an account-scoped Tier-1 API key (`synapseone_...`) in the SynapseOne Admin Console ([`cloud.synapseone.space`](https://cloud.synapseone.space) → **Keys**, or your self-hosted SynapseOne console) for the organization connected to your SynapseDX deployment.
 
-docker compose pull
-docker compose up -d --no-build
-curl http://127.0.0.1:8085/health
-```
+2. **Configure `.env` (`SYNAPSEDX_API_KEY` & `SYNAPSEDX_BASE_URL`):**
+
+   ```bash
+   git clone https://github.com/vku-open-source-2026/SynapseCity.git
+   cd SynapseCity
+   cp .env.example .env
+   ```
+
+   Edit `.env` to set your API key and Tier-2 base URL:
+
+   ```dotenv
+   # Required for private dataset/record writes & IoT telemetry bridge
+   SYNAPSEDX_API_KEY=synapseone_<your_api_key>
+   CONTRIBUTION_SYNAPSEDX_API_KEY=synapseone_<your_api_key>
+   AUTH_SECRET=<generate_a_strong_random_secret>
+
+   # Case A — Default (connect to the public SynapseDX platform):
+   SYNAPSEDX_BASE_URL=https://synapsedx.sbs
+   CONTRIBUTION_SYNAPSEDX_BASE_URL=https://synapsedx.sbs
+
+   # Case B — Self-hosted SynapseDX (override the base URL):
+   # Point to your self-hosted Tier-2 HTTPS gateway (or local gateway port with
+   # ALLOW_LOCAL_DEPENDENCIES=true for local development)
+   # SYNAPSEDX_BASE_URL=https://dx.your-domain.example
+   # CONTRIBUTION_SYNAPSEDX_BASE_URL=https://dx.your-domain.example
+   ```
+
+3. **Start the stack:**
+
+   ```bash
+   export SYNAPSECITY_VERSION=v0.3.0    # or latest
+   docker compose pull
+   docker compose up -d --no-build
+   curl http://127.0.0.1:8085/health
+   ```
 
 ### 3. Run Locally from Source
 
@@ -100,8 +135,10 @@ npm ci
 npm run check:release
 npm run build
 
-# Start the Rust city-service against the public Tier-2 demo
-SYNAPSEDX_BASE_URL=https://synapsedx.sbs npm run start:service
+# Start the Rust city-service against public or self-hosted Tier-2 SynapseDX
+SYNAPSEDX_BASE_URL=https://synapsedx.sbs \
+SYNAPSEDX_API_KEY=synapseone_<your_api_key> \
+  npm run start:service
 
 # In a second terminal, run the web console
 npm run dev --workspace=@synapsecity/console
@@ -134,14 +171,55 @@ curl -X POST "https://synapsecity.sbs/v1/public/incidents" \
   }'
 ```
 
-### Demo Seed & Workspace Plugins
+### Importing Workspace Plugins into SynapseDX & Demo Seed
+
+All internal operator, manager, technician, and volunteer work interfaces run inside the Tier-2 **SynapseDX Operator Workspace** (`/workspace`) and are shipped as declarative JSON plugin bundles in [`plugins/`](plugins/README.md) (`plugins/*.plugin.json`) with backing workflow definitions in [`plugins/workflows/`](plugins/workflows/README.md).
+
+#### 1. Validate Local Plugin Bundles
+
+```bash
+npm run plugins:check   # validate all 15 plugins/*.plugin.json bundles & checksums
+npm run plugins:pins    # verify workflowRef checksum pins against plugins/workflows/*.workflow.json
+```
+
+#### 2. Import Plugins into SynapseDX (CLI or Studio UI)
+
+- **Option A — Via the Plugin Bundle CLI:**
+  Provide an organization administrator Bearer token in `SYNAPSEDX_TOKEN` (and set `SYNAPSEDX_BASE_URL` or pass `--base-url https://dx.your-domain.example` if self-hosting SynapseDX):
+
+  ```bash
+  export SYNAPSEDX_TOKEN="<your_dx_admin_bearer_token>"
+  # Optional when self-hosting SynapseDX (must be a public HTTPS origin):
+  export SYNAPSEDX_BASE_URL="https://synapsedx.sbs"
+
+  # Import a single plugin bundle as a draft
+  npm run plugins:import -- --file plugins/city-operations-overview.plugin.json
+
+  # Or import every City plugin bundle in plugins/
+  for f in plugins/*.plugin.json; do
+    npm run plugins:import -- --file "$f"
+  done
+  ```
+
+- **Option B — Via the SynapseDX Workspace Studio UI (Bulk Import):**
+  1. Sign in as an organization administrator at [`https://synapsedx.sbs/admin/workspaces`](https://synapsedx.sbs/admin/workspaces) (or `https://<your-synapsedx-domain>/admin/workspaces`).
+  2. Ensure the backing workflow artifacts from `plugins/workflows/*.workflow.json` are imported under **Admin → Workflows** (`/admin/workflows`) and bound to the organization's `synapsedx-organization` API-key credential.
+  3. In **Workspace Studio**, select product **SynapseCity (`city`)** → **Builder** tab → click **Import** (or **Bulk Import**) and upload the `plugins/*.plugin.json` files.
+
+#### 3. Publish & Install for the Organization
+
+Imported bundles are created in **`draft`** state and are never auto-published:
+1. In **Workspace Studio → Builder**, review each imported draft and click **Publish** to lock an immutable versioned snapshot.
+2. Switch to the **Organization install** tab and click **Install** on each published plugin (assigning target roles: `admin`, `manager`, `technician`, `volunteer`).
+3. Organization members can now access the live City operational pages at [`/workspace?product=city`](https://synapsedx.sbs/workspace?product=city).
+
+#### 4. Demo Seed
 
 Seed or reset the reproducible 15-minute OLP demo dataset ([docs/DEMO_PACK.md](docs/DEMO_PACK.md)):
 
 ```bash
 CITY_DEMO_TOKEN=<token> npm run demo:seed
 CITY_DEMO_TOKEN=<token> npm run demo:reset
-npm run plugins:check   # validate SynapseDX operator workspace plugin bundles
 ```
 
 ### Android Client & Home-Screen Widget
