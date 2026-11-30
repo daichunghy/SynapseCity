@@ -11,10 +11,11 @@
  *   import --file plugins/<name>.plugin.json [--dry-run]
  *   sync   --id <dxPluginId> [--out plugins/<name>.plugin.json] [--dry-run] [--remap-source]
  *
- * Remote commands read the DX administrator access token from the
- * `SYNAPSEDX_TOKEN` environment variable and talk HTTPS only. The CLI never
- * prints the token, never runs git, never executes bundle or TSX content and
- * never pushes to a repository.
+ * Remote commands read a DX workspace-admin API key from
+ * `SYNAPSEDX_WORKSPACE_API_KEY` (preferred), `SYNAPSEDX_API_KEY`, or a legacy
+ * administrator access token from `SYNAPSEDX_TOKEN` and talk HTTPS only. The
+ * CLI never prints the credential, never runs git, never executes bundle or
+ * TSX content and never pushes to a repository.
  */
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -50,7 +51,9 @@ Usage:
 
 Remote options:
   --base-url <url>   DX base URL (default $SYNAPSEDX_BASE_URL or https://synapsedx.sbs; HTTPS only)
-  SYNAPSEDX_TOKEN    DX administrator session access token (env only; never printed)
+  SYNAPSEDX_WORKSPACE_API_KEY  DX workspace-admin API key (env only; preferred)
+  SYNAPSEDX_API_KEY            Tier-3 data API key (env only; accepted for CLI too)
+  SYNAPSEDX_TOKEN              Legacy DX administrator session token (fallback)
 
 Local paths must stay inside this repository's plugins/ directory. Bundles are
 declarative JSON; the CLI never imports or executes bundle content and never
@@ -91,10 +94,14 @@ function parseArgs(argv) {
     return flags;
 }
 
-function readToken() {
+function readCredential() {
+    const workspaceKey = (process.env.SYNAPSEDX_WORKSPACE_API_KEY || '').trim();
+    if (workspaceKey) return { kind: 'api-key', value: workspaceKey };
+    const apiKey = (process.env.SYNAPSEDX_API_KEY || '').trim();
+    if (apiKey) return { kind: 'api-key', value: apiKey };
     const token = (process.env.SYNAPSEDX_TOKEN || '').trim();
-    if (!token) throw new CliError('SYNAPSEDX_TOKEN is required for remote operations (export/import/sync)', 2);
-    return token;
+    if (token) return { kind: 'bearer', value: token };
+    throw new CliError('SYNAPSEDX_WORKSPACE_API_KEY, SYNAPSEDX_API_KEY or SYNAPSEDX_TOKEN is required for remote operations (export/import/sync)', 2);
 }
 
 function baseUrl(flags) {
@@ -163,18 +170,20 @@ function writeBundle(relativePath, bundle) {
     return target;
 }
 
-async function dxRequest(base, token, method, route, body) {
+async function dxRequest(base, credential, method, route, body) {
     let response;
     try {
         response = await fetch(`${base}${WORKSPACE_API}${route}`, {
             method,
             headers: {
                 accept: 'application/json',
-                authorization: `Bearer ${token}`,
+                ...(credential.kind === 'api-key'
+                    ? { 'x-api-key': credential.value }
+                    : { authorization: `Bearer ${credential.value}` }),
                 ...(body === undefined ? {} : { 'content-type': 'application/json' }),
             },
             ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-            // Never follow a redirect: it could move the bearer token to
+            // Never follow a redirect: it could move the credential to
             // another origin. A public HTTPS DX endpoint answers directly.
             redirect: 'error',
             credentials: 'omit',
@@ -203,11 +212,11 @@ async function dxRequest(base, token, method, route, body) {
     return { status: response.status, body: parsed };
 }
 
-function remoteError(action, response, token) {
+function remoteError(action, response, credential) {
     const raw = response.body && typeof response.body === 'object'
         ? String(response.body.error || response.body.code || '')
         : '';
-    const code = sanitizeRemoteErrorCode(raw, token);
+    const code = sanitizeRemoteErrorCode(raw, credential.value);
     return new CliError(`${action} failed with HTTP ${response.status}${code ? ` (${code})` : ''}`);
 }
 
@@ -215,10 +224,10 @@ async function exportBundle(flags) {
     if (!flags.id) throw new CliError('export requires --id <dxPluginId>', 2);
     if (!PLUGIN_ID_RE.test(flags.id)) throw new CliError('--id contains unsupported characters', 2);
 
-    const token = readToken();
+    const credential = readCredential();
     const base = baseUrl(flags);
-    const response = await dxRequest(base, token, 'GET', `/plugins/${encodeURIComponent(flags.id)}/export`);
-    if (response.status !== 200) throw remoteError('export', response, token);
+    const response = await dxRequest(base, credential, 'GET', `/plugins/${encodeURIComponent(flags.id)}/export`);
+    if (response.status !== 200) throw remoteError('export', response, credential);
 
     const body = response.body;
     if (body && typeof body === 'object' && 'bundle' in body && !('format' in body)) {
@@ -318,7 +327,7 @@ async function runExport(flags) {
 
 async function runImport(flags) {
     if (!flags.file) throw new CliError('import requires --file plugins/<name>.plugin.json', 2);
-    const token = readToken();
+    const credential = readCredential();
     const base = baseUrl(flags);
     const relative = trackedPath(flags.file);
     const { parsed, result } = validateLocal(relative, flags);
@@ -329,8 +338,8 @@ async function runImport(flags) {
         console.log(`dry-run import ${relative}: valid ${PRODUCT} bundle (${parsed.plugin.slug}, ${parsed.plugin.widgets.length} widgets)`);
         return;
     }
-    const response = await dxRequest(base, token, 'POST', '/import', parsed);
-    if (response.status !== 200 && response.status !== 201) throw remoteError('import', response, token);
+    const response = await dxRequest(base, credential, 'POST', '/import', parsed);
+    if (response.status !== 200 && response.status !== 201) throw remoteError('import', response, credential);
     const created = response.body && typeof response.body === 'object' ? response.body : {};
     const id = String(created.id || '').slice(0, 128);
     const slug = String(created.slug || parsed.plugin.slug).slice(0, 80);
@@ -409,7 +418,7 @@ main()
             console.error(`error: ${error.message}`);
             process.exitCode = error.exitCode;
         } else {
-            // Never dump an exception that could embed a token or full response.
+            // Never dump an exception that could embed a credential or full response.
             // Emit a short snake_case message produced by our own validators;
             // anything else (network, fs, unexpected) is reduced to its name.
             const message = error instanceof Error ? error.message : '';

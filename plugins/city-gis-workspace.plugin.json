@@ -265,7 +265,7 @@
         "resource": "geofences",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-geofence-create-submit"
       },
@@ -313,7 +313,7 @@
         "resource": "geofences",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-geofence-update-submit"
       },
@@ -334,7 +334,7 @@
         "resource": "geofences",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-geofence-delete-submit"
       },
@@ -995,5 +995,5 @@
     "path": "plugins/city-gis-workspace.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:686fff08e3b01075922183871ad448f198f930cd03c713f2d2da32e767003b81"
+  "checksum": "sha256:aae428d7daa85c4cd9c0c52a32590aad7d560822b1d78fb44875f8303737695a"
 }

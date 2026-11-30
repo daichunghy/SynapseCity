@@ -67,10 +67,14 @@ warnings and errors stay on stderr.
 | Variable | Required | Meaning |
 | --- | --- | --- |
 | `SYNAPSEDX_BASE_URL` | no | Defaults to `https://synapsedx.sbs`; HTTPS only |
-| `SYNAPSEDX_TOKEN` | remote commands | DX administrator **session access token**; env only |
+| `SYNAPSEDX_WORKSPACE_API_KEY` | remote commands | DX **workspace-admin API key** created in Settings → API keys; env only, preferred |
+| `SYNAPSEDX_API_KEY` | fallback | Tier-3 data API key; accepted by the CLI but not preferred |
+| `SYNAPSEDX_TOKEN` | fallback | Legacy DX administrator session token; env only |
 
-The CLI never accepts a token argument (it would leak through process lists),
-never prints it, and redacts remote responses to a status code and error code.
+The CLI never accepts a credential argument (it would leak through process
+lists), never prints it, and redacts remote responses to a status code and error
+code. `SYNAPSEDX_WORKSPACE_API_KEY` takes precedence when multiple variables
+are set.
 
 ## Network contract
 
@@ -78,15 +82,16 @@ never prints it, and redacts remote responses to a status code and error code.
   `{format,formatVersion,plugin,source?,checksum}`. A wrapper object is rejected.
 - `POST /v1/capabilities/workspaces/import` accepts the bundle as the request
   body and returns the created DRAFT plugin (id/slug/status).
-- Authorization is `Bearer $SYNAPSEDX_TOKEN`; `credentials` and cookies are not
+- Authorization is `X-API-Key: $SYNAPSEDX_WORKSPACE_API_KEY` (preferred) or
+  `Authorization: Bearer $SYNAPSEDX_TOKEN` (legacy fallback); cookies are not
   sent.
 - Only public HTTPS base URLs are accepted. `localhost`, `.local`, single-label
   intranet/Docker names, loopback, link-local, IPv6 ULA and RFC1918 addresses
   are rejected so the CLI cannot be pointed at a private service.
 - The client refuses HTTP redirects (a redirect could move the bearer token to
   another origin) and caps a response at 2 MiB.
-- Remote error codes are restricted to a short safe charset and the token is
-  stripped before anything is printed.
+- Remote error codes are restricted to a short safe charset and the credential
+  is stripped before anything is printed.
 
 ## Checksum
 
@@ -203,6 +208,21 @@ The operational runtime adds record details, contextual action dialogs, search,
 pagination, CSV page export and real map widgets on relevant pages. Advanced
 legacy business features require separate product-owned workflow parity checks;
 a generic CRUD form is not proof of full parity.
+
+### IoT firmware generator (2026-11-30)
+
+`city-iot-network` includes a sandboxed code widget for admin, manager and
+operator roles. It reads the authorized `iot-table` source, lets the member
+choose or enter a sensor ID, and generates an Arduino MQTT TLS/QoS 1 sketch.
+WiFi SSID/password, device MQTT password and CA PEM are entered in the widget;
+the WiFi password is masked by default with a show/hide toggle. These values
+stay in the isolated browser worker, are never submitted to DX, and are never
+written to a City dataset. Generated source is displayed for copying into the
+Arduino IDE and must not be committed while it contains credentials.
+
+When publishing a new plugin version, keep `operator` in the plugin role list
+and add it to the existing installation's effective roles if that installation
+was previously limited to `admin`/`manager`.
 
 ### Common LCDP v2 (2026-11-15)
 

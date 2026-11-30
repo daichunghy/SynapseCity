@@ -15,16 +15,14 @@
     "widgets": [
       {
         "id": "welcome",
+        "text": "Projects, tasks, knowledge and decisions for this app’s members.",
         "type": "heading",
         "title": "Your team’s work, connected",
-        "width": "full",
-        "text": "Projects, tasks, knowledge and decisions for this app’s members."
+        "width": "full"
       },
       {
         "id": "common-tools",
         "type": "tabs",
-        "title": "Common workspace",
-        "width": "full",
         "links": [
           {
             "label": "Tasks",
@@ -70,51 +68,63 @@
             "label": "Assistant",
             "target": "section:assistant",
             "actionId": "act-common-tools-link9"
+          },
+          {
+            "label": "Members",
+            "target": "module:people",
+            "actionId": "act-common-tools-link10"
           }
-        ]
+        ],
+        "title": "Common workspace",
+        "width": "full"
       },
       {
         "id": "task-count",
         "type": "metric",
         "title": "Team tasks",
         "width": "quarter",
-        "resource": "commonTasks",
+        "onLoad": "act-task-count-load",
         "section": "tasks",
-        "onLoad": "act-task-count-load"
+        "resource": "commonTasks"
       },
       {
         "id": "project-count",
         "type": "metric",
         "title": "Projects",
         "width": "quarter",
-        "resource": "commonProjects",
+        "onLoad": "act-project-count-load",
         "section": "tasks",
-        "onLoad": "act-project-count-load"
+        "resource": "commonProjects"
       },
       {
         "id": "knowledge-count",
         "type": "metric",
         "title": "Knowledge pages",
         "width": "quarter",
-        "resource": "commonPages",
+        "onLoad": "act-knowledge-count-load",
         "section": "tasks",
-        "onLoad": "act-knowledge-count-load"
+        "resource": "commonPages"
       },
       {
         "id": "inbox-count",
         "type": "metric",
         "title": "Inbox items",
         "width": "quarter",
-        "resource": "commonInbox",
+        "onLoad": "act-inbox-count-load",
         "section": "tasks",
-        "onLoad": "act-inbox-count-load"
+        "resource": "commonInbox"
       },
       {
         "id": "task-board",
         "type": "kanban",
         "title": "Task board",
         "width": "full",
-        "resource": "commonTasks",
+        "groups": [
+          "todo",
+          "doing",
+          "done"
+        ],
+        "onLoad": "act-task-board-load",
         "columns": [
           "title",
           "status",
@@ -123,24 +133,19 @@
           "projectId"
         ],
         "groupBy": "status",
-        "groups": [
-          "todo",
-          "doing",
-          "done"
-        ],
-        "updateForm": "task-status",
         "section": "tasks",
-        "onLoad": "act-task-board-load",
-        "onRowClick": "act-task-board-row",
+        "onChange": "act-task-board-change",
         "onExport": "act-task-board-export",
-        "onChange": "act-task-board-change"
+        "resource": "commonTasks",
+        "onRowClick": "act-task-board-row",
+        "updateForm": "task-status"
       },
       {
         "id": "task-timeline",
         "type": "timeline",
         "title": "Upcoming work",
         "width": "half",
-        "resource": "commonTasks",
+        "onLoad": "act-task-timeline-load",
         "columns": [
           "title",
           "endDate",
@@ -148,16 +153,16 @@
           "assignee"
         ],
         "section": "tasks",
-        "onLoad": "act-task-timeline-load",
-        "onRowClick": "act-task-timeline-row",
-        "onExport": "act-task-timeline-export"
+        "onExport": "act-task-timeline-export",
+        "resource": "commonTasks",
+        "onRowClick": "act-task-timeline-row"
       },
       {
         "id": "task-list",
         "type": "table",
         "title": "All tasks",
         "width": "half",
-        "resource": "commonTasks",
+        "onLoad": "act-task-list-load",
         "columns": [
           "title",
           "status",
@@ -166,41 +171,63 @@
           "endDate"
         ],
         "section": "tasks",
-        "onLoad": "act-task-list-load",
-        "onRowClick": "act-task-list-row",
-        "onExport": "act-task-list-export"
+        "onExport": "act-task-list-export",
+        "resource": "commonTasks",
+        "onRowClick": "act-task-list-row"
       },
       {
         "id": "task-create",
         "type": "form",
         "title": "Create task",
         "width": "full",
-        "resource": "commonTasks",
         "action": "create",
         "fields": [
           {
             "name": "projectId",
-            "label": "Project",
             "type": "select",
+            "label": "Project",
             "required": true,
-            "optionsResource": "commonProjects",
-            "optionsAction": "act-task-create-opt-projectid"
+            "optionsAction": "act-task-create-opt-projectid",
+            "optionsResource": "commonProjects"
           },
           {
             "name": "title",
-            "label": "Task title",
             "type": "text",
+            "label": "Task title",
             "required": true
           },
           {
+            "name": "incident_id",
+            "type": "select",
+            "label": "Incident liên quan",
+            "optionsAction": "act-task-create-opt-incident-id",
+            "optionsResource": "incidents"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản",
+            "optionsAction": "act-task-create-opt-asset-id",
+            "optionsResource": "assets"
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "label": "Location / địa chỉ"
+          },
+          {
             "name": "assignee",
+            "type": "select",
             "label": "Assignee",
-            "type": "text"
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-task-create-opt-assignee",
+            "optionsResource": "users"
           },
           {
             "name": "status",
-            "label": "Status",
             "type": "select",
+            "label": "Status",
             "options": [
               "todo",
               "doing",
@@ -210,91 +237,125 @@
           },
           {
             "name": "startDate",
-            "label": "Start date",
-            "type": "date"
+            "type": "date",
+            "label": "Start date"
           },
           {
             "name": "endDate",
-            "label": "Due date",
-            "type": "date"
+            "type": "date",
+            "label": "Due date"
           },
           {
             "name": "estimateHours",
-            "label": "Estimate (hours)",
-            "type": "number"
+            "type": "number",
+            "label": "Estimate (hours)"
           }
         ],
         "section": "tasks",
-        "onSubmit": "act-task-create-submit"
+        "onSubmit": "act-task-create-submit",
+        "resource": "commonTasks"
       },
       {
         "id": "task-edit",
         "type": "form",
         "title": "Edit task",
         "width": "full",
-        "resource": "commonTasks",
         "action": "update",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
+            "name": "incident_id",
+            "type": "select",
+            "label": "Incident liên quan",
+            "optionsAction": "act-task-edit-opt-incident-id",
+            "optionsResource": "incidents"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản",
+            "optionsAction": "act-task-edit-opt-asset-id",
+            "optionsResource": "assets"
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "label": "Location / địa chỉ"
+          },
+          {
             "name": "title",
-            "label": "Task title",
-            "type": "text"
+            "type": "text",
+            "label": "Task title"
           },
           {
             "name": "assignee",
+            "type": "select",
             "label": "Assignee",
-            "type": "text"
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-task-edit-opt-assignee",
+            "optionsResource": "users"
+          },
+          {
+            "name": "startDate",
+            "type": "date",
+            "label": "Start date"
+          },
+          {
+            "name": "endDate",
+            "type": "date",
+            "label": "Due date"
           },
           {
             "name": "estimateHours",
-            "label": "Estimate (hours)",
-            "type": "number"
+            "type": "number",
+            "label": "Estimate (hours)"
           }
         ],
         "section": "tasks",
-        "onSubmit": "act-task-edit-submit"
+        "onSubmit": "act-task-edit-submit",
+        "resource": "commonTasks"
       },
       {
         "id": "task-status",
         "type": "form",
         "title": "Change task status",
         "width": "full",
-        "resource": "commonTasks",
         "action": "update",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
             "name": "status",
-            "label": "Status",
             "type": "select",
-            "required": true,
+            "label": "Status",
             "options": [
               "todo",
               "doing",
               "done"
-            ]
+            ],
+            "required": true
           }
         ],
         "section": "tasks",
-        "onSubmit": "act-task-status-submit"
+        "onSubmit": "act-task-status-submit",
+        "resource": "commonTasks"
       },
       {
         "id": "project-list",
         "type": "table",
         "title": "Project portfolio",
         "width": "full",
-        "resource": "commonProjects",
+        "onLoad": "act-project-list-load",
         "columns": [
           "name",
           "program",
@@ -304,118 +365,118 @@
           "budget"
         ],
         "section": "projects",
-        "onLoad": "act-project-list-load",
-        "onRowClick": "act-project-list-row",
-        "onExport": "act-project-list-export"
+        "onExport": "act-project-list-export",
+        "resource": "commonProjects",
+        "onRowClick": "act-project-list-row"
       },
       {
         "id": "project-timeline",
         "type": "timeline",
         "title": "Project schedule",
         "width": "full",
-        "resource": "commonProjects",
+        "onLoad": "act-project-timeline-load",
         "columns": [
           "name",
           "endDate",
           "program"
         ],
         "section": "projects",
-        "onLoad": "act-project-timeline-load",
-        "onRowClick": "act-project-timeline-row",
-        "onExport": "act-project-timeline-export"
+        "onExport": "act-project-timeline-export",
+        "resource": "commonProjects",
+        "onRowClick": "act-project-timeline-row"
       },
       {
         "id": "project-create",
         "type": "form",
         "title": "Create project",
         "width": "full",
-        "resource": "commonProjects",
         "action": "create",
         "fields": [
           {
             "name": "name",
-            "label": "Project name",
             "type": "text",
+            "label": "Project name",
             "required": true
           },
           {
             "name": "program",
-            "label": "Program",
-            "type": "text"
+            "type": "text",
+            "label": "Program"
           },
           {
             "name": "startDate",
-            "label": "Start date",
             "type": "date",
+            "label": "Start date",
             "required": true
           },
           {
             "name": "endDate",
-            "label": "End date",
             "type": "date",
+            "label": "End date",
             "required": true
           },
           {
             "name": "budget",
-            "label": "Budget",
-            "type": "number"
+            "type": "number",
+            "label": "Budget"
           }
         ],
         "section": "projects",
-        "onSubmit": "act-project-create-submit"
+        "onSubmit": "act-project-create-submit",
+        "resource": "commonProjects"
       },
       {
         "id": "project-edit",
         "type": "form",
         "title": "Edit project",
         "width": "full",
-        "resource": "commonProjects",
         "action": "update",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
             "name": "name",
-            "label": "Project name",
             "type": "text",
+            "label": "Project name",
             "required": true
           },
           {
             "name": "program",
-            "label": "Program",
-            "type": "text"
+            "type": "text",
+            "label": "Program"
           },
           {
             "name": "startDate",
-            "label": "Start date",
             "type": "date",
+            "label": "Start date",
             "required": true
           },
           {
             "name": "endDate",
-            "label": "End date",
             "type": "date",
+            "label": "End date",
             "required": true
           },
           {
             "name": "budget",
-            "label": "Budget",
-            "type": "number"
+            "type": "number",
+            "label": "Budget"
           }
         ],
         "section": "projects",
-        "onSubmit": "act-project-edit-submit"
+        "onSubmit": "act-project-edit-submit",
+        "resource": "commonProjects"
       },
       {
         "id": "wiki-spaces",
         "type": "table",
         "title": "Knowledge spaces",
         "width": "half",
-        "resource": "commonWorkspaces",
+        "onLoad": "act-wiki-spaces-load",
         "columns": [
           "name",
           "para",
@@ -423,16 +484,47 @@
           "description"
         ],
         "section": "workspace",
-        "onLoad": "act-wiki-spaces-load",
+        "resource": "commonWorkspaces",
         "onRowClick": "act-wiki-spaces-row",
         "onExport": "act-wiki-spaces-export"
+      },
+      {
+        "id": "act-wiki-spaces-load",
+        "type": "action",
+        "title": "Read knowledge spaces",
+        "section": "workspace",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "commonWorkspaces",
+          "target": "wiki-spaces",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "limit",
+              "value": "limit",
+              "source": "event"
+            },
+            {
+              "field": "offset",
+              "value": "offset",
+              "source": "event"
+            },
+            {
+              "field": "search",
+              "value": "search",
+              "source": "event"
+            }
+          ],
+          "javascript": ""
+        }
       },
       {
         "id": "wiki-pages",
         "type": "table",
         "title": "Wiki pages",
         "width": "half",
-        "resource": "commonPages",
+        "onLoad": "act-wiki-pages-load",
         "columns": [
           "title",
           "folder",
@@ -440,137 +532,168 @@
           "tags"
         ],
         "section": "workspace",
-        "onLoad": "act-wiki-pages-load",
+        "resource": "commonPages",
         "onRowClick": "act-wiki-pages-row",
         "onExport": "act-wiki-pages-export"
+      },
+      {
+        "id": "act-wiki-pages-load",
+        "type": "action",
+        "title": "Read wiki pages",
+        "section": "workspace",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "commonPages",
+          "target": "wiki-pages",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "limit",
+              "value": "limit",
+              "source": "event"
+            },
+            {
+              "field": "offset",
+              "value": "offset",
+              "source": "event"
+            },
+            {
+              "field": "search",
+              "value": "search",
+              "source": "event"
+            }
+          ],
+          "javascript": ""
+        }
       },
       {
         "id": "wiki-space-create",
         "type": "form",
         "title": "Create knowledge space",
         "width": "full",
-        "resource": "commonWorkspaces",
         "action": "create",
         "fields": [
           {
             "name": "name",
-            "label": "Space name",
             "type": "text",
+            "label": "Space name",
             "required": true
           },
           {
             "name": "description",
-            "label": "Description",
-            "type": "textarea"
+            "type": "textarea",
+            "label": "Description"
           },
           {
             "name": "para",
-            "label": "Folder",
             "type": "select",
-            "required": true,
+            "label": "Folder",
             "options": [
               "projects",
               "areas",
               "resources",
               "archive"
             ],
+            "required": true,
             "defaultValue": "areas"
           },
           {
             "name": "visibility",
-            "label": "Visibility",
             "type": "select",
-            "required": true,
+            "label": "Visibility",
             "options": [
               "team",
               "private"
             ],
+            "required": true,
             "defaultValue": "team"
           }
         ],
         "section": "workspace",
-        "onSubmit": "act-wiki-space-create-submit"
+        "onSubmit": "act-wiki-space-create-submit",
+        "resource": "commonWorkspaces"
       },
       {
         "id": "wiki-create",
         "type": "form",
         "title": "Create wiki page",
         "width": "full",
-        "resource": "commonPages",
         "action": "create",
         "fields": [
           {
             "name": "workspaceId",
-            "label": "Knowledge space",
             "type": "select",
+            "label": "Knowledge space",
             "required": true,
-            "optionsResource": "commonWorkspaces",
-            "optionsAction": "act-wiki-create-opt-workspaceid"
+            "optionsAction": "act-wiki-create-opt-workspaceid",
+            "optionsResource": "commonWorkspaces"
           },
           {
             "name": "title",
-            "label": "Page title",
             "type": "text",
+            "label": "Page title",
             "required": true
           },
           {
             "name": "markdown",
-            "label": "Page content",
             "type": "markdown",
+            "label": "Page content",
             "required": true
           },
           {
             "name": "tags",
-            "label": "Tags (JSON array)",
             "type": "json",
+            "label": "Tags (JSON array)",
             "defaultValue": "[]"
           }
         ],
         "section": "workspace",
-        "onSubmit": "act-wiki-create-submit"
+        "onSubmit": "act-wiki-create-submit",
+        "resource": "commonPages"
       },
       {
         "id": "wiki-edit",
         "type": "form",
         "title": "Edit wiki page",
         "width": "full",
-        "resource": "commonPages",
         "action": "update",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
             "name": "title",
-            "label": "Page title",
             "type": "text",
+            "label": "Page title",
             "required": true
           },
           {
             "name": "markdown",
-            "label": "Page content",
             "type": "markdown",
+            "label": "Page content",
             "required": true
           },
           {
             "name": "tags",
-            "label": "Tags (JSON array)",
             "type": "json",
+            "label": "Tags (JSON array)",
             "defaultValue": "[]"
           }
         ],
         "section": "workspace",
-        "onSubmit": "act-wiki-edit-submit"
+        "onSubmit": "act-wiki-edit-submit",
+        "resource": "commonPages"
       },
       {
         "id": "inbox-list",
         "type": "table",
         "title": "Your inbox",
         "width": "full",
-        "resource": "commonInbox",
+        "onLoad": "act-inbox-list-load",
         "columns": [
           "title",
           "status",
@@ -578,52 +701,52 @@
           "createdAt"
         ],
         "section": "inbox",
-        "onLoad": "act-inbox-list-load",
-        "onRowClick": "act-inbox-list-row",
-        "onExport": "act-inbox-list-export"
+        "onExport": "act-inbox-list-export",
+        "resource": "commonInbox",
+        "onRowClick": "act-inbox-list-row"
       },
       {
         "id": "inbox-read",
         "type": "form",
         "title": "Mark as read",
         "width": "full",
-        "resource": "commonInbox",
         "action": "execute",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           }
         ],
         "section": "inbox",
-        "onSubmit": "act-inbox-read-submit"
+        "onSubmit": "act-inbox-read-submit",
+        "resource": "commonInbox"
       },
       {
         "id": "inbox-archive",
         "type": "form",
         "title": "Archive notification",
         "width": "full",
-        "resource": "commonInbox",
         "action": "delete",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           }
         ],
         "section": "inbox",
-        "onSubmit": "act-inbox-archive-submit"
+        "onSubmit": "act-inbox-archive-submit",
+        "resource": "commonInbox"
       },
       {
         "id": "forms-list",
         "type": "table",
         "title": "Form library",
         "width": "half",
-        "resource": "commonForms",
+        "onLoad": "act-forms-list-load",
         "columns": [
           "name",
           "description",
@@ -631,16 +754,16 @@
           "published"
         ],
         "section": "forms",
-        "onLoad": "act-forms-list-load",
-        "onRowClick": "act-forms-list-row",
-        "onExport": "act-forms-list-export"
+        "onExport": "act-forms-list-export",
+        "resource": "commonForms",
+        "onRowClick": "act-forms-list-row"
       },
       {
         "id": "approvals-list",
         "type": "table",
         "title": "Approval requests",
         "width": "half",
-        "resource": "commonApprovals",
+        "onLoad": "act-approvals-list-load",
         "columns": [
           "title",
           "status",
@@ -648,154 +771,154 @@
           "dueAt"
         ],
         "section": "forms",
-        "onLoad": "act-approvals-list-load",
-        "onRowClick": "act-approvals-list-row",
-        "onExport": "act-approvals-list-export"
+        "onExport": "act-approvals-list-export",
+        "resource": "commonApprovals",
+        "onRowClick": "act-approvals-list-row"
       },
       {
         "id": "form-create",
         "type": "form",
         "title": "Create form schema",
         "width": "full",
-        "resource": "commonForms",
         "action": "create",
         "fields": [
           {
             "name": "name",
-            "label": "Form name",
             "type": "text",
+            "label": "Form name",
             "required": true
           },
           {
             "name": "description",
-            "label": "Description",
-            "type": "textarea"
+            "type": "textarea",
+            "label": "Description"
           },
           {
             "name": "schema",
-            "label": "JSON schema",
             "type": "json",
+            "label": "JSON schema",
+            "editor": "schema",
             "required": true,
-            "defaultValue": "{\"type\":\"object\",\"properties\":{\"notes\":{\"type\":\"string\"}},\"required\":[\"notes\"]}",
-            "editor": "schema"
+            "defaultValue": "{\"type\":\"object\",\"properties\":{\"notes\":{\"type\":\"string\"}},\"required\":[\"notes\"]}"
           },
           {
             "name": "published",
-            "label": "Published",
-            "type": "checkbox"
+            "type": "checkbox",
+            "label": "Published"
           }
         ],
         "section": "forms",
-        "onSubmit": "act-form-create-submit"
+        "onSubmit": "act-form-create-submit",
+        "resource": "commonForms"
       },
       {
         "id": "form-validate",
         "type": "form",
         "title": "Validate form data",
         "width": "full",
-        "resource": "commonForms",
         "action": "execute",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
             "name": "values",
-            "label": "Form values (JSON)",
             "type": "json",
+            "label": "Form values (JSON)",
             "required": true,
             "defaultValue": "{}"
           }
         ],
         "section": "forms",
-        "onSubmit": "act-form-validate-submit"
+        "onSubmit": "act-form-validate-submit",
+        "resource": "commonForms"
       },
       {
         "id": "approval-create",
         "type": "form",
         "title": "Request approval",
         "width": "full",
-        "resource": "commonApprovals",
         "action": "create",
         "fields": [
           {
             "name": "title",
-            "label": "Request title",
             "type": "text",
+            "label": "Request title",
             "required": true
           },
           {
             "name": "module",
-            "label": "Module",
             "type": "text",
+            "label": "Module",
             "required": true,
             "defaultValue": "common"
           },
           {
             "name": "action",
-            "label": "Requested action",
             "type": "text",
+            "label": "Requested action",
             "required": true
           },
           {
             "name": "approverRoles",
-            "label": "Approver roles (JSON array)",
             "type": "json",
+            "label": "Approver roles (JSON array)",
             "required": true,
             "defaultValue": "[\"synapsedx:manager\"]"
           },
           {
             "name": "payload",
-            "label": "Request details (JSON)",
             "type": "json",
+            "label": "Request details (JSON)",
             "defaultValue": "{}"
           }
         ],
         "section": "forms",
-        "onSubmit": "act-approval-create-submit"
+        "onSubmit": "act-approval-create-submit",
+        "resource": "commonApprovals"
       },
       {
         "id": "approval-decide",
         "type": "form",
         "title": "Record approval decision",
         "width": "full",
-        "resource": "commonApprovals",
         "action": "execute",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
             "name": "decision",
-            "label": "Decision",
             "type": "select",
-            "required": true,
+            "label": "Decision",
             "options": [
               "approve",
               "reject"
-            ]
+            ],
+            "required": true
           },
           {
             "name": "note",
-            "label": "Decision note",
-            "type": "textarea"
+            "type": "textarea",
+            "label": "Decision note"
           }
         ],
         "section": "forms",
-        "onSubmit": "act-approval-decide-submit"
+        "onSubmit": "act-approval-decide-submit",
+        "resource": "commonApprovals"
       },
       {
         "id": "reports-list",
         "type": "table",
         "title": "Saved reports",
         "width": "full",
-        "resource": "commonReports",
+        "onLoad": "act-reports-list-load",
         "columns": [
           "name",
           "kind",
@@ -803,39 +926,37 @@
           "description"
         ],
         "section": "reports",
-        "onLoad": "act-reports-list-load",
-        "onRowClick": "act-reports-list-row",
-        "onExport": "act-reports-list-export"
+        "onExport": "act-reports-list-export",
+        "resource": "commonReports",
+        "onRowClick": "act-reports-list-row"
       },
       {
         "id": "report-create",
         "type": "form",
         "title": "Create report",
         "width": "full",
-        "resource": "commonReports",
         "action": "create",
         "fields": [
           {
             "name": "name",
-            "label": "Report name",
             "type": "text",
+            "label": "Report name",
             "required": true
           },
           {
             "name": "description",
-            "label": "Description",
-            "type": "textarea"
+            "type": "textarea",
+            "label": "Description"
           },
           {
             "name": "datasetId",
-            "label": "Authorized dataset ID",
-            "type": "text"
+            "type": "text",
+            "label": "Authorized dataset ID"
           },
           {
             "name": "kind",
-            "label": "Report type",
             "type": "select",
-            "required": true,
+            "label": "Report type",
             "options": [
               "table",
               "metric",
@@ -843,50 +964,52 @@
               "trend",
               "status"
             ],
+            "required": true,
             "defaultValue": "table"
           },
           {
             "name": "query",
-            "label": "Query configuration (JSON)",
             "type": "json",
+            "label": "Query configuration (JSON)",
+            "editor": "query",
             "required": true,
-            "defaultValue": "{}",
-            "editor": "query"
+            "defaultValue": "{}"
           }
         ],
         "section": "reports",
-        "onSubmit": "act-report-create-submit"
+        "onSubmit": "act-report-create-submit",
+        "resource": "commonReports"
       },
       {
         "id": "report-run",
         "type": "form",
         "title": "Run report",
         "width": "full",
-        "resource": "commonReports",
         "action": "execute",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           },
           {
             "name": "params",
-            "label": "Parameters (JSON)",
             "type": "json",
+            "label": "Parameters (JSON)",
             "defaultValue": "{}"
           }
         ],
         "section": "reports",
-        "onSubmit": "act-report-run-submit"
+        "onSubmit": "act-report-run-submit",
+        "resource": "commonReports"
       },
       {
         "id": "ocr-list",
         "type": "table",
         "title": "Extraction jobs",
         "width": "full",
-        "resource": "commonOcr",
+        "onLoad": "act-ocr-list-load",
         "columns": [
           "fileId",
           "status",
@@ -894,124 +1017,124 @@
           "createdAt"
         ],
         "section": "ocr",
-        "onLoad": "act-ocr-list-load",
-        "onRowClick": "act-ocr-list-row",
-        "onExport": "act-ocr-list-export"
+        "onExport": "act-ocr-list-export",
+        "resource": "commonOcr",
+        "onRowClick": "act-ocr-list-row"
       },
       {
         "id": "ocr-create",
         "type": "form",
         "title": "Extract document",
         "width": "full",
-        "resource": "commonOcr",
         "action": "create",
         "fields": [
           {
             "name": "fileId",
-            "label": "App document",
             "type": "select",
+            "label": "App document",
             "required": true,
-            "optionsResource": "commonFiles",
-            "optionsAction": "act-ocr-create-opt-fileid"
+            "optionsAction": "act-ocr-create-opt-fileid",
+            "optionsResource": "commonFiles"
           },
           {
             "name": "text",
-            "label": "Pre-extracted text (optional)",
-            "type": "textarea"
+            "type": "textarea",
+            "label": "Pre-extracted text (optional)"
           }
         ],
         "section": "ocr",
-        "onSubmit": "act-ocr-create-submit"
+        "onSubmit": "act-ocr-create-submit",
+        "resource": "commonOcr"
       },
       {
         "id": "ocr-redact",
         "type": "form",
         "title": "Redact personal data",
         "width": "full",
-        "resource": "commonOcr",
         "action": "execute",
         "fields": [
           {
             "name": "record_id",
-            "label": "Record ID",
             "type": "text",
+            "label": "Record ID",
             "required": true
           }
         ],
         "section": "ocr",
-        "onSubmit": "act-ocr-redact-submit"
+        "onSubmit": "act-ocr-redact-submit",
+        "resource": "commonOcr"
       },
       {
         "id": "knowledge-list",
         "type": "table",
         "title": "Knowledge sources",
         "width": "full",
-        "resource": "commonKnowledge",
+        "onLoad": "act-knowledge-list-load",
         "columns": [
           "title",
           "sourceType",
           "chars"
         ],
         "section": "assistant",
-        "onLoad": "act-knowledge-list-load",
-        "onRowClick": "act-knowledge-list-row",
-        "onExport": "act-knowledge-list-export"
+        "onExport": "act-knowledge-list-export",
+        "resource": "commonKnowledge",
+        "onRowClick": "act-knowledge-list-row"
       },
       {
         "id": "knowledge-create",
         "type": "form",
         "title": "Add knowledge source",
         "width": "full",
-        "resource": "commonKnowledge",
         "action": "create",
         "fields": [
           {
             "name": "title",
-            "label": "Document title",
             "type": "text",
+            "label": "Document title",
             "required": true
           },
           {
             "name": "text",
-            "label": "Document text",
             "type": "markdown",
+            "label": "Document text",
             "required": true
           },
           {
             "name": "acl",
-            "label": "Access roles (JSON array)",
             "type": "json",
+            "label": "Access roles (JSON array)",
             "defaultValue": "[]"
           }
         ],
         "section": "assistant",
-        "onSubmit": "act-knowledge-create-submit"
+        "onSubmit": "act-knowledge-create-submit",
+        "resource": "commonKnowledge"
       },
       {
         "id": "assistant-query",
         "type": "form",
         "title": "Ask your app assistant",
         "width": "full",
-        "resource": "commonAssistant",
         "action": "execute",
         "fields": [
           {
             "name": "question",
-            "label": "Question",
             "type": "textarea",
+            "label": "Question",
             "required": true
           }
         ],
-        "presentation": "inline",
         "section": "assistant",
-        "onSubmit": "act-assistant-query-submit"
+        "onSubmit": "act-assistant-query-submit",
+        "resource": "commonAssistant",
+        "presentation": "inline"
       },
       {
         "id": "files-list",
         "type": "table",
         "title": "Files & attachments",
         "width": "full",
-        "resource": "commonFiles",
+        "onLoad": "act-files-list-load",
         "columns": [
           "filename",
           "contentType",
@@ -1019,60 +1142,60 @@
           "createdAt"
         ],
         "section": "files",
-        "onLoad": "act-files-list-load",
-        "onRowClick": "act-files-list-row",
-        "onExport": "act-files-list-export"
+        "onExport": "act-files-list-export",
+        "resource": "commonFiles",
+        "onRowClick": "act-files-list-row"
       },
       {
         "id": "file-upload",
         "type": "form",
         "title": "Upload file",
         "width": "half",
-        "resource": "commonFiles",
         "action": "execute",
-        "section": "files",
         "fields": [
           {
             "name": "file_id",
-            "label": "File",
             "type": "file",
-            "required": true,
+            "label": "File",
             "maxBytes": 10485760,
+            "required": true,
             "uploadAction": "act-file-upload-upload-file-id"
           }
         ],
-        "presentation": "inline",
-        "onSubmit": "act-file-upload-submit"
+        "section": "files",
+        "onSubmit": "act-file-upload-submit",
+        "resource": "commonFiles",
+        "presentation": "inline"
       },
       {
         "id": "file-download",
         "type": "button",
         "title": "Download selected file",
         "width": "half",
-        "section": "files",
-        "onClick": "download-file"
+        "onClick": "download-file",
+        "section": "files"
       },
       {
         "id": "download-file",
         "type": "action",
         "title": "Download selected file",
+        "section": "files",
         "operation": {
           "kind": "download",
+          "inputs": [],
           "target": "files-list",
+          "actions": [],
           "mappings": [
             {
               "field": "file_id",
-              "source": "selected",
-              "widgetId": "files-list",
               "value": "id",
-              "required": true
+              "source": "selected",
+              "required": true,
+              "widgetId": "files-list"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
-        },
-        "section": "files"
+          "javascript": ""
+        }
       },
       {
         "id": "act-common-tools-link1",
@@ -1080,10 +1203,10 @@
         "title": "Navigate Tasks",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:tasks"
         }
       },
@@ -1093,10 +1216,10 @@
         "title": "Navigate Projects",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:projects"
         }
       },
@@ -1106,10 +1229,10 @@
         "title": "Navigate Wiki & knowledge",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:workspace"
         }
       },
@@ -1119,10 +1242,10 @@
         "title": "Navigate Inbox",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:inbox"
         }
       },
@@ -1132,10 +1255,10 @@
         "title": "Navigate Forms & approvals",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:forms"
         }
       },
@@ -1145,10 +1268,10 @@
         "title": "Navigate Reports",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:reports"
         }
       },
@@ -1158,10 +1281,10 @@
         "title": "Navigate Files & attachments",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:files"
         }
       },
@@ -1171,10 +1294,10 @@
         "title": "Navigate Document extraction",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:ocr"
         }
       },
@@ -1184,11 +1307,24 @@
         "title": "Navigate Assistant",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "section:assistant"
+        }
+      },
+      {
+        "id": "act-common-tools-link10",
+        "type": "action",
+        "title": "Navigate Members",
+        "operation": {
+          "kind": "navigate",
+          "inputs": [],
+          "actions": [],
+          "mappings": [],
+          "javascript": "",
+          "destination": "module:people"
         }
       },
       {
@@ -1197,28 +1333,28 @@
         "title": "Read Team tasks",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonTasks",
           "target": "task-count",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonTasks"
+          "javascript": ""
         }
       },
       {
@@ -1227,28 +1363,28 @@
         "title": "Read Projects",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonProjects",
           "target": "project-count",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonProjects"
+          "javascript": ""
         }
       },
       {
@@ -1257,28 +1393,28 @@
         "title": "Read Knowledge pages",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonPages",
           "target": "knowledge-count",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonPages"
+          "javascript": ""
         }
       },
       {
@@ -1287,28 +1423,28 @@
         "title": "Read Inbox items",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonInbox",
           "target": "inbox-count",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonInbox"
+          "javascript": ""
         }
       },
       {
@@ -1317,28 +1453,28 @@
         "title": "Read Task board",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonTasks",
           "target": "task-board",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonTasks"
+          "javascript": ""
         }
       },
       {
@@ -1347,11 +1483,11 @@
         "title": "Inspect Task board",
         "operation": {
           "kind": "showRecord",
-          "target": "task-board",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-board",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1360,11 +1496,11 @@
         "title": "Export Task board",
         "operation": {
           "kind": "export",
-          "target": "task-board",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-board",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1373,24 +1509,24 @@
         "title": "Move Task board",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "task-status",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "row.id",
+              "source": "event",
               "required": true
             },
             {
               "field": "status",
-              "source": "event",
               "value": "value",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1399,28 +1535,28 @@
         "title": "Read Upcoming work",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonTasks",
           "target": "task-timeline",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonTasks"
+          "javascript": ""
         }
       },
       {
@@ -1429,11 +1565,11 @@
         "title": "Inspect Upcoming work",
         "operation": {
           "kind": "showRecord",
-          "target": "task-timeline",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-timeline",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1442,11 +1578,11 @@
         "title": "Export Upcoming work",
         "operation": {
           "kind": "export",
-          "target": "task-timeline",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-timeline",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1455,28 +1591,28 @@
         "title": "Read All tasks",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonTasks",
           "target": "task-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonTasks"
+          "javascript": ""
         }
       },
       {
@@ -1485,11 +1621,11 @@
         "title": "Inspect All tasks",
         "operation": {
           "kind": "showRecord",
-          "target": "task-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1498,11 +1634,11 @@
         "title": "Export All tasks",
         "operation": {
           "kind": "export",
-          "target": "task-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1511,12 +1647,96 @@
         "title": "Options Create task · projectId",
         "operation": {
           "kind": "query",
-          "target": "task-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
+          "source": "commonProjects",
+          "target": "task-create",
           "actions": [],
-          "source": "commonProjects"
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-task-create-opt-assignee",
+        "type": "action",
+        "title": "Options Create task · assignee",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "task-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-task-edit-opt-assignee",
+        "type": "action",
+        "title": "Options Edit task · assignee",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "task-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-task-create-opt-incident-id",
+        "type": "action",
+        "title": "Options Create task · Incident liên quan",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "incidents",
+          "target": "task-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-task-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create task · Tài sản",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "task-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-task-edit-opt-incident-id",
+        "type": "action",
+        "title": "Options Edit task · Incident liên quan",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "incidents",
+          "target": "task-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-task-edit-opt-asset-id",
+        "type": "action",
+        "title": "Options Edit task · Tài sản",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "task-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1525,54 +1745,72 @@
         "title": "Submit Create task",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "task-create",
+          "actions": [],
           "mappings": [
             {
               "field": "projectId",
-              "source": "event",
               "value": "values.projectId",
+              "source": "event",
               "required": true
             },
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
               "required": true
             },
             {
-              "field": "assignee",
+              "field": "incident_id",
+              "value": "values.incident_id",
               "source": "event",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "location",
+              "value": "values.location",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "assignee",
               "value": "values.assignee",
+              "source": "event",
               "required": false
             },
             {
               "field": "status",
-              "source": "event",
               "value": "values.status",
+              "source": "event",
               "required": false
             },
             {
               "field": "startDate",
-              "source": "event",
               "value": "values.startDate",
+              "source": "event",
               "required": false
             },
             {
               "field": "endDate",
-              "source": "event",
               "value": "values.endDate",
+              "source": "event",
               "required": false
             },
             {
               "field": "estimateHours",
-              "source": "event",
               "value": "values.estimateHours",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1581,11 +1819,11 @@
         "title": "Open Create task",
         "operation": {
           "kind": "openForm",
-          "target": "task-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1594,36 +1832,66 @@
         "title": "Submit Edit task",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "task-edit",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "incident_id",
+              "value": "values.incident_id",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "location",
+              "value": "values.location",
+              "source": "event",
               "required": false
             },
             {
               "field": "assignee",
-              "source": "event",
               "value": "values.assignee",
+              "source": "event",
               "required": false
             },
             {
               "field": "estimateHours",
-              "source": "event",
               "value": "values.estimateHours",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "startDate",
+              "value": "values.startDate",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "endDate",
+              "value": "values.endDate",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1632,11 +1900,11 @@
         "title": "Open Edit task",
         "operation": {
           "kind": "openForm",
-          "target": "task-edit",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1645,24 +1913,24 @@
         "title": "Submit Change task status",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "task-status",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "status",
-              "source": "event",
               "value": "values.status",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1671,11 +1939,11 @@
         "title": "Open Change task status",
         "operation": {
           "kind": "openForm",
-          "target": "task-status",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "task-status",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1684,28 +1952,28 @@
         "title": "Read Project portfolio",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonProjects",
           "target": "project-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonProjects"
+          "javascript": ""
         }
       },
       {
@@ -1714,11 +1982,11 @@
         "title": "Inspect Project portfolio",
         "operation": {
           "kind": "showRecord",
-          "target": "project-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "project-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1727,11 +1995,11 @@
         "title": "Export Project portfolio",
         "operation": {
           "kind": "export",
-          "target": "project-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "project-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1740,28 +2008,28 @@
         "title": "Read Project schedule",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonProjects",
           "target": "project-timeline",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonProjects"
+          "javascript": ""
         }
       },
       {
@@ -1770,11 +2038,11 @@
         "title": "Inspect Project schedule",
         "operation": {
           "kind": "showRecord",
-          "target": "project-timeline",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "project-timeline",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1783,11 +2051,11 @@
         "title": "Export Project schedule",
         "operation": {
           "kind": "export",
-          "target": "project-timeline",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "project-timeline",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1796,42 +2064,42 @@
         "title": "Submit Create project",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "project-create",
+          "actions": [],
           "mappings": [
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "program",
-              "source": "event",
               "value": "values.program",
+              "source": "event",
               "required": false
             },
             {
               "field": "startDate",
-              "source": "event",
               "value": "values.startDate",
+              "source": "event",
               "required": true
             },
             {
               "field": "endDate",
-              "source": "event",
               "value": "values.endDate",
+              "source": "event",
               "required": true
             },
             {
               "field": "budget",
-              "source": "event",
               "value": "values.budget",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1840,11 +2108,11 @@
         "title": "Open Create project",
         "operation": {
           "kind": "openForm",
-          "target": "project-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "project-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1853,48 +2121,48 @@
         "title": "Submit Edit project",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "project-edit",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "program",
-              "source": "event",
               "value": "values.program",
+              "source": "event",
               "required": false
             },
             {
               "field": "startDate",
-              "source": "event",
               "value": "values.startDate",
+              "source": "event",
               "required": true
             },
             {
               "field": "endDate",
-              "source": "event",
               "value": "values.endDate",
+              "source": "event",
               "required": true
             },
             {
               "field": "budget",
-              "source": "event",
               "value": "values.budget",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1903,41 +2171,11 @@
         "title": "Open Edit project",
         "operation": {
           "kind": "openForm",
+          "inputs": [],
           "target": "project-edit",
-          "mappings": [],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
-        }
-      },
-      {
-        "id": "act-wiki-spaces-load",
-        "type": "action",
-        "title": "Read Knowledge spaces",
-        "operation": {
-          "kind": "query",
-          "target": "wiki-spaces",
-          "mappings": [
-            {
-              "field": "limit",
-              "source": "event",
-              "value": "limit"
-            },
-            {
-              "field": "offset",
-              "source": "event",
-              "value": "offset"
-            },
-            {
-              "field": "search",
-              "source": "event",
-              "value": "search"
-            }
-          ],
-          "javascript": "",
-          "inputs": [],
           "actions": [],
-          "source": "commonWorkspaces"
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1946,11 +2184,11 @@
         "title": "Inspect Knowledge spaces",
         "operation": {
           "kind": "showRecord",
-          "target": "wiki-spaces",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "wiki-spaces",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1959,41 +2197,11 @@
         "title": "Export Knowledge spaces",
         "operation": {
           "kind": "export",
+          "inputs": [],
           "target": "wiki-spaces",
-          "mappings": [],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
-        }
-      },
-      {
-        "id": "act-wiki-pages-load",
-        "type": "action",
-        "title": "Read Wiki pages",
-        "operation": {
-          "kind": "query",
-          "target": "wiki-pages",
-          "mappings": [
-            {
-              "field": "limit",
-              "source": "event",
-              "value": "limit"
-            },
-            {
-              "field": "offset",
-              "source": "event",
-              "value": "offset"
-            },
-            {
-              "field": "search",
-              "source": "event",
-              "value": "search"
-            }
-          ],
-          "javascript": "",
-          "inputs": [],
           "actions": [],
-          "source": "commonPages"
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2002,11 +2210,11 @@
         "title": "Inspect Wiki pages",
         "operation": {
           "kind": "showRecord",
-          "target": "wiki-pages",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "wiki-pages",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2015,11 +2223,11 @@
         "title": "Export Wiki pages",
         "operation": {
           "kind": "export",
-          "target": "wiki-pages",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "wiki-pages",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2028,36 +2236,36 @@
         "title": "Submit Create knowledge space",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "wiki-space-create",
+          "actions": [],
           "mappings": [
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "para",
-              "source": "event",
               "value": "values.para",
+              "source": "event",
               "required": true
             },
             {
               "field": "visibility",
-              "source": "event",
               "value": "values.visibility",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2066,11 +2274,11 @@
         "title": "Open Create knowledge space",
         "operation": {
           "kind": "openForm",
-          "target": "wiki-space-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "wiki-space-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2079,12 +2287,12 @@
         "title": "Options Create wiki page · workspaceId",
         "operation": {
           "kind": "query",
-          "target": "wiki-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
+          "source": "commonWorkspaces",
+          "target": "wiki-create",
           "actions": [],
-          "source": "commonWorkspaces"
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2093,36 +2301,36 @@
         "title": "Submit Create wiki page",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "wiki-create",
+          "actions": [],
           "mappings": [
             {
               "field": "workspaceId",
-              "source": "event",
               "value": "values.workspaceId",
+              "source": "event",
               "required": true
             },
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
               "required": true
             },
             {
               "field": "markdown",
-              "source": "event",
               "value": "values.markdown",
+              "source": "event",
               "required": true
             },
             {
               "field": "tags",
-              "source": "event",
               "value": "values.tags",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2131,11 +2339,11 @@
         "title": "Open Create wiki page",
         "operation": {
           "kind": "openForm",
-          "target": "wiki-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "wiki-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2144,36 +2352,36 @@
         "title": "Submit Edit wiki page",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "wiki-edit",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
               "required": true
             },
             {
               "field": "markdown",
-              "source": "event",
               "value": "values.markdown",
+              "source": "event",
               "required": true
             },
             {
               "field": "tags",
-              "source": "event",
               "value": "values.tags",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2182,11 +2390,11 @@
         "title": "Open Edit wiki page",
         "operation": {
           "kind": "openForm",
-          "target": "wiki-edit",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "wiki-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2195,28 +2403,28 @@
         "title": "Read Your inbox",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonInbox",
           "target": "inbox-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonInbox"
+          "javascript": ""
         }
       },
       {
@@ -2225,11 +2433,11 @@
         "title": "Inspect Your inbox",
         "operation": {
           "kind": "showRecord",
-          "target": "inbox-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "inbox-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2238,11 +2446,11 @@
         "title": "Export Your inbox",
         "operation": {
           "kind": "export",
-          "target": "inbox-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "inbox-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2251,18 +2459,18 @@
         "title": "Submit Mark as read",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "inbox-read",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2271,11 +2479,11 @@
         "title": "Open Mark as read",
         "operation": {
           "kind": "openForm",
-          "target": "inbox-read",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "inbox-read",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2284,18 +2492,18 @@
         "title": "Submit Archive notification",
         "operation": {
           "kind": "delete",
+          "inputs": [],
           "target": "inbox-archive",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2304,11 +2512,11 @@
         "title": "Open Archive notification",
         "operation": {
           "kind": "openForm",
-          "target": "inbox-archive",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "inbox-archive",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2317,28 +2525,28 @@
         "title": "Read Form library",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonForms",
           "target": "forms-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonForms"
+          "javascript": ""
         }
       },
       {
@@ -2347,11 +2555,11 @@
         "title": "Inspect Form library",
         "operation": {
           "kind": "showRecord",
-          "target": "forms-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "forms-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2360,11 +2568,11 @@
         "title": "Export Form library",
         "operation": {
           "kind": "export",
-          "target": "forms-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "forms-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2373,28 +2581,28 @@
         "title": "Read Approval requests",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonApprovals",
           "target": "approvals-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonApprovals"
+          "javascript": ""
         }
       },
       {
@@ -2403,11 +2611,11 @@
         "title": "Inspect Approval requests",
         "operation": {
           "kind": "showRecord",
-          "target": "approvals-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "approvals-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2416,11 +2624,11 @@
         "title": "Export Approval requests",
         "operation": {
           "kind": "export",
-          "target": "approvals-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "approvals-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2429,36 +2637,36 @@
         "title": "Submit Create form schema",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "form-create",
+          "actions": [],
           "mappings": [
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "schema",
-              "source": "event",
               "value": "values.schema",
+              "source": "event",
               "required": true
             },
             {
               "field": "published",
-              "source": "event",
               "value": "values.published",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2467,11 +2675,11 @@
         "title": "Open Create form schema",
         "operation": {
           "kind": "openForm",
-          "target": "form-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "form-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2480,24 +2688,24 @@
         "title": "Submit Validate form data",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "form-validate",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "values",
-              "source": "event",
               "value": "values.values",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2506,11 +2714,11 @@
         "title": "Open Validate form data",
         "operation": {
           "kind": "openForm",
-          "target": "form-validate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "form-validate",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2519,42 +2727,42 @@
         "title": "Submit Request approval",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "approval-create",
+          "actions": [],
           "mappings": [
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
               "required": true
             },
             {
               "field": "module",
-              "source": "event",
               "value": "values.module",
+              "source": "event",
               "required": true
             },
             {
               "field": "action",
-              "source": "event",
               "value": "values.action",
+              "source": "event",
               "required": true
             },
             {
               "field": "approverRoles",
-              "source": "event",
               "value": "values.approverRoles",
+              "source": "event",
               "required": true
             },
             {
               "field": "payload",
-              "source": "event",
               "value": "values.payload",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2563,11 +2771,11 @@
         "title": "Open Request approval",
         "operation": {
           "kind": "openForm",
-          "target": "approval-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "approval-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2576,30 +2784,30 @@
         "title": "Submit Record approval decision",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "approval-decide",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "decision",
-              "source": "event",
               "value": "values.decision",
+              "source": "event",
               "required": true
             },
             {
               "field": "note",
-              "source": "event",
               "value": "values.note",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2608,11 +2816,11 @@
         "title": "Open Record approval decision",
         "operation": {
           "kind": "openForm",
-          "target": "approval-decide",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "approval-decide",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2621,28 +2829,28 @@
         "title": "Read Saved reports",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonReports",
           "target": "reports-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonReports"
+          "javascript": ""
         }
       },
       {
@@ -2651,11 +2859,11 @@
         "title": "Inspect Saved reports",
         "operation": {
           "kind": "showRecord",
-          "target": "reports-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "reports-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2664,11 +2872,11 @@
         "title": "Export Saved reports",
         "operation": {
           "kind": "export",
-          "target": "reports-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "reports-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2677,42 +2885,42 @@
         "title": "Submit Create report",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "report-create",
+          "actions": [],
           "mappings": [
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "datasetId",
-              "source": "event",
               "value": "values.datasetId",
+              "source": "event",
               "required": false
             },
             {
               "field": "kind",
-              "source": "event",
               "value": "values.kind",
+              "source": "event",
               "required": true
             },
             {
               "field": "query",
-              "source": "event",
               "value": "values.query",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2721,11 +2929,11 @@
         "title": "Open Create report",
         "operation": {
           "kind": "openForm",
-          "target": "report-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "report-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2734,24 +2942,24 @@
         "title": "Submit Run report",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "report-run",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "params",
-              "source": "event",
               "value": "values.params",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2760,11 +2968,11 @@
         "title": "Open Run report",
         "operation": {
           "kind": "openForm",
-          "target": "report-run",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "report-run",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2773,28 +2981,28 @@
         "title": "Read Extraction jobs",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonOcr",
           "target": "ocr-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonOcr"
+          "javascript": ""
         }
       },
       {
@@ -2803,11 +3011,11 @@
         "title": "Inspect Extraction jobs",
         "operation": {
           "kind": "showRecord",
-          "target": "ocr-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "ocr-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2816,11 +3024,11 @@
         "title": "Export Extraction jobs",
         "operation": {
           "kind": "export",
-          "target": "ocr-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "ocr-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2829,12 +3037,12 @@
         "title": "Options Extract document · fileId",
         "operation": {
           "kind": "query",
-          "target": "ocr-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
+          "source": "commonFiles",
+          "target": "ocr-create",
           "actions": [],
-          "source": "commonFiles"
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2843,24 +3051,24 @@
         "title": "Submit Extract document",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "ocr-create",
+          "actions": [],
           "mappings": [
             {
               "field": "fileId",
-              "source": "event",
               "value": "values.fileId",
+              "source": "event",
               "required": true
             },
             {
               "field": "text",
-              "source": "event",
               "value": "values.text",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2869,11 +3077,11 @@
         "title": "Open Extract document",
         "operation": {
           "kind": "openForm",
-          "target": "ocr-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "ocr-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2882,18 +3090,18 @@
         "title": "Submit Redact personal data",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "ocr-redact",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -2902,11 +3110,11 @@
         "title": "Open Redact personal data",
         "operation": {
           "kind": "openForm",
-          "target": "ocr-redact",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "ocr-redact",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2915,28 +3123,28 @@
         "title": "Read Knowledge sources",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonKnowledge",
           "target": "knowledge-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonKnowledge"
+          "javascript": ""
         }
       },
       {
@@ -2945,11 +3153,11 @@
         "title": "Inspect Knowledge sources",
         "operation": {
           "kind": "showRecord",
-          "target": "knowledge-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "knowledge-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2958,11 +3166,11 @@
         "title": "Export Knowledge sources",
         "operation": {
           "kind": "export",
-          "target": "knowledge-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "knowledge-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -2971,30 +3179,30 @@
         "title": "Submit Add knowledge source",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "knowledge-create",
+          "actions": [],
           "mappings": [
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
               "required": true
             },
             {
               "field": "text",
-              "source": "event",
               "value": "values.text",
+              "source": "event",
               "required": true
             },
             {
               "field": "acl",
-              "source": "event",
               "value": "values.acl",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -3003,11 +3211,11 @@
         "title": "Open Add knowledge source",
         "operation": {
           "kind": "openForm",
-          "target": "knowledge-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "knowledge-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -3016,18 +3224,18 @@
         "title": "Submit Ask your app assistant",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "assistant-query",
+          "actions": [],
           "mappings": [
             {
               "field": "question",
-              "source": "event",
               "value": "values.question",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -3036,11 +3244,11 @@
         "title": "Open Ask your app assistant",
         "operation": {
           "kind": "openForm",
-          "target": "assistant-query",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -3049,28 +3257,28 @@
         "title": "Read Files & attachments",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "commonFiles",
           "target": "files-list",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "commonFiles"
+          "javascript": ""
         }
       },
       {
@@ -3079,11 +3287,11 @@
         "title": "Inspect Files & attachments",
         "operation": {
           "kind": "showRecord",
-          "target": "files-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "files-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -3092,11 +3300,11 @@
         "title": "Export Files & attachments",
         "operation": {
           "kind": "export",
-          "target": "files-list",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "files-list",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -3105,12 +3313,12 @@
         "title": "Upload Upload file · file_id",
         "operation": {
           "kind": "upload",
-          "target": "file-upload",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
+          "source": "file_id",
+          "target": "file-upload",
           "actions": [],
-          "source": "file_id"
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -3119,18 +3327,18 @@
         "title": "Submit Upload file",
         "operation": {
           "kind": "execute",
+          "inputs": [],
           "target": "file-upload",
+          "actions": [],
           "mappings": [
             {
               "field": "file_id",
-              "source": "event",
               "value": "values.file_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -3139,19 +3347,19 @@
         "title": "Open Upload file",
         "operation": {
           "kind": "openForm",
-          "target": "file-upload",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "file-upload",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       }
     ]
   },
   "source": {
-    "repository": "https://github.com/vku-open-source-2026/SynapseCity",
     "path": "plugins/city-common-workspace.plugin.json",
-    "revision": "2026-11-15.lcdp"
+    "revision": "2026-11-15.lcdp",
+    "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:23426db4e93221c2422d13e114ab0bd86244fc73723b912a40200475c2c5520c"
+  "checksum": "sha256:11394f9894f7cd7564edc87410db946f580c41bde96840cd4288f341328d2bc1"
 }

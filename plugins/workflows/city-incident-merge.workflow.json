@@ -43,10 +43,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "includeInput": true,
         "timeoutMs": 15000
@@ -83,10 +80,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.query }}",
         "includeInput": true,
@@ -137,10 +131,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.slots[0].body }}",
         "includeInput": true,
@@ -191,10 +182,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.slots[1].body }}",
         "includeInput": true,
@@ -245,10 +233,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.slots[2].body }}",
         "includeInput": true,
@@ -299,10 +284,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.slots[3].body }}",
         "includeInput": true,
@@ -353,10 +335,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.slots[4].body }}",
         "includeInput": true,
@@ -394,10 +373,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "body": "={{ $json.query }}",
         "includeInput": true,
@@ -435,10 +411,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "timeoutMs": 15000,
         "body": "={{ .sidecarQuery }}",
@@ -489,10 +462,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "timeoutMs": 15000,
         "body": "={{ $json.sidecar.body }}",
@@ -517,10 +487,7 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "header": "X-API-Key"
         },
         "timeoutMs": 15000,
         "body": "={{ $json.sidecar.body }}",

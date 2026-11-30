@@ -255,6 +255,7 @@ const parseField = (name, spec) => {
 const recordId = text(fields.record_id || fields.id);
 if (action !== 'create' && !/^[A-Za-z0-9_@.:+-]{1,256}$/.test(recordId)) throw new Error('record_id_invalid');
 if (action === 'create') {
+  if (resource === 'iot' && (Object.prototype.hasOwnProperty.call(fields, 'id') || Object.prototype.hasOwnProperty.call(fields, 'record_id'))) throw new Error('iot_record_id_not_accepted');
   const unknown = Object.keys(fields).filter((key) => key !== 'record_id' && !(key in schema.fields));
   if (unknown.length) throw new Error('unknown_fields:' + unknown.join(','));
   for (const required of schema.required) {
@@ -277,7 +278,20 @@ if (action === 'create') {
     record.reporter_type = 'citizen';
   }
   if (resource === 'assets' && record.public_visible === undefined) record.public_visible = true;
-  return { mode: 'create', resource, url: base, body: { data: record, publish: schema.publish === true }, audit, operation: resource + '.create' };
+  const body = { data: record, publish: schema.publish === true };
+  if (resource === 'iot') {
+    const normalizedSensorCode = String(record.sensor_code)
+      .normalize('NFKD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 80) || 'sensor';
+    const randomSuffix = Math.random().toString(36).slice(2, 12).padEnd(10, '0');
+    body.id = 'sensor-' + normalizedSensorCode + '-' + randomSuffix;
+    if (!/^[A-Za-z0-9_@.:+-]{1,256}$/.test(body.id)) throw new Error('generated_record_id_invalid');
+  }
+  return { mode: 'create', resource, url: base, body, audit, operation: resource + '.create' };
 }
 if (action === 'delete') {
   return { mode: 'delete', resource, url: base + '/' + encodeURIComponent(recordId), audit, operation: resource + '.delete' };
@@ -333,7 +347,7 @@ const workflow = {
     node('Create record', 'httpRequest', 4, [860, 180], {
       url: '={{ $json.url }}', method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key', allowedOrigins: [DX] },
+      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key' },
       body: '={{ $json.body }}', timeoutMs: 15000,
     }),
     node('Update?', 'if', 1, [860, 420], {
@@ -342,7 +356,7 @@ const workflow = {
     node('Read current record', 'httpRequest', 4, [1080, 360], {
       url: '={{ $json.url }}', method: 'GET',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key', allowedOrigins: [DX] },
+      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key' },
       includeInput: true, timeoutMs: 15000,
     }),
     node('Merge and enforce invariants', 'code', 2, [1300, 360], {
@@ -384,7 +398,7 @@ return {
     node('Patch full record', 'httpRequest', 4, [1520, 360], {
       url: '={{ $json.url }}', method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key', allowedOrigins: [DX] },
+      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key' },
       body: '={{ $json.body }}', timeoutMs: 15000,
     }),
     node('Delete?', 'if', 1, [1080, 560], {
@@ -393,7 +407,7 @@ return {
     node('Delete record', 'httpRequest', 4, [1300, 500], {
       url: '={{ $json.url }}', method: 'DELETE',
       headers: { Accept: 'application/json' },
-      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key', allowedOrigins: [DX] },
+      auth: { credentialRef: 'synapsedx-organization', header: 'X-API-Key' },
       timeoutMs: 15000,
     }),
     node('Unsupported operation', 'code', 2, [1300, 620], {

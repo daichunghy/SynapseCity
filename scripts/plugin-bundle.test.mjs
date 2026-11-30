@@ -142,6 +142,11 @@ test('rejects public roles, mixed-product and URL resources', () => {
     assert.ok(errorsFor({ plugin: { widgets: [foreignWidget] } }).some((error) => error.includes('catalog key')));
 });
 
+test('City workspace bundles accept the operator role', () => {
+    assert.deepEqual(errorsFor({ plugin: { roles: ['operator'] } }), []);
+    assert.ok(PRODUCT_SPEC.roles.includes('operator'));
+});
+
 test('rejects HTML, control characters and duplicate widget ids', () => {
     const html = { id: 'bad', type: 'text', title: 'Bad', text: '<script>alert(1)</script>' };
     assert.ok(errorsFor({ plugin: { widgets: [html] } }).some((error) => error.includes('plain text')));
@@ -227,6 +232,25 @@ test('form fields accept DX identifiers and a missing workflow binding', () => {
     assert.deepEqual(errorsFor({ plugin: { widgets: [form] } }), []);
     const unbound = { ...form, action: undefined, workflowRef: undefined };
     assert.deepEqual(errorsFor({ plugin: { widgets: [unbound] } }), []);
+});
+
+test('select reference fields accept product and common resources', () => {
+    const formFor = (resource, actionId) => ({
+        id: 'form', type: 'form', title: 'Create', resource: MAIN_RESOURCE, action: 'create',
+        fields: [{
+            name: 'asset_id', label: 'Asset', type: 'select', required: true,
+            optionsResource: resource, optionsAction: actionId,
+        }],
+    });
+    const queryFor = (resource, id) => ({
+        id, type: 'action', title: 'Load options',
+        operation: { kind: 'query', target: 'form', source: resource, mappings: [], javascript: '', inputs: [], actions: [] },
+    });
+    assert.deepEqual(errorsFor({ plugin: { widgets: [formFor('assets', 'act-load-assets'), queryFor('assets', 'act-load-assets')] } }), []);
+    assert.deepEqual(errorsFor({ plugin: { widgets: [formFor('commonPeople', 'act-load-people'), queryFor('commonPeople', 'act-load-people')] } }), []);
+    const foreign = formFor('foreign_table', 'act-load-assets');
+    assert.ok(errorsFor({ plugin: { widgets: [foreign, queryFor('assets', 'act-load-assets')] } })
+        .some((error) => error.includes('optionsResource')));
 });
 
 test('form widgets may carry a portable workflowRef but never server pins', () => {
@@ -489,30 +513,33 @@ test('CLI reseal refuses an invalid bundle and leaves it byte-identical', () => 
     }
 });
 
-test('CLI rejects a path outside plugins/ and a non-HTTPS base URL without leaking the token', () => {
+test('CLI rejects a path outside plugins/ and a non-HTTPS base URL without leaking credentials', () => {
     const outside = runCli(['check', '--file', '/etc/passwd']);
     assert.equal(outside.status, 1);
     assert.match(outside.stderr, /path_must_be_relative/);
 
-    const secret = 'unit-test-token-must-not-leak';
-    const insecure = runCli(['export', '--id', 'abc', '--base-url', 'http://localhost:8080'], { SYNAPSEDX_TOKEN: secret });
+    const secret = 'unit-test-credential-must-not-leak';
+    const insecure = runCli(['export', '--id', 'abc', '--base-url', 'http://localhost:8080'], { SYNAPSEDX_API_KEY: secret });
     assert.equal(insecure.status, 1);
     assert.match(insecure.stderr, /base_url_must_be_https/);
     assert.ok(!`${insecure.stdout}${insecure.stderr}`.includes(secret));
 });
 
-test('CLI remote commands require SYNAPSEDX_TOKEN and never print it', () => {
-    const secret = 'unit-test-token-must-not-leak';
+test('CLI remote commands accept the workspace/data API keys or legacy token without printing them', () => {
+    const secret = 'unit-test-credential-must-not-leak';
     const missing = runCli(['export', '--id', 'abc']);
     assert.equal(missing.status, 2);
-    assert.match(missing.stderr, /SYNAPSEDX_TOKEN/);
+    assert.match(missing.stderr, /SYNAPSEDX_WORKSPACE_API_KEY, SYNAPSEDX_API_KEY or SYNAPSEDX_TOKEN/);
 
     const file = path.join(ROOT, 'plugins', '.import-test.plugin.json');
     fs.writeFileSync(file, JSON.stringify({ format: 'wrong' }, null, 2));
     try {
-        const result = runCli(['import', '--file', 'plugins/.import-test.plugin.json'], { SYNAPSEDX_TOKEN: secret });
-        assert.equal(result.status, 1);
-        assert.ok(!`${result.stdout}${result.stderr}`.includes(secret));
+        for (const env of [{ SYNAPSEDX_WORKSPACE_API_KEY: secret }, { SYNAPSEDX_API_KEY: secret }, { SYNAPSEDX_TOKEN: secret }]) {
+            const result = runCli(['import', '--file', 'plugins/.import-test.plugin.json'], env);
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, /refusing to import an invalid bundle/);
+            assert.ok(!`${result.stdout}${result.stderr}`.includes(secret));
+        }
     } finally {
         fs.rmSync(file, { force: true });
     }

@@ -151,7 +151,7 @@
         "resource": "alerts",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-alert-create-submit"
       },
@@ -182,7 +182,7 @@
         "resource": "alerts",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-alert-acknowledge-submit"
       },
@@ -213,7 +213,7 @@
         "resource": "alerts",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-alert-resolve-submit"
       },
@@ -244,7 +244,7 @@
         "resource": "alerts",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-alert-dismiss-submit"
       },
@@ -664,5 +664,5 @@
     "path": "plugins/city-alert-center.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:405fd6231b595e7ec1d8dc9913729604daffbdf4b3ca8fa9cb401624f9690920"
+  "checksum": "sha256:0d8cc25efca3e05c6d9fc07c850f7c214ec8a9047899fa125a12cac0c006b3af"
 }

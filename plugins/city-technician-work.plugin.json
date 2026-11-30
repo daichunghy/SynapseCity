@@ -25,22 +25,22 @@
         "links": [
           {
             "label": "Overview",
-            "target": "page:city-operations-overview",
+            "target": "page:city-common-workspace",
             "actionId": "act-workspace-navigation-link1"
           },
           {
             "label": "Assets",
-            "target": "page:city-asset-registry",
+            "target": "page:city-technician-work",
             "actionId": "act-workspace-navigation-link2"
           },
           {
             "label": "Incidents",
-            "target": "page:city-incident-desk",
+            "target": "page:city-technician-work",
             "actionId": "act-workspace-navigation-link3"
           },
           {
             "label": "Maintenance",
-            "target": "page:city-maintenance-workshop",
+            "target": "page:city-technician-work",
             "actionId": "act-workspace-navigation-link4"
           },
           {
@@ -195,7 +195,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-complete",
-          "checksum": "2a65efb950ae562747e9ef40de22a5a9a286179d7c49c58da28430c5d9f1dfd5"
+          "checksum": "1149ab6bc6f3b2f18d232dbd4cfed884f41db95594d23bfdc406cee9ca810aca"
         },
         "onSubmit": "act-maintenance-complete-submit"
       },
@@ -222,7 +222,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-maintenance-note-submit"
       },
@@ -231,25 +231,25 @@
         "type": "form",
         "title": "Add an incident note",
         "width": "half",
-        "action": "update",
+        "action": "execute",
         "fields": [
           {
-            "name": "record_id",
+            "name": "incident_id",
             "type": "text",
             "label": "Incident id",
             "required": true
           },
           {
-            "name": "details_json",
-            "type": "json",
-            "label": "Details (JSON)",
-            "selectionPath": "details"
+            "name": "comment",
+            "type": "textarea",
+            "label": "Comment",
+            "required": true
           }
         ],
         "resource": "incidents",
         "workflowRef": {
-          "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "name": "city-incident-comment",
+          "checksum": "b7aaf9f86bdc26c04b1aed01638890909a106333155c0f249577b5a8897dc58f"
         },
         "onSubmit": "act-incident-note-submit"
       },
@@ -263,7 +263,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-operations-overview"
+          "destination": "page:city-common-workspace"
         }
       },
       {
@@ -276,7 +276,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-asset-registry"
+          "destination": "page:city-technician-work"
         }
       },
       {
@@ -289,7 +289,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-incident-desk"
+          "destination": "page:city-technician-work"
         }
       },
       {
@@ -302,7 +302,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-maintenance-workshop"
+          "destination": "page:city-technician-work"
         }
       },
       {
@@ -704,20 +704,20 @@
         "type": "action",
         "title": "Submit Add an incident note",
         "operation": {
-          "kind": "update",
+          "kind": "execute",
           "target": "incident-note",
           "mappings": [
             {
-              "field": "record_id",
+              "field": "incident_id",
               "source": "event",
-              "value": "values.record_id",
+              "value": "values.incident_id",
               "required": true
             },
             {
-              "field": "details_json",
+              "field": "comment",
               "source": "event",
-              "value": "values.details_json",
-              "required": false
+              "value": "values.comment",
+              "required": true
             }
           ],
           "javascript": "",
@@ -745,5 +745,5 @@
     "path": "plugins/city-technician-work.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:852d62d15732b7cc03db4e942cf9db76c5b2371e3a0b268ef12ac2b934591bb9"
+  "checksum": "sha256:f497fc0571228134c386979880f2cdde1957725bcf26a9216de01e3753c8565b"
 }

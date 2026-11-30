@@ -5,229 +5,87 @@
       "id": "dx-manual-trigger",
       "name": "DX manual execution",
       "type": "manualTrigger",
-      "typeVersion": 1,
       "position": [
         200,
         300
       ],
-      "parameters": {}
+      "parameters": {},
+      "typeVersion": 1
     },
     {
       "id": "validate-envelope",
       "name": "Validate DX envelope and action fields",
       "type": "code",
-      "typeVersion": 2,
       "position": [
         420,
         300
       ],
       "parameters": {
         "code": "const envelope = $input || {};\nconst text = (value) => (typeof value === 'string' ? value.trim() : '');\nconst envelopeKeys = new Set(['pluginId', 'widgetId', 'product', 'resource', 'submittedBy', 'submittedAt', 'action', 'fields']);\nconst unknownEnvelope = Object.keys(envelope).filter((key) => !envelopeKeys.has(key));\nif (unknownEnvelope.length) throw new Error('unknown_envelope_fields:' + unknownEnvelope.join(','));\nconst product = text(envelope.product);\nconst resource = text(envelope.resource);\nconst submittedBy = text(envelope.submittedBy);\nif (!submittedBy) throw new Error('submitted_by_required');\nconst fields = envelope.fields && typeof envelope.fields === 'object' && !Array.isArray(envelope.fields) ? envelope.fields : null;\nif (!fields) throw new Error('fields_required');\nif (product !== 'city') throw new Error('unsupported_product');\nif (resource !== 'incidents') throw new Error('unsupported_resource');\nconst recordId = text(fields.incident_id);\nif (!/^[A-Za-z0-9_@.:+-]{1,256}$/.test(recordId)) throw new Error('record_id_invalid');\nconst encodedId = encodeURIComponent(recordId);\nconst allowed = new Set([\"incident_id\",\"resolution_notes\",\"resolution_type\"]);\nconst unknown = Object.keys(fields).filter((key) => !allowed.has(key));\nif (unknown.length) throw new Error('unknown_fields:' + unknown.join(','));\n\nconst resolutionType = text(fields.resolution_type) || 'fixed';\nif (!['fixed', 'duplicate', 'not_an_issue', 'transferred'].includes(resolutionType)) throw new Error('resolution_type_invalid');\nconst resolutionNotes = text(fields.resolution_notes);\nif (resolutionNotes.length > 4000) throw new Error('resolution_notes_max_4000');\nconst patch = { status: 'resolved', resolution_notes: resolutionNotes, resolution_type: resolutionType, resolved_at: $now };\n\nconst audit = {\n  product,\n  resource,\n  operation: 'incidents.resolve',\n  recordId,\n  pluginId: text(envelope.pluginId),\n  widgetId: text(envelope.widgetId),\n  submittedBy,\n  submittedAt: text(envelope.submittedAt) || $now,\n};\n\nreturn { recordId, encodedId, patch, audit, operation: 'incidents.resolve' };"
-      }
+      },
+      "typeVersion": 2
     },
     {
       "id": "http-get",
       "name": "Read current record",
       "type": "httpRequest",
-      "typeVersion": 4,
       "position": [
         640,
         300
       ],
       "parameters": {
         "url": "={{ 'https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records/' + $json.encodedId }}",
+        "auth": {
+          "header": "X-API-Key",
+          "credentialRef": "synapsedx-organization"
+        },
         "method": "GET",
         "headers": {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
+          "Accept": "application/json",
+          "Content-Type": "application/json"
         },
-        "auth": {
-          "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
-        },
-        "includeInput": true,
-        "timeoutMs": 15000
-      }
+        "timeoutMs": 15000,
+        "includeInput": true
+      },
+      "typeVersion": 4
     },
     {
       "id": "merge-record",
       "name": "Merge and enforce invariants",
       "type": "code",
-      "typeVersion": 2,
       "position": [
         860,
         300
       ],
       "parameters": {
-        "code": "const response = $input || {};\nconst current = response.body;\nconst action = response.input;\nif (response.statusCode !== 200 || !current || typeof current.data !== 'object' || !current.data) throw new Error('record_not_found');\nconst data = current.data;\nif (!Number.isInteger(current.version)) throw new Error('record_version_unavailable');\n\nif ([\"resolved\",\"closed\"].includes(String(data.status))) throw new Error('record_terminal');\nif (![\"reported\",\"open\",\"acknowledged\",\"assigned\",\"investigating\",\"in_progress\",\"waiting_approval\"].includes(String(data.status))) throw new Error('record_status_invalid');\n\nconst INTERNAL_FIELDS = [\"reported_by\",\"contact_info\",\"reporter_name\",\"reporter_phone\",\"reporter_email\",\"reporter_id_card\",\"internal_notes\",\"internal_attachments\",\"assigned_to\",\"assigned_at\",\"resolution_notes\",\"merged_reporter_ids\",\"maintenance_record_id\",\"cost_status\",\"cost_approved_at\",\"cost_approval_id\",\"cost_approved_by\",\"cost_approval_roles\",\"reporter_type\",\"internal_comments\",\"upvoters\",\"merge_notes\"];\nconst publicComment = (entry) => {\n  if (!entry || typeof entry !== 'object' || entry.is_internal === true) return null;\n  const clean = {};\n  for (const key of ['id', 'comment', 'posted_at', 'created_at']) {\n    if (entry[key] !== undefined) clean[key] = entry[key];\n  }\n  clean.is_internal = false;\n  if (entry.public_author === true && entry.user_name) clean.user_name = entry.user_name;\n  return clean;\n};\nconst publicRecord = (data) => {\n  const next = { ...data };\n  for (const field of INTERNAL_FIELDS) delete next[field];\n  next.reporter_type = 'citizen';\n  next.comments = (Array.isArray(data.comments) ? data.comments : []).map(publicComment).filter(Boolean);\n  return next;\n};\nconst legacyInternal = (data) => {\n  const internal = {};\n  for (const field of INTERNAL_FIELDS) {\n    if (field === 'internal_comments') continue;\n    if (data[field] !== undefined) internal[field] = data[field];\n  }\n  const comments = (Array.isArray(data.comments) ? data.comments : []).filter((entry) => entry && entry.is_internal === true);\n  if (comments.length) internal.internal_comments = comments;\n  return internal;\n};\n\nconst next = publicRecord(data);\n\nconst publicPatch = { status: 'resolved', resolution_type: action.patch.resolution_type, resolved_at: action.patch.resolved_at };\nconst sidecarPatch = { ...legacyInternal(data), resolution_notes: action.patch.resolution_notes };\n\nObject.assign(next, publicPatch);\nconst internalId = 'internal-' + action.recordId;\nreturn {\n  body: { data: next, ifVersion: current.version, publish: false },\n  encodedId: action.encodedId,\n  recordId: action.recordId,\n  internalId,\n  sidecarPatch,\n  sidecarQuery: { where: { or: [{ id: internalId }, { id: action.recordId }] }, limit: 2 },\n  audit: action.audit,\n  operation: action.operation,\n  \n  \n};"
-      }
-    },
-    {
-      "id": "http-query-sidecar",
-      "name": "Query private incident sidecar",
-      "type": "httpRequest",
-      "typeVersion": 4,
-      "position": [
-        1080,
-        300
-      ],
-      "parameters": {
-        "url": "https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records/query",
-        "method": "POST",
-        "headers": {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        "auth": {
-          "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
-        },
-        "timeoutMs": 15000,
-        "body": "={{ $json.sidecarQuery }}",
-        "includeInput": true
-      }
-    },
-    {
-      "id": "prepare-sidecar",
-      "name": "Prepare private sidecar write",
-      "type": "code",
-      "typeVersion": 2,
-      "position": [
-        1300,
-        300
-      ],
-      "parameters": {
-        "code": "const response = $input || {};\nconst plan = response.input;\nif (response.statusCode !== 200 || !response.body || !Array.isArray(response.body.items)) throw new Error('sidecar_query_failed');\nconst item = response.body.items.find((entry) => String(entry.id) === plan.internalId)\n  || response.body.items.find((entry) => String(entry.id) === plan.recordId)\n  || null;\nconst exists = Boolean(item && Number.isInteger(item.version));\nconst current = exists ? item.data : {};\nconst sidecarId = exists ? String(item.id) : plan.internalId;\nconst data = { ...current, ...plan.sidecarPatch };\nif (Array.isArray(data.internal_comments)) {\n  const seen = new Set();\n  data.internal_comments = data.internal_comments.filter((entry) => {\n    const key = entry && entry.id ? String(entry.id) : JSON.stringify(entry);\n    if (seen.has(key)) return false;\n    seen.add(key);\n    return true;\n  });\n}\nif (plan.operation === 'incidents.upvote') {\n  const upvoters = (Array.isArray(data.upvoters) ? data.upvoters : []).map(String).filter(Boolean);\n  const already = upvoters.includes(plan.submitter);\n  if (!already) upvoters.push(plan.submitter);\n  data.upvoters = upvoters;\n  plan.body.data.upvotes = (Number.isInteger(plan.body.data.upvotes) ? plan.body.data.upvotes : 0) + (already ? 0 : 1);\n  plan.upvotes = plan.body.data.upvotes;\n  plan.upvoters = upvoters;\n}\ndata.id = sidecarId;\ndata.incident_id = plan.recordId;\ndata.updated_at = $now;\nconst body = exists\n  ? { data, ifVersion: item.version, publish: false }\n  : { data, publish: false };\nreturn {\n  ...plan,\n  sidecar: {\n    exists,\n    url: 'https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records/' + encodeURIComponent(sidecarId),\n    body,\n  },\n};"
-      }
+        "code": "const response = $input || {};\nconst current = response.body;\nconst action = response.input;\nif (response.statusCode !== 200 || !current || typeof current.data !== 'object' || !current.data) throw new Error('record_not_found');\nconst data = current.data;\nif (!Number.isInteger(current.version)) throw new Error('record_version_unavailable');\nif (data.status === 'resolved' || data.status === 'closed') throw new Error('record_terminal');\nif (![\"reported\",\"open\",\"acknowledged\",\"assigned\",\"investigating\",\"in_progress\",\"waiting_approval\"].includes(String(data.status))) throw new Error('record_status_invalid');\nconst next = { ...data, ...action.patch };\n// Tracking: every status change logs a system comment for Activity feed.\nconst _trackingBy = (action.audit && action.audit.submittedBy) || 'operator';\nconst _rtype = (action.patch && action.patch.resolution_type) || 'fixed';\nconst _note = (action.patch && action.patch.resolution_notes) || '';\nconst _trackingText = '[H\u1ec7 th\u1ed1ng] \u0110\u00e3 kh\u1eafc ph\u1ee5c (' + _rtype + ') b\u1edfi ' + _trackingBy + (_note ? ' \u2014 ' + _note : '');\nconst _trackingEntry = {\n  id: 'cmt-' + String(Date.now()).slice(-6) + '-sys',\n  comment: _trackingText,\n  user_id: _trackingBy,\n  user_name: _trackingBy,\n  is_internal: false,\n  posted_at: new Date().toISOString(),\n  created_at: new Date().toISOString(),\n  system: true,\n  operation: (action.audit && action.audit.operation) || action.operation || 'update'\n};\nif (Array.isArray(next.comments)) next.comments.push(_trackingEntry);\nelse next.comments = [_trackingEntry];\n\nreturn { body: { data: next, ifVersion: current.version }, encodedId: action.encodedId, audit: action.audit };\n"
+      },
+      "typeVersion": 2
     },
     {
       "id": "http-patch",
-      "name": "Patch redacted public incident",
+      "name": "Patch full record",
       "type": "httpRequest",
-      "typeVersion": 4,
       "position": [
-        1520,
+        640,
         300
       ],
       "parameters": {
         "url": "={{ 'https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records/' + $json.encodedId }}",
-        "method": "PATCH",
-        "headers": {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
         "auth": {
-          "credentialRef": "synapsedx-organization",
           "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "credentialRef": "synapsedx-organization"
         },
-        "timeoutMs": 15000,
         "body": "={{ $json.body }}",
-        "includeInput": true
-      }
-    },
-    {
-      "id": "restore-state",
-      "name": "Restore incident workflow state",
-      "type": "code",
-      "typeVersion": 2,
-      "position": [
-        1740,
-        300
-      ],
-      "parameters": {
-        "code": "const response = $input || {};\nreturn response.input || {};"
-      }
-    },
-    {
-      "id": "if-sidecar",
-      "name": "Private sidecar exists?",
-      "type": "if",
-      "typeVersion": 1,
-      "position": [
-        1960,
-        300
-      ],
-      "parameters": {
-        "condition": "={{ $json.sidecar.exists === true }}"
-      }
-    },
-    {
-      "id": "http-patch-sidecar",
-      "name": "Patch private incident sidecar",
-      "type": "httpRequest",
-      "typeVersion": 4,
-      "position": [
-        2180,
-        180
-      ],
-      "parameters": {
-        "url": "={{ $json.sidecar.url }}",
         "method": "PATCH",
         "headers": {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        "auth": {
-          "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
+          "Accept": "application/json",
+          "Content-Type": "application/json"
         },
         "timeoutMs": 15000,
-        "body": "={{ $json.sidecar.body }}",
-        "includeInput": true
-      }
-    },
-    {
-      "id": "http-create-sidecar",
-      "name": "Create private incident sidecar",
-      "type": "httpRequest",
-      "typeVersion": 4,
-      "position": [
-        2180,
-        420
-      ],
-      "parameters": {
-        "url": "https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records",
-        "method": "POST",
-        "headers": {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        "auth": {
-          "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key",
-          "allowedOrigins": [
-            "https://synapsedx.sbs"
-          ]
-        },
-        "timeoutMs": 15000,
-        "body": "={{ $json.sidecar.body }}",
-        "includeInput": true
-      }
-    },
-    {
-      "id": "summarize",
-      "name": "Summarize incident action",
-      "type": "code",
-      "typeVersion": 2,
-      "position": [
-        2400,
-        300
-      ],
-      "parameters": {
-        "code": "const response = $input || {};\nconst state = response.input || {};\nif (![200, 201].includes(response.statusCode)) throw new Error('incident_write_failed');\nreturn {\n  operation: state.operation,\n  incident_id: state.recordId,\n  audit: state.audit,\n  \n  \n};"
-      }
+        "includeInput": false
+      },
+      "typeVersion": 4
     }
   ],
   "connections": {
@@ -236,17 +94,6 @@
         [
           {
             "node": "Validate DX envelope and action fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Validate DX envelope and action fields": {
-      "main": [
-        [
-          {
-            "node": "Read current record",
             "type": "main",
             "index": 0
           }
@@ -268,91 +115,18 @@
       "main": [
         [
           {
-            "node": "Query private incident sidecar",
+            "node": "Patch full record",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Query private incident sidecar": {
+    "Validate DX envelope and action fields": {
       "main": [
         [
           {
-            "node": "Prepare private sidecar write",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Prepare private sidecar write": {
-      "main": [
-        [
-          {
-            "node": "Patch redacted public incident",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Patch redacted public incident": {
-      "main": [
-        [
-          {
-            "node": "Restore incident workflow state",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Restore incident workflow state": {
-      "main": [
-        [
-          {
-            "node": "Private sidecar exists?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Private sidecar exists?": {
-      "main": [
-        [
-          {
-            "node": "Patch private incident sidecar",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Create private incident sidecar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Patch private incident sidecar": {
-      "main": [
-        [
-          {
-            "node": "Summarize incident action",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Create private incident sidecar": {
-      "main": [
-        [
-          {
-            "node": "Summarize incident action",
+            "node": "Read current record",
             "type": "main",
             "index": 0
           }

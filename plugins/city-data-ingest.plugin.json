@@ -135,7 +135,7 @@
         "resource": "ingest",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-ingest-delete-submit"
       },
@@ -508,5 +508,5 @@
     "path": "plugins/city-data-ingest.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:32eb7e8c422a80c7d4b6aceec070b772e373414fa48f814c26c5b90fdd518c7e"
+  "checksum": "sha256:eaf58e9261f5b0cd06c9f3b813276c60c85809dfab000147222fdceaa0e4b0e9"
 }

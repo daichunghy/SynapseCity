@@ -93,7 +93,7 @@
           "title",
           "priority",
           "status",
-          "technician",
+          "assigned_to",
           "scheduled_date",
           "actual_end_time"
         ],
@@ -151,7 +151,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-create",
-          "checksum": "a87d46f33ca889168b60ee7c75f9ec08972a88ccf35e1f7280f8cb50a5ddbf81"
+          "checksum": "39b24d498da1f6793d875f1aa8b155a6808dfa13986a4aa8f11efcf7023dcc13"
         },
         "onSubmit": "act-maintenance-create-submit"
       },
@@ -235,7 +235,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-complete",
-          "checksum": "2a65efb950ae562747e9ef40de22a5a9a286179d7c49c58da28430c5d9f1dfd5"
+          "checksum": "1149ab6bc6f3b2f18d232dbd4cfed884f41db95594d23bfdc406cee9ca810aca"
         },
         "onSubmit": "act-maintenance-complete-submit"
       },
@@ -261,7 +261,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-cancel",
-          "checksum": "e58d273c908ccf8c6a8c8816aca5450989156ae8e2bfdf2d0e11e99f67b4095c"
+          "checksum": "d7784e36d4d26dc1c85ad5af790b2ce1f7fe73d56238704456eaca3f8726eeda"
         },
         "onSubmit": "act-maintenance-cancel-submit"
       },
@@ -293,7 +293,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-maintenance-review-submit"
       },
@@ -363,7 +363,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-schedule-check",
-          "checksum": "ca0a7c0e8ec6ed69b04ac9dae1294310ad6c1356b646f4d94cd1214a44220576"
+          "checksum": "939175b22a692c733dbbe0b452002b41ee5fd2fb5b0507f0a35319d10d5ae1b1"
         },
         "onSubmit": "act-maintenance-schedule-check-submit"
       },
@@ -953,5 +953,5 @@
     "path": "plugins/city-maintenance-workshop.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:0b09c15bca2e7391e7d7b29fb0223f5d72b591451227bedff7cafb8339562817"
+  "checksum": "sha256:970435d688a7b35b6f2ad7e838a0d62e1ba64cbc86173493d74675a5e8d9d8c8"
 }

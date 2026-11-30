@@ -21,8 +21,6 @@
       {
         "id": "workspace-navigation",
         "type": "navigation",
-        "title": "Quick access",
-        "width": "full",
         "links": [
           {
             "label": "Overview",
@@ -49,38 +47,40 @@
             "target": "module:tasks",
             "actionId": "act-workspace-navigation-link5"
           }
-        ]
+        ],
+        "title": "Quick access",
+        "width": "full"
       },
       {
         "id": "incidents-metric",
         "type": "metric",
         "title": "Incidents",
         "width": "half",
-        "resource": "incidents",
-        "onLoad": "act-incidents-metric-load"
+        "onLoad": "act-incidents-metric-load",
+        "resource": "incidents"
       },
       {
         "id": "alerts-metric",
         "type": "metric",
         "title": "Alerts",
         "width": "half",
-        "resource": "alerts",
-        "onLoad": "act-alerts-metric-load"
+        "onLoad": "act-alerts-metric-load",
+        "resource": "alerts"
       },
       {
         "id": "maintenance-metric",
         "type": "metric",
         "title": "Related work orders",
         "width": "half",
-        "resource": "maintenance",
-        "onLoad": "act-maintenance-metric-load"
+        "onLoad": "act-maintenance-metric-load",
+        "resource": "maintenance"
       },
       {
         "id": "incidents-map",
         "type": "map",
         "title": "Incidents · Live map",
         "width": "full",
-        "resource": "incidents",
+        "onLoad": "act-incidents-map-load",
         "columns": [
           "id",
           "name",
@@ -97,9 +97,9 @@
           "current_location",
           "current_location_json"
         ],
-        "onLoad": "act-incidents-map-load",
-        "onRowClick": "act-incidents-map-row",
-        "onExport": "act-incidents-map-export"
+        "onExport": "act-incidents-map-export",
+        "resource": "incidents",
+        "onRowClick": "act-incidents-map-row"
       },
       {
         "id": "records-section",
@@ -112,6 +112,7 @@
         "type": "table",
         "title": "Incident queue",
         "width": "full",
+        "onLoad": "act-incidents-table-load",
         "columns": [
           "id",
           "incident_number",
@@ -125,16 +126,16 @@
           "assigned_to",
           "reported_at"
         ],
+        "onExport": "act-incidents-table-export",
         "resource": "incidents",
-        "onLoad": "act-incidents-table-load",
-        "onRowClick": "act-incidents-table-row",
-        "onExport": "act-incidents-table-export"
+        "onRowClick": "act-incidents-table-row"
       },
       {
         "id": "alerts-table",
         "type": "table",
         "title": "Automatic alerts",
         "width": "full",
+        "onLoad": "act-alerts-table-load",
         "columns": [
           "id",
           "alert_type",
@@ -143,10 +144,9 @@
           "message",
           "asset_id"
         ],
+        "onExport": "act-alerts-table-export",
         "resource": "alerts",
-        "onLoad": "act-alerts-table-load",
-        "onRowClick": "act-alerts-table-row",
-        "onExport": "act-alerts-table-export"
+        "onRowClick": "act-alerts-table-row"
       },
       {
         "id": "actions-section",
@@ -169,19 +169,39 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ],
             "required": true
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "description",
             "type": "textarea",
             "label": "Description"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản",
+            "optionsAction": "act-incident-create-opt-asset-id",
+            "optionsResource": "assets"
           },
           {
             "name": "address",
@@ -199,12 +219,12 @@
             "label": "Longitude"
           }
         ],
+        "onSubmit": "act-incident-create-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
-        },
-        "onSubmit": "act-incident-create-submit"
+          "checksum": "f9b63572ebb9f7a1b65a2660b9079fa64d55f6bc751c5b8ab3400dd31dfea846"
+        }
       },
       {
         "id": "incident-assign",
@@ -217,21 +237,61 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "asset_id",
+            "type": "text",
+            "label": "Tài sản (từ incident)",
+            "readOnly": true,
+            "selectionPath": "asset_id"
+          },
+          {
+            "name": "asset_name",
+            "type": "text",
+            "label": "Tên tài sản",
+            "readOnly": true,
+            "selectionPath": "asset_name"
+          },
+          {
+            "name": "location_address",
+            "type": "text",
+            "label": "Location / địa chỉ",
+            "readOnly": true,
+            "selectionPath": "location.address"
+          },
+          {
+            "name": "latitude",
+            "type": "number",
+            "label": "Latitude",
+            "readOnly": true,
+            "selectionPath": "location.coordinates.latitude"
+          },
+          {
+            "name": "longitude",
+            "type": "number",
+            "label": "Longitude",
+            "readOnly": true,
+            "selectionPath": "location.coordinates.longitude"
           },
           {
             "name": "assigned_to",
-            "type": "text",
+            "type": "select",
             "label": "Operator",
-            "required": true
+            "required": true,
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-incident-assign-opt-assigned-to",
+            "optionsResource": "users"
           }
         ],
+        "onSubmit": "act-incident-assign-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-assign",
-          "checksum": "2c078da34d5216de272a3b587aed929daf82a696f55074b1381f1b19ab3ec62a"
-        },
-        "onSubmit": "act-incident-assign-submit"
+          "checksum": "87e43f0753a3bd8919f8e72df5aeddfeff8b0c2ed10f3b54a19f5ea226e4e906"
+        }
       },
       {
         "id": "incident-acknowledge",
@@ -252,12 +312,12 @@
             "label": "Note"
           }
         ],
+        "onSubmit": "act-incident-acknowledge-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-acknowledge",
-          "checksum": "9d08ec8865f9713fe9c0b7c651af041db1426a80b0ebd315d4742a5bf1233e38"
-        },
-        "onSubmit": "act-incident-acknowledge-submit"
+          "checksum": "8c18051738e0c7c235d91a2ebf69fabc99e6f5402a97c7c52a7d42eafe995e2b"
+        }
       },
       {
         "id": "incident-resolve",
@@ -283,12 +343,12 @@
             "label": "Resolution notes"
           }
         ],
+        "onSubmit": "act-incident-resolve-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-resolve",
-          "checksum": "8724bdfaba3f12a786c3951f1390606ac87c431223dbf9c131d819c18eed8cce"
-        },
-        "onSubmit": "act-incident-resolve-submit"
+          "checksum": "ea2d42bb58f75c41365de2855de0bbfdeff6e7a7e5e10b3ab4e28bd3e4eb4296"
+        }
       },
       {
         "id": "incident-verify",
@@ -309,12 +369,12 @@
             "label": "Verification note"
           }
         ],
+        "onSubmit": "act-incident-verify-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-verify",
-          "checksum": "96b0c2f5d5abf144c020a335dc44571b8bbb1313d5f7b9e4658f34b35b2db867"
-        },
-        "onSubmit": "act-incident-verify-submit"
+          "checksum": "23f9e823165e5c5deb8c6b4b987e7f528bea2ea973b626426cfd0f0d233a082b"
+        }
       },
       {
         "id": "incident-reject",
@@ -335,12 +395,12 @@
             "label": "Reason"
           }
         ],
+        "onSubmit": "act-incident-reject-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-reject",
-          "checksum": "31baa89b850fcbbbf213ff0b7331116a6f7b98f658a7ddd23ebd83520188e04c"
-        },
-        "onSubmit": "act-incident-reject-submit"
+          "checksum": "a9a9290a7600744cf6bf5e03a9f5536a3311f14bed69d103a8085104e26e3aa7"
+        }
       },
       {
         "id": "incident-close",
@@ -361,12 +421,12 @@
             "label": "Closing note"
           }
         ],
+        "onSubmit": "act-incident-close-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-close",
-          "checksum": "1acdbfd649a131641a79a31d8d1216a6c03969b033d86d55a3491cc28f5fb78f"
-        },
-        "onSubmit": "act-incident-close-submit"
+          "checksum": "a8ebf2c25bcfeb367e61ff6395665a41b2e653b80ae60ef123e9c01cbe34cd32"
+        }
       },
       {
         "id": "incident-comment",
@@ -393,12 +453,12 @@
             "label": "Internal only"
           }
         ],
+        "onSubmit": "act-incident-comment-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-comment",
-          "checksum": "4b94a6f92a6710147ff42cd2de6178dedeef9a9a2bc861f950a8b6e0bcd387de"
-        },
-        "onSubmit": "act-incident-comment-submit"
+          "checksum": "b7aaf9f86bdc26c04b1aed01638890909a106333155c0f249577b5a8897dc58f"
+        }
       },
       {
         "id": "incident-visibility",
@@ -417,19 +477,15 @@
             "name": "visibility",
             "type": "select",
             "label": "Visibility",
-            "required": true,
             "options": [
               "internal",
               "public"
-            ]
+            ],
+            "required": true
           }
         ],
-        "resource": "incidents",
-        "workflowRef": {
-          "name": "city-incident-visibility",
-          "checksum": "e3b6131b7cec903dac7c73621c13e0de70486a18904dcb057a382e6a794a172d"
-        },
-        "onSubmit": "act-incident-visibility-submit"
+        "onSubmit": "act-incident-visibility-submit",
+        "resource": "incidents"
       },
       {
         "id": "incident-upvote",
@@ -445,12 +501,8 @@
             "required": true
           }
         ],
-        "resource": "incidents",
-        "workflowRef": {
-          "name": "city-incident-upvote",
-          "checksum": "a04dcec1d57d756f98604c66e3a2ea0e6df82f7b97871d9ed2a2885f757b373e"
-        },
-        "onSubmit": "act-incident-upvote-submit"
+        "onSubmit": "act-incident-upvote-submit",
+        "resource": "incidents"
       },
       {
         "id": "incident-merge",
@@ -477,12 +529,8 @@
             "label": "Merge note"
           }
         ],
-        "resource": "incidents",
-        "workflowRef": {
-          "name": "city-incident-merge",
-          "checksum": "6cf9fecc1a96513ddda879c799ac49aad2a8c83b3e0ebefc9d6573794967f420"
-        },
-        "onSubmit": "act-incident-merge-submit"
+        "onSubmit": "act-incident-merge-submit",
+        "resource": "incidents"
       },
       {
         "id": "act-workspace-navigation-link1",
@@ -490,10 +538,10 @@
         "title": "Navigate Overview",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-operations-overview"
         }
       },
@@ -503,10 +551,10 @@
         "title": "Navigate Assets",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-asset-registry"
         }
       },
@@ -516,10 +564,10 @@
         "title": "Navigate Incidents",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-incident-desk"
         }
       },
@@ -529,10 +577,10 @@
         "title": "Navigate Maintenance",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-maintenance-workshop"
         }
       },
@@ -542,10 +590,10 @@
         "title": "Navigate Team tasks",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "module:tasks"
         }
       },
@@ -555,28 +603,28 @@
         "title": "Read Incidents",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -585,28 +633,28 @@
         "title": "Read Alerts",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "alerts",
           "target": "alerts-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "alerts"
+          "javascript": ""
         }
       },
       {
@@ -615,28 +663,28 @@
         "title": "Read Related work orders",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "maintenance",
           "target": "maintenance-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "maintenance"
+          "javascript": ""
         }
       },
       {
@@ -645,28 +693,28 @@
         "title": "Read Incidents · Live map",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-map",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -675,11 +723,11 @@
         "title": "Inspect Incidents · Live map",
         "operation": {
           "kind": "showRecord",
-          "target": "incidents-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -688,11 +736,11 @@
         "title": "Export Incidents · Live map",
         "operation": {
           "kind": "export",
-          "target": "incidents-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -701,28 +749,28 @@
         "title": "Read Incident queue",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -731,11 +779,11 @@
         "title": "Inspect Incident queue",
         "operation": {
           "kind": "showRecord",
-          "target": "incidents-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -744,11 +792,11 @@
         "title": "Export Incident queue",
         "operation": {
           "kind": "export",
-          "target": "incidents-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -757,28 +805,28 @@
         "title": "Read Automatic alerts",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "alerts",
           "target": "alerts-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "alerts"
+          "javascript": ""
         }
       },
       {
@@ -787,11 +835,11 @@
         "title": "Inspect Automatic alerts",
         "operation": {
           "kind": "showRecord",
-          "target": "alerts-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "alerts-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -800,11 +848,25 @@
         "title": "Export Automatic alerts",
         "operation": {
           "kind": "export",
-          "target": "alerts-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "alerts-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Report an incident · asset_id",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "incident-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -813,54 +875,60 @@
         "title": "Submit Report an incident",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "incident-create",
+          "actions": [],
           "mappings": [
             {
               "field": "title",
-              "source": "event",
               "value": "values.title",
+              "source": "event",
               "required": true
             },
             {
               "field": "category",
-              "source": "event",
               "value": "values.category",
+              "source": "event",
               "required": true
             },
             {
               "field": "severity",
-              "source": "event",
               "value": "values.severity",
+              "source": "event",
               "required": false
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "address",
-              "source": "event",
               "value": "values.address",
+              "source": "event",
               "required": false
             },
             {
               "field": "latitude",
-              "source": "event",
               "value": "values.latitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "longitude",
-              "source": "event",
               "value": "values.longitude",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -869,11 +937,11 @@
         "title": "Open Report an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -882,24 +950,38 @@
         "title": "Submit Assign an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-assign",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "assigned_to",
-              "source": "event",
               "value": "values.assigned_to",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-assign-opt-assigned-to",
+        "type": "action",
+        "title": "Options Assign an incident · assigned_to",
+        "operation": {
+          "kind": "query",
           "inputs": [],
-          "actions": []
+          "source": "users",
+          "target": "incident-assign",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -908,11 +990,11 @@
         "title": "Open Assign an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-assign",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-assign",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -921,24 +1003,24 @@
         "title": "Submit Acknowledge an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-acknowledge",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "notes",
-              "source": "event",
               "value": "values.notes",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -947,11 +1029,11 @@
         "title": "Open Acknowledge an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-acknowledge",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-acknowledge",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -960,30 +1042,30 @@
         "title": "Submit Resolve an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-resolve",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "resolution_type",
-              "source": "event",
               "value": "values.resolution_type",
+              "source": "event",
               "required": false
             },
             {
               "field": "resolution_notes",
-              "source": "event",
               "value": "values.resolution_notes",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -992,11 +1074,11 @@
         "title": "Open Resolve an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-resolve",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-resolve",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1005,24 +1087,24 @@
         "title": "Submit Verify a resolution",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-verify",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "notes",
-              "source": "event",
               "value": "values.notes",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1031,11 +1113,11 @@
         "title": "Open Verify a resolution",
         "operation": {
           "kind": "openForm",
-          "target": "incident-verify",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-verify",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1044,24 +1126,24 @@
         "title": "Submit Reject an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-reject",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "reason",
-              "source": "event",
               "value": "values.reason",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1070,11 +1152,11 @@
         "title": "Open Reject an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-reject",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-reject",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1083,24 +1165,24 @@
         "title": "Submit Close an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-close",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "notes",
-              "source": "event",
               "value": "values.notes",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1109,11 +1191,11 @@
         "title": "Open Close an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-close",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-close",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1122,30 +1204,30 @@
         "title": "Submit Comment on an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-comment",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "comment",
-              "source": "event",
               "value": "values.comment",
+              "source": "event",
               "required": true
             },
             {
               "field": "is_internal",
-              "source": "event",
               "value": "values.is_internal",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1154,11 +1236,11 @@
         "title": "Open Comment on an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-comment",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-comment",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1167,24 +1249,24 @@
         "title": "Submit Set incident visibility",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-visibility",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "visibility",
-              "source": "event",
               "value": "values.visibility",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1193,11 +1275,11 @@
         "title": "Open Set incident visibility",
         "operation": {
           "kind": "openForm",
-          "target": "incident-visibility",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-visibility",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1206,18 +1288,18 @@
         "title": "Submit Upvote an incident",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-upvote",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1226,11 +1308,11 @@
         "title": "Open Upvote an incident",
         "operation": {
           "kind": "openForm",
-          "target": "incident-upvote",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-upvote",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1239,30 +1321,30 @@
         "title": "Submit Merge duplicate incidents",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "incident-merge",
+          "actions": [],
           "mappings": [
             {
               "field": "incident_id",
-              "source": "event",
               "value": "values.incident_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "duplicate_ids",
-              "source": "event",
               "value": "values.duplicate_ids",
+              "source": "event",
               "required": true
             },
             {
               "field": "merge_notes",
-              "source": "event",
               "value": "values.merge_notes",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1271,19 +1353,19 @@
         "title": "Open Merge duplicate incidents",
         "operation": {
           "kind": "openForm",
-          "target": "incident-merge",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incident-merge",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       }
     ]
   },
   "source": {
-    "repository": "https://github.com/vku-open-source-2026/SynapseCity",
     "path": "plugins/city-incident-desk.plugin.json",
-    "revision": "2026-11-15.business"
+    "revision": "2026-11-15.business",
+    "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:9dfa7e971c9afb96ed3401605bb75df5e8f626a83bdd0378e80fa17c52627e57"
+  "checksum": "sha256:fa01aa64b693259feb51925e759dd9d298b08c97a81d006108ba67456cd8344a"
 }

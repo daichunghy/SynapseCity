@@ -31,7 +31,7 @@
     "plugins:export": "node scripts/plugin-bundle.mjs export",
     "plugins:import": "node scripts/plugin-bundle.mjs import",
     "plugins:sync": "node scripts/plugin-bundle.mjs sync",
-    "plugins:test": "node --test --test-concurrency=1 scripts/plugin-bundle.test.mjs",
+    "plugins:test": "node --test --test-concurrency=1 scripts/plugin-bundle.test.mjs scripts/iot-firmware-widget.test.mjs",
     "test:public-only": "node --test --test-concurrency=1 scripts/public-only.test.mjs",
     "test:tier-boundary": "node --test --test-concurrency=1 scripts/tier-boundary.test.mjs",
     "test:workflow-artifacts": "node --test --test-concurrency=1 scripts/workflow-artifacts.test.mjs",

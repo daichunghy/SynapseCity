@@ -141,7 +141,7 @@
         "resource": "users",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-user-create-submit"
       },
@@ -193,7 +193,7 @@
         "resource": "users",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-user-update-submit"
       },
@@ -219,7 +219,7 @@
         "resource": "users",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-user-suspend-submit"
       },
@@ -240,7 +240,7 @@
         "resource": "users",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-user-delete-submit"
       },
@@ -612,5 +612,5 @@
     "path": "plugins/city-people-admin.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:a0258ff9d1aab888d271c5002fa0075864e58b30e8e246c8049ca1b147014225"
+  "checksum": "sha256:a59d10554670a339e6d1c1b7e19b361f6cf8385bf35a5645f43535034397b81c"
 }

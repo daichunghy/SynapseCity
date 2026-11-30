@@ -15,7 +15,7 @@ truth for the City plugin artifacts that an administrator imports into DX.
 | `city-incident-desk.plugin.json` | admin | `admin`, `manager` | Incident intake, assignment, acknowledge, resolve, verify, reject and close |
 | `city-maintenance-workshop.plugin.json` | admin | `admin`, `manager` | Work-order planning, assignment, start, complete, cancel and review |
 | `city-alert-center.plugin.json` | admin | `admin`, `manager` | Alert feed, creation, acknowledgement, resolution and dismissal |
-| `city-iot-network.plugin.json` | admin | `admin`, `manager` | Sensor registry, sensor lifecycle and reading ingest |
+| `city-iot-network.plugin.json` | admin | `admin`, `manager`, `operator` | Sensor registry, sensor lifecycle, reading ingest and TLS firmware generation |
 | `city-budget-office.plugin.json` | admin | `admin`, `manager` | Budgets, transactions, approvals and rejection review |
 | `city-report-studio.plugin.json` | admin | `admin`, `manager` | Report requests, status transitions and report history |
 | `city-gis-workspace.plugin.json` | admin | `admin`, `manager` | Asset, incident and geofence location context |
@@ -96,9 +96,10 @@ snapshots; source bundles use portable workflow references instead of server pin
   DX resolves it to server-owned `workflowArtifactId` + revision/checksum pins.
   `workflowArtifactId`, `workflowArtifactRevision` and `workflowArtifactChecksum`
   are rejected in portable bundles.
-- Roles are limited to non-public City roles: `admin`, `manager`, `technician`,
-  `volunteer`. `citizen`/anonymous is rejected: the workspace is for members,
-  not the public.
+- Roles are limited to non-public City workspace roles: `admin`, `manager`,
+  `operator`, `technician`, `volunteer`. `citizen`/anonymous is rejected: the
+  workspace is for members, not the public. The IoT page explicitly includes
+  `operator` so operators can manage sensors and generate device firmware.
 - Text is plain text: angle brackets and control characters are rejected, so a
   bundle cannot smuggle HTML/script. Resources, columns and field names are
   identifiers, so a bundle cannot inject SQL/URLs.
@@ -127,7 +128,8 @@ node scripts/plugin-bundle.mjs check --file plugins/city-technician-work.plugin.
 npm run plugins:test                        # CLI + validator tests
 
 # Pull the published snapshot from DX into this repository (HTTPS, admin token)
-export SYNAPSEDX_TOKEN=...                  # env only; never passed as an argument
+export SYNAPSEDX_WORKSPACE_API_KEY=...      # workspace-admin key; env only; preferred
+# export SYNAPSEDX_TOKEN=...                # legacy session-token fallback
 npm run plugins:sync -- --id <dxPluginId> --dry-run
 npm run plugins:sync -- --id <dxPluginId>
 
@@ -143,8 +145,10 @@ Rules enforced by the CLI:
 - `--file`, `--out` and `source.path` resolve inside this repository's
   `plugins/` directory. Absolute paths, `..`, backslashes and symlink escapes
   are rejected.
-- The administrator token comes only from `SYNAPSEDX_TOKEN` and is never
-  printed, logged or embedded in a bundle. HTTP responses are summarised by
+- The administrator credential comes only from
+  `SYNAPSEDX_WORKSPACE_API_KEY` (preferred), `SYNAPSEDX_API_KEY`, or
+  `SYNAPSEDX_TOKEN` (legacy fallback) and is never printed, logged or embedded
+  in a bundle. HTTP responses are summarised by
   status/code, not dumped.
 - The CLI never runs git, never commits, never pushes and never deploys.
 - Bundles are declarative JSON. The CLI never imports, evaluates or executes

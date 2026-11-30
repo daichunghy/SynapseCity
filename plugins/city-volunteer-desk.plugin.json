@@ -25,22 +25,22 @@
         "links": [
           {
             "label": "Overview",
-            "target": "page:city-operations-overview",
+            "target": "page:city-common-workspace",
             "actionId": "act-workspace-navigation-link1"
           },
           {
             "label": "Assets",
-            "target": "page:city-asset-registry",
+            "target": "page:city-volunteer-desk",
             "actionId": "act-workspace-navigation-link2"
           },
           {
             "label": "Incidents",
-            "target": "page:city-incident-desk",
+            "target": "page:city-volunteer-desk",
             "actionId": "act-workspace-navigation-link3"
           },
           {
             "label": "Maintenance",
-            "target": "page:city-maintenance-workshop",
+            "target": "page:city-volunteer-desk",
             "actionId": "act-workspace-navigation-link4"
           },
           {
@@ -160,7 +160,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
+          "checksum": "f9b63572ebb9f7a1b65a2660b9079fa64d55f6bc751c5b8ab3400dd31dfea846"
         },
         "onSubmit": "act-incident-report-submit"
       },
@@ -174,7 +174,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-operations-overview"
+          "destination": "page:city-common-workspace"
         }
       },
       {
@@ -187,7 +187,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-asset-registry"
+          "destination": "page:city-volunteer-desk"
         }
       },
       {
@@ -200,7 +200,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-incident-desk"
+          "destination": "page:city-volunteer-desk"
         }
       },
       {
@@ -213,7 +213,7 @@
           "javascript": "",
           "inputs": [],
           "actions": [],
-          "destination": "page:city-maintenance-workshop"
+          "destination": "page:city-volunteer-desk"
         }
       },
       {
@@ -495,5 +495,5 @@
     "path": "plugins/city-volunteer-desk.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:532361b71edb083d4d75aa6193b456aaf71801ecddb3b43c7e0f0b68aea40900"
+  "checksum": "sha256:3c2c608fdd692b50854d614dc1da69e787f29b527b87b1d045455c536916744f"
 }

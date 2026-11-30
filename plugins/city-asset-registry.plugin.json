@@ -245,7 +245,7 @@
         "resource": "assets",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-asset-create-submit"
       },
@@ -306,7 +306,7 @@
         "resource": "assets",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-asset-update-submit"
       },
@@ -327,7 +327,7 @@
         "resource": "assets",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-asset-delete-submit"
       },
@@ -1003,5 +1003,5 @@
     "path": "plugins/city-asset-registry.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:0e1d27a17aebe70006d9a0916d99e8e63e70061b5a814154a39bc8ab680c9515"
+  "checksum": "sha256:16d5c80c5e6f1f52b71f6db955312c1779a286d792bfaad9d27b55621361bb79"
 }

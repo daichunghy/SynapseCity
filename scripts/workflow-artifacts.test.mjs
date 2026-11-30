@@ -110,6 +110,51 @@ test('create flows validate the DX envelope and POST to their fixed dataset', ()
     }
 });
 
+test('IoT creates allocate safe unique record IDs without a user ID field', () => {
+    const workflow = readWorkflow('plugins/workflows/city-workspace-actions.workflow.json');
+    const code = workflow.nodes.find((node) => node.name === 'Validate envelope and select operation').parameters.code;
+    const randomValues = [0.123456789, 0.987654321];
+    const runCreate = (fields) => JSON.parse(JSON.stringify(vm.runInNewContext(
+        `(function () { ${code}\n })()`,
+        {
+            $input: {
+                pluginId: 'plugin-test', widgetId: 'sensor-create', product: 'city', resource: 'iot',
+                action: 'create', submittedBy: 'member-test', submittedAt: '2026-11-30T12:00:00.000Z', fields,
+            },
+            $now: '2026-11-30T12:00:00.000Z',
+            Math: { random: () => {
+                assert.ok(randomValues.length > 0, 'each IoT create consumes a fresh random suffix');
+                return randomValues.shift();
+            } },
+        },
+        { timeout: 1000 },
+    )));
+    const fields = {
+        sensor_code: ' Cảm biến #01 / TEST! ', asset_id: 'asset-1', sensor_type: 'water_level_jsn',
+    };
+    const first = runCreate(fields);
+    const second = runCreate(fields);
+    const allowedRecordId = /^[A-Za-z0-9_@.:+-]{1,256}$/;
+    assert.match(first.body.id, /^sensor-cam-bien-01-test-[a-z0-9]{10}$/);
+    assert.match(second.body.id, /^sensor-cam-bien-01-test-[a-z0-9]{10}$/);
+    assert.match(first.body.id, allowedRecordId);
+    assert.match(second.body.id, allowedRecordId);
+    assert.notEqual(first.body.id, second.body.id, 'two creates must receive distinct record IDs');
+    assert.equal(first.body.data.id, undefined, 'generated ID belongs at the records API body top level');
+    assert.equal(first.body.data.sensor_code, 'Cảm biến #01 / TEST!');
+    assert.equal(first.body.publish, false);
+    assert.equal(first.url, `${API}/city-iot-sensors/records`);
+    assert.throws(() => runCreate({ ...fields, id: 'caller-supplied' }), /iot_record_id_not_accepted/);
+    assert.throws(() => runCreate({ ...fields, record_id: 'caller-supplied' }), /iot_record_id_not_accepted/);
+
+    const bundle = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/city-iot-network.plugin.json'), 'utf8'));
+    const sensorCreate = bundle.plugin.widgets.find((widget) => widget.id === 'sensor-create');
+    assert.match(sensorCreate.title, /Sensor ID is auto-generated/);
+    assert.equal(sensorCreate.fields.some((field) => field.name === 'id' || field.name === 'record_id'), false);
+    const submit = bundle.plugin.widgets.find((widget) => widget.id === sensorCreate.onSubmit);
+    assert.equal(submit.operation.mappings.some((mapping) => mapping.field === 'id' || mapping.field === 'record_id'), false);
+});
+
 test('transition flows use includeInput, merge invariants and conditional full PATCH', () => {
     for (const entry of transitions()) {
         const workflow = readWorkflow(entry.file);

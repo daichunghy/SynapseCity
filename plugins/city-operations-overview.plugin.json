@@ -261,7 +261,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
+          "checksum": "f9b63572ebb9f7a1b65a2660b9079fa64d55f6bc751c5b8ab3400dd31dfea846"
         },
         "onSubmit": "act-incident-create-submit"
       },
@@ -303,7 +303,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-create",
-          "checksum": "a87d46f33ca889168b60ee7c75f9ec08972a88ccf35e1f7280f8cb50a5ddbf81"
+          "checksum": "39b24d498da1f6793d875f1aa8b155a6808dfa13986a4aa8f11efcf7023dcc13"
         },
         "onSubmit": "act-maintenance-create-submit"
       },
@@ -1007,5 +1007,5 @@
     "path": "plugins/city-operations-overview.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:4e1903fff699fb01851665b8ec780a3a8ff5fe625284293e03b1a0c9d872a644"
+  "checksum": "sha256:aacd1d5203fbc462760bddff593b8fa80ba99677020a3cc6ed30dc69f3dbf690"
 }

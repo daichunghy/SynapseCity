@@ -18,6 +18,19 @@
  *   node scripts/workflow-pins.mjs --fix    declare owner-only settings on the
  *                                           sources, rewrite stale pins and
  *                                           reseal the affected bundles
+ *
+ * PUT/re-PUT note (2026-12-01): DX validates dynamic record URLs
+ * (`.../records/' + $json.encodedId`) at PUT time and requires
+ * `auth.allowedOrigins` on those httpRequest nodes (`blocked_url` otherwise),
+ * but the portable checksum DX stores STRIPS `allowedOrigins` (see
+ * `exportCredentialRefs`). Six sources are therefore committed WITHOUT
+ * `allowedOrigins` so pins match their DX artifacts
+ * (city-maintenance-{create,complete,cancel,schedule-check},
+ * city-incident-{comment,create}). To re-PUT one of those six, temporarily
+ * restore `"allowedOrigins": ["https://synapsedx.sbs"]` on its httpRequest
+ * auth blocks, PUT, then strip + `pins --fix` + `reseal` again. Do NOT
+ * blanket-strip the other 17 sources: their DX artifacts predate the strip
+ * behavior and their pins match WITH `allowedOrigins`.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';

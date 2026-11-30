@@ -109,7 +109,7 @@
         "resource": "reports",
         "workflowRef": {
           "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
         },
         "onSubmit": "act-report-delete-submit"
       },
@@ -462,5 +462,5 @@
     "path": "plugins/city-report-studio.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:83e313619dfd711d819bc340bb721288838314b8f3b5077bfef2bd7c4a0c0f2b"
+  "checksum": "sha256:40bfeedae29fa2aa35f72422b2e0e2bc2279126defca9fb9d698b13802e0f34b"
 }
