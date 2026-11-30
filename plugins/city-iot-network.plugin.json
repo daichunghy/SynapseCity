@@ -384,7 +384,7 @@
         "action": "execute",
         "workflowRef": {
           "name": "city-iot-batch",
-          "checksum": "65da1426b306fd031c71d09eac8c2601f2e3c1a295f1ace47882504053d64d7c"
+          "checksum": "63b18a74ba6de077bcc2c020e1270bb13606351e6590cf70098721a4731e630f"
         },
         "onSubmit": "import-all-iot-batches",
         "fields": [
@@ -1156,5 +1156,5 @@
     "path": "plugins/city-iot-network.plugin.json",
     "revision": "2026-11-30.iot-firmware-ui"
   },
-  "checksum": "sha256:717199822d3269f0bedb947a7544998ddebe030942bc77188110791f25ec02a5"
+  "checksum": "sha256:6641b1d86e57d25092f26d3b67e005466ed9cc2151185f2140165171f69b4b5e"
 }

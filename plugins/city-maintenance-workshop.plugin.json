@@ -178,7 +178,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-assign",
-          "checksum": "df819ef10514564093d54f33943e4a27d6ffcad1ed08a045a787ec82195be3b5"
+          "checksum": "6a62ad14c1ddbbfd5da2c6fd5f595a5c2679aeebc6cf3322f98d041cdba04361"
         },
         "onSubmit": "act-maintenance-assign-submit"
       },
@@ -199,7 +199,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-start",
-          "checksum": "92ac46aad6d2910ad503a4e6166b243c27a1decc99d3fa702c8d2f12d4f8454f"
+          "checksum": "dfd35d0edde3fdf572da52145087325551743c5dbae003b985fe0899859107ae"
         },
         "onSubmit": "act-maintenance-start-submit"
       },
@@ -335,7 +335,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-schedule",
-          "checksum": "de9a4afc65edd6563e9e8d318707b9e2104683afc1923ed39880361d6841026f"
+          "checksum": "568266fb68405e0a93bc993bc057e061daad31714c132af807bf64977de425df"
         },
         "onSubmit": "act-maintenance-schedule-submit"
       },
@@ -953,5 +953,5 @@
     "path": "plugins/city-maintenance-workshop.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:970435d688a7b35b6f2ad7e838a0d62e1ba64cbc86173493d74675a5e8d9d8c8"
+  "checksum": "sha256:dd93ff25033eea647e20cec29cda92954f62353c301a9e3190b8d73b98963b13"
 }

@@ -149,7 +149,7 @@
         "action": "execute",
         "workflowRef": {
           "name": "city-csv-import",
-          "checksum": "32dc966208523c4f99b13c34c5cd8e4f3ec8d5889325f1be3ae99e2ed065bfc4"
+          "checksum": "816bf7b1591fdbc248d5be0bb7d7c9d95995dceca7349cb372c5bd8e32ce5c9e"
         },
         "onSubmit": "import-all-csv-batches",
         "fields": [
@@ -508,5 +508,5 @@
     "path": "plugins/city-data-ingest.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:eaf58e9261f5b0cd06c9f3b813276c60c85809dfab000147222fdceaa0e4b0e9"
+  "checksum": "sha256:ba9012fab83b9dd007f35e21bdd7bd38df5ccb6bdf861af975d02831c2487372"
 }

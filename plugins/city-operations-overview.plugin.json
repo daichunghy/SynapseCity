@@ -261,7 +261,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "f9b63572ebb9f7a1b65a2660b9079fa64d55f6bc751c5b8ab3400dd31dfea846"
+          "checksum": "b9422fb3fb06715a2b4f5246cef1358e62202c2d74a135ef6825c4009426e117"
         },
         "onSubmit": "act-incident-create-submit"
       },
@@ -1007,5 +1007,5 @@
     "path": "plugins/city-operations-overview.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:aacd1d5203fbc462760bddff593b8fa80ba99677020a3cc6ed30dc69f3dbf690"
+  "checksum": "sha256:e7afccc2f434c80da6a0a2fb197cffa344a8e524e9835bc1eac34c617c040761"
 }

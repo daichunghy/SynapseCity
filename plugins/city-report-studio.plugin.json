@@ -123,7 +123,7 @@
         "action": "execute",
         "workflowRef": {
           "name": "city-generate-report",
-          "checksum": "5af572a693db1857fa82c394409b4eade54d01f3422af9d2ba71811fb315cadf"
+          "checksum": "a28988f56c5e370c438c81cb46c3484abe233cbf16c12e19cfdbbd539c7746e0"
         },
         "fields": [
           {
@@ -462,5 +462,5 @@
     "path": "plugins/city-report-studio.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:40bfeedae29fa2aa35f72422b2e0e2bc2279126defca9fb9d698b13802e0f34b"
+  "checksum": "sha256:06aed005f8cf8dcb87ea50203d4e4bd5cc4b6e71b895d20e80584e558d8c06ad"
 }

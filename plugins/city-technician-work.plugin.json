@@ -159,7 +159,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-start",
-          "checksum": "92ac46aad6d2910ad503a4e6166b243c27a1decc99d3fa702c8d2f12d4f8454f"
+          "checksum": "dfd35d0edde3fdf572da52145087325551743c5dbae003b985fe0899859107ae"
         },
         "onSubmit": "act-maintenance-start-submit"
       },
@@ -745,5 +745,5 @@
     "path": "plugins/city-technician-work.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:f497fc0571228134c386979880f2cdde1957725bcf26a9216de01e3753c8565b"
+  "checksum": "sha256:43539838a17677e10c67d30f79078c329f9b01149736cd7099ffb595b01c21e3"
 }

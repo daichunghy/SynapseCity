@@ -37,7 +37,10 @@
         "url": "https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records",
         "auth": {
           "header": "X-API-Key",
-          "credentialRef": "synapsedx-organization"
+          "credentialRef": "synapsedx-organization",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.body }}",
         "method": "POST",

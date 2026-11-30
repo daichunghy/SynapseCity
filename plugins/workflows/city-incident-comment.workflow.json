@@ -37,7 +37,10 @@
         "url": "={{ 'https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records/' + $json.encodedId }}",
         "auth": {
           "header": "X-API-Key",
-          "credentialRef": "synapsedx-organization"
+          "credentialRef": "synapsedx-organization",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "method": "GET",
         "headers": {
@@ -74,7 +77,10 @@
         "url": "https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records/query",
         "auth": {
           "header": "X-API-Key",
-          "credentialRef": "synapsedx-organization"
+          "credentialRef": "synapsedx-organization",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.sidecarQuery }}",
         "method": "POST",
@@ -112,7 +118,10 @@
         "url": "={{ 'https://synapsedx.sbs/v1/capabilities/datasets/city-incidents/records/' + $json.encodedId }}",
         "auth": {
           "header": "X-API-Key",
-          "credentialRef": "synapsedx-organization"
+          "credentialRef": "synapsedx-organization",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.body }}",
         "method": "PATCH",
@@ -163,7 +172,10 @@
         "url": "={{ $json.sidecar.url }}",
         "auth": {
           "header": "X-API-Key",
-          "credentialRef": "synapsedx-organization"
+          "credentialRef": "synapsedx-organization",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.sidecar.body }}",
         "method": "PATCH",
@@ -188,7 +200,10 @@
         "url": "https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records",
         "auth": {
           "header": "X-API-Key",
-          "credentialRef": "synapsedx-organization"
+          "credentialRef": "synapsedx-organization",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.sidecar.body }}",
         "method": "POST",

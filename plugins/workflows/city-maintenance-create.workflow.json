@@ -43,7 +43,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.body }}",
         "timeoutMs": 15000

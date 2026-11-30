@@ -19,18 +19,12 @@
  *                                           sources, rewrite stale pins and
  *                                           reseal the affected bundles
  *
- * PUT/re-PUT note (2026-12-01): DX validates dynamic record URLs
- * (`.../records/' + $json.encodedId`) at PUT time and requires
- * `auth.allowedOrigins` on those httpRequest nodes (`blocked_url` otherwise),
- * but the portable checksum DX stores STRIPS `allowedOrigins` (see
- * `exportCredentialRefs`). Six sources are therefore committed WITHOUT
- * `allowedOrigins` so pins match their DX artifacts
- * (city-maintenance-{create,complete,cancel,schedule-check},
- * city-incident-{comment,create}). To re-PUT one of those six, temporarily
- * restore `"allowedOrigins": ["https://synapsedx.sbs"]` on its httpRequest
- * auth blocks, PUT, then strip + `pins --fix` + `reseal` again. Do NOT
- * blanket-strip the other 17 sources: their DX artifacts predate the strip
- * behavior and their pins match WITH `allowedOrigins`.
+ * PUT/re-PUT note (2026-12-01, revised): committed sources KEEP
+ * `auth.allowedOrigins` (required by PUT `blocked_url` validation and asserted
+ * by workflow-artifacts.test.mjs); `portableChecksum` below strips it before
+ * hashing so pins match the DX portable checksum exactly. Do NOT strip
+ * `allowedOrigins` from committed files to chase a pin mismatch — fix the
+ * hash input instead.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -63,13 +57,34 @@ function portableChecksum(definition) {
   return createHash('sha256')
     .update(
       canonicalJson({
-        nodes: definition.nodes,
+        nodes: stripAllowedOrigins(definition.nodes),
         connections: definition.connections,
         settings: withOwnerOnly(definition.settings),
       }),
       'utf8',
     )
     .digest('hex');
+}
+
+/**
+ * DX `exportCredentialRefs` strips `auth.allowedOrigins` (and swaps
+ * `credentialId` back to `credentialRef`) when computing the portable
+ * checksum, but `PUT /:id` validation (`blocked_url`) still requires
+ * `allowedOrigins` on dynamic record URLs. Committed sources therefore KEEP
+ * `allowedOrigins` (PUT-able, asserted by workflow-artifacts.test.mjs) and
+ * pins are computed on the stripped shape so they match DX exactly.
+ */
+function stripAllowedOrigins(nodes) {
+  return (nodes || []).map((node) => {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) return node;
+    const parameters = node.parameters;
+    if (!parameters || typeof parameters !== 'object' || Array.isArray(parameters)) return node;
+    const auth = parameters.auth;
+    if (!auth || typeof auth !== 'object' || Array.isArray(auth) || !('allowedOrigins' in auth)) return node;
+    const nextAuth = { ...auth };
+    delete nextAuth.allowedOrigins;
+    return { ...node, parameters: { ...parameters, auth: nextAuth } };
+  });
 }
 
 const pins = new Map();

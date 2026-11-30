@@ -433,10 +433,22 @@ test('domain workflows pin their portable graph checksum and keep incident write
     };
     const graphChecksum = (workflow) =>
         `sha256:${createHash('sha256').update(canonicalJson({
-            nodes: workflow.nodes,
+            nodes: stripAllowedOrigins(workflow.nodes),
             connections: workflow.connections,
             settings: workflow.settings || {},
         }), 'utf8').digest('hex')}`;
+    // Mirror DX exportCredentialRefs (see test below): portable strips
+    // auth.allowedOrigins while PUT validation requires it.
+    const stripAllowedOrigins = (nodes) => (nodes || []).map((node) => {
+        if (!node || typeof node !== 'object' || Array.isArray(node)) return node;
+        const parameters = node.parameters;
+        if (!parameters || typeof parameters !== 'object' || Array.isArray(parameters)) return node;
+        const auth = parameters.auth;
+        if (!auth || typeof auth !== 'object' || Array.isArray(auth) || !('allowedOrigins' in auth)) return node;
+        const nextAuth = { ...auth };
+        delete nextAuth.allowedOrigins;
+        return { ...node, parameters: { ...parameters, auth: nextAuth } };
+    });
 
     const domainEntries = manifest.domainWorkflows || [];
     assert.ok(domainEntries.length >= 4, 'the incident domain batch is registered');
@@ -527,6 +539,19 @@ test('bundle workflow pins equal the DX portable checksum of the committed sourc
         base.access = access;
         return base;
     };
+    // Mirror DX exportCredentialRefs: the portable checksum strips
+    // auth.allowedOrigins (PUT validation still requires it on dynamic URLs,
+    // asserted elsewhere in this file). See scripts/workflow-pins.mjs.
+    const stripAllowedOrigins = (nodes) => (nodes || []).map((node) => {
+        if (!node || typeof node !== 'object' || Array.isArray(node)) return node;
+        const parameters = node.parameters;
+        if (!parameters || typeof parameters !== 'object' || Array.isArray(parameters)) return node;
+        const auth = parameters.auth;
+        if (!auth || typeof auth !== 'object' || Array.isArray(auth) || !('allowedOrigins' in auth)) return node;
+        const nextAuth = { ...auth };
+        delete nextAuth.allowedOrigins;
+        return { ...node, parameters: { ...parameters, auth: nextAuth } };
+    });
     const portable = new Map();
     for (const file of fs.readdirSync(DIR).filter((name) => name.endsWith('.workflow.json'))) {
         const definition = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
@@ -536,7 +561,7 @@ test('bundle workflow pins equal the DX portable checksum of the committed sourc
             `${file} must declare settings.access.mode=owner-only like a DX-managed import`,
         );
         portable.set(definition.name || file.replace(/\.workflow\.json$/, ''), createHash('sha256').update(canonicalJson({
-            nodes: definition.nodes,
+            nodes: stripAllowedOrigins(definition.nodes),
             connections: definition.connections,
             settings: withOwnerOnly(definition.settings),
         }), 'utf8').digest('hex'));

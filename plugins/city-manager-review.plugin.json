@@ -236,7 +236,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-verify",
-          "checksum": "23f9e823165e5c5deb8c6b4b987e7f528bea2ea973b626426cfd0f0d233a082b"
+          "checksum": "36df76e0218796ff117481e913bba52375fe335399bdea26bc136eda46e0566a"
         },
         "onSubmit": "act-incident-verify-submit"
       },
@@ -729,5 +729,5 @@
     "path": "plugins/city-manager-review.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:5fb779803d8184201eaee116a7a51439d897166aaba418c422eeeb93db137b21"
+  "checksum": "sha256:0cca2bf46aeda442dc9e9d107b76d24a04ea90ea8a867b19d8fbbec5a8b7d494"
 }
