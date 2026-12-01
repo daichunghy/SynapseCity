@@ -21,8 +21,8 @@
     // Apply the saved theme and language before first paint (mirrors src/lib/theme.tsx and src/lib/i18n.tsx).
     (function () {
       var root = document.documentElement;
-      var choice = 'system';
-      try { choice = localStorage.getItem('synapsecity.theme') || 'system'; } catch (e) {}
+      var choice = 'light';
+      try { choice = localStorage.getItem('synapsecity.theme') || 'light'; } catch (e) {}
       var dark = choice === 'dark' || (choice === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
       if (dark) root.classList.add('dark');
       root.style.colorScheme = dark ? 'dark' : 'light';
