@@ -271,7 +271,7 @@ export const en: Messages = {
         nextTitle: "After you send",
         next: [
             "Your ticket enters the Unverified queue with a tracking code.",
-            "SynapseFlow runs Synapse Decision Engine to screen spam and suggest triage.",
+            "Automated screening checks for duplicates or spam before staff review.",
             "Staff confirm, dispatch technicians and update status until closed.",
         ],
         emergency: "Life in danger? Call 112 or use SynapseCity SOS.",

@@ -3,18 +3,19 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Zap, BatteryCharging, UtilityPole, TrafficCone, Lightbulb, Droplet, Droplets, Waves, Activity, Filter, X } from 'lucide-react';
 import type { Asset } from '../api';
+import { useI18n } from '../lib/i18n-context';
 
 // Feature code labels mapping
-const featureCodeLabels: Record<string, string> = {
-    'tram_dien': 'Trạm Điện',
-    'tram_sac': 'Trạm Sạc',
-    'cot_dien': 'Cột Điện',
-    'den_giao_thong': 'Đèn Giao Thông',
-    'den_duong': 'Đèn Đường',
-    'tru_chua_chay': 'Trụ Chữa Cháy',
-    'cong_thoat_nuoc': 'Cống Thoát Nước',
-    'duong_ong_dien': 'Đường Ống Điện',
-    'ong_dan_nuoc': 'Ống Dẫn Nước',
+const featureCodeLabels: Record<string, { vi: string; en: string }> = {
+    'tram_dien': { vi: 'Trạm Điện', en: 'Power Substation' },
+    'tram_sac': { vi: 'Trạm Sạc', en: 'Charging Station' },
+    'cot_dien': { vi: 'Cột Điện', en: 'Utility Pole' },
+    'den_giao_thong': { vi: 'Đèn Giao Thông', en: 'Traffic Light' },
+    'den_duong': { vi: 'Đèn Đường', en: 'Street Light' },
+    'tru_chua_chay': { vi: 'Trụ Chữa Cháy', en: 'Fire Hydrant' },
+    'cong_thoat_nuoc': { vi: 'Cống Thoát Nước', en: 'Storm Drain' },
+    'duong_ong_dien': { vi: 'Đường Ống Điện', en: 'Power Conduit' },
+    'ong_dan_nuoc': { vi: 'Ống Dẫn Nước', en: 'Water Pipe' },
 };
 
 const featureCodeIcons: Record<string, React.ElementType> = {
@@ -47,6 +48,8 @@ interface AssetLayerFilterProps {
 }
 
 const AssetLayerFilter: React.FC<AssetLayerFilterProps> = ({ assets, onFilterChange }) => {
+    const { lang } = useI18n();
+    const isEn = lang === 'en';
     const [isOpen, setIsOpen] = useState(false);
     const [selectedLayers, setSelectedLayers] = useState<Set<string> | null>(null);
 
@@ -117,11 +120,11 @@ const AssetLayerFilter: React.FC<AssetLayerFilterProps> = ({ assets, onFilterCha
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="bg-white rounded-lg shadow-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors flex items-center gap-2"
-                title="Lọc lớp tài sản"
+                title={isEn ? 'Filter asset layers' : 'Lọc lớp tài sản'}
             >
                 <Filter size={20} className="text-slate-700" />
                 <span className="text-sm font-medium text-slate-700 hidden sm:inline">
-                    Lớp dữ liệu
+                    {isEn ? 'Data layers' : 'Lớp dữ liệu'}
                 </span>
                 {effectiveSelectedLayers.size < availableFeatureCodes.length && (
                     <span className="bg-blue-500 text-white text-xs rounded-full px-2 py-0.5">
@@ -135,7 +138,7 @@ const AssetLayerFilter: React.FC<AssetLayerFilterProps> = ({ assets, onFilterCha
                     <div className="p-4 border-b border-slate-200 flex items-center justify-between">
                         <h3 className="font-semibold text-slate-900 flex items-center gap-2">
                             <Filter size={18} />
-                            Lớp tài sản
+                            {isEn ? 'Asset layers' : 'Lớp tài sản'}
                         </h3>
                         <button
                             onClick={() => setIsOpen(false)}
@@ -150,27 +153,28 @@ const AssetLayerFilter: React.FC<AssetLayerFilterProps> = ({ assets, onFilterCha
                             onClick={selectAll}
                             className="flex-1 text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition-colors"
                         >
-                            Chọn tất cả
+                            {isEn ? 'Select all' : 'Chọn tất cả'}
                         </button>
                         <button
                             onClick={deselectAll}
                             className="flex-1 text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium transition-colors"
                         >
-                            Bỏ chọn
+                            {isEn ? 'Clear all' : 'Bỏ chọn'}
                         </button>
                     </div>
 
                     <div className="max-h-96 overflow-y-auto p-2">
                         {availableFeatureCodes.length === 0 ? (
                             <div className="text-center py-8 text-slate-500 text-sm">
-                                Chưa có lớp tài sản nào
+                                {isEn ? 'No asset layers available' : 'Chưa có lớp tài sản nào'}
                             </div>
                         ) : (
                             <div className="space-y-1">
                                 {availableFeatureCodes.map((featureCode) => {
                                     const IconComponent = featureCodeIcons[featureCode] || Activity;
                                     const color = featureCodeColors[featureCode] || '#94a3b8';
-                                    const label = featureCodeLabels[featureCode] || featureCode;
+                                    const labelEntry = featureCodeLabels[featureCode];
+                                    const label = labelEntry ? (isEn ? labelEntry.en : labelEntry.vi) : featureCode;
                                     const isSelected = effectiveSelectedLayers.has(featureCode);
                                     const count = getAssetCount(featureCode);
 
@@ -198,7 +202,7 @@ const AssetLayerFilter: React.FC<AssetLayerFilterProps> = ({ assets, onFilterCha
                                                     {label}
                                                 </div>
                                                 <div className="text-xs text-slate-500">
-                                                    {count} {count === 1 ? 'tài sản' : 'tài sản'}
+                                                    {count} {isEn ? (count === 1 ? 'asset' : 'assets') : 'tài sản'}
                                                 </div>
                                             </div>
                                             <div className="flex-shrink-0">

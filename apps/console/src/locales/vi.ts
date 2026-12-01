@@ -269,7 +269,7 @@ export const vi = {
         nextTitle: "Sau khi bạn gửi",
         next: [
             "Báo cáo vào hàng đợi Chưa kiểm tra kèm mã theo dõi.",
-            "SynapseFlow dùng Synapse Decision Engine sàng lọc spam và gợi ý duyệt.",
+            "Hệ thống kiểm tra tự động hỗ trợ lọc tin trùng lặp hoặc tin rác trước khi cán bộ duyệt.",
             "Cán bộ xác nhận, phân công kỹ thuật viên và cập nhật đến khi đóng.",
         ],
         emergency: "Nguy hiểm đến tính mạng? Gọi 112 hoặc dùng SynapseCity SOS.",

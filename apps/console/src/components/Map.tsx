@@ -417,7 +417,9 @@ const MapComponent: React.FC<MapProps> = ({
             maxZoom: 20,
             scrollWheelZoom: true,
             preferCanvas: true,
+            zoomControl: false,
         });
+        L.control.zoom({ position: "bottomright" }).addTo(map);
 
         // Add tile layer (fetched from backend)
         mapRef.current = map;

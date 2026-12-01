@@ -203,9 +203,9 @@ export function ContributorView() {
 
             {/* Right Sidebar - Show Pending Features */}
             <div className="sidebar right-sidebar">
-                <h3>Your Drafts</h3>
+                <h3>Bản nháp của bạn</h3>
                 {logic.pendingFeatures.length === 0 ? (
-                    <p className="empty-msg">No pending features. Click on map to draw.</p>
+                    <p className="empty-msg">Chưa có đối tượng nào. Bấm lên bản đồ để vẽ.</p>
                 ) : (
                     <ul className="feature-list">
                         {logic.pendingFeatures.map((feature, idx) => (

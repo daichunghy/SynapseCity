@@ -36,7 +36,14 @@ export function SiteHeader({ subtitle = 'Nền tảng đóng góp dữ liệu h�
         ))}
       </nav>
 
-      <div className="site-meta">
+      <div className="site-meta" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <a
+          href="https://synapsecity.sbs/"
+          className="site-nav-link"
+          style={{ fontSize: '12px', fontWeight: 600 }}
+        >
+          ← Về SynapseCity
+        </a>
         <span className="site-pill">Dữ liệu mở · PDDL 1.0</span>
       </div>
     </header>

@@ -20,7 +20,10 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react"
+import L from "leaflet"
+import "leaflet/dist/leaflet.css"
 import { publicApi, type PublicIncidentDraft } from "../../api/public"
+import { fetchTileConfig } from "../../lib/tileConfig"
 import { uploadPublicFile } from "../../lib/files"
 import { Turnstile } from "../../components/Turnstile"
 import Header from "../../components/Header"
@@ -82,6 +85,90 @@ function Section({ step, title, children }: { step: number; title: string; child
 function FieldError({ children }: { children?: string }) {
   if (!children) return null
   return <p className="mt-1.5 text-sm text-red-600 dark:text-red-400">{children}</p>
+}
+
+function LocationPickerMap({
+  lat,
+  lng,
+  onPick,
+}: {
+  lat: string
+  lng: string
+  onPick: (nextLat: string, nextLng: string) => void
+}) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<L.Map | null>(null)
+  const markerRef = useRef<L.CircleMarker | null>(null)
+  const onPickRef = useRef(onPick)
+  onPickRef.current = onPick
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return
+    const parsedLat = Number(lat)
+    const parsedLng = Number(lng)
+    const center: [number, number] =
+      Number.isFinite(parsedLat) && Number.isFinite(parsedLng) && lat !== "" && lng !== ""
+        ? [parsedLat, parsedLng]
+        : [16.4637, 107.5909]
+    const map = L.map(containerRef.current, {
+      center,
+      zoom: 13,
+      zoomControl: false,
+      scrollWheelZoom: true,
+    })
+    L.control.zoom({ position: "bottomright" }).addTo(map)
+    mapRef.current = map
+    let cancelled = false
+    fetchTileConfig().then((cfg) => {
+      if (cancelled || mapRef.current !== map) return
+      L.tileLayer(cfg.tileUrl, {
+        attribution: cfg.attribution,
+        maxZoom: cfg.maxZoom,
+        ...(cfg.maxNativeZoom ? { maxNativeZoom: cfg.maxNativeZoom } : {}),
+      }).addTo(map)
+    })
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      onPickRef.current(e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6))
+    })
+    return () => {
+      cancelled = true
+      map.remove()
+      mapRef.current = null
+      markerRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const nLat = Number(lat)
+    const nLng = Number(lng)
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLng) || lat === "" || lng === "") {
+      if (markerRef.current) {
+        markerRef.current.remove()
+        markerRef.current = null
+      }
+      return
+    }
+    if (markerRef.current) {
+      markerRef.current.setLatLng([nLat, nLng])
+    } else {
+      markerRef.current = L.circleMarker([nLat, nLng], {
+        radius: 9,
+        color: "#ffffff",
+        weight: 2.5,
+        fillColor: "#f59e0b",
+        fillOpacity: 1,
+      }).addTo(map)
+    }
+    map.panTo([nLat, nLng], { animate: true })
+  }, [lat, lng])
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+      <div ref={containerRef} className="h-56 w-full bg-slate-100 dark:bg-slate-800" />
+    </div>
+  )
 }
 
 const PublicIncidentReport: React.FC = () => {
@@ -369,6 +456,15 @@ const PublicIncidentReport: React.FC = () => {
             {hasCoords && !showCoords && (
               <p className="text-sm text-emerald-700 dark:text-emerald-400">{r.located(lat, lng)}</p>
             )}
+            <LocationPickerMap
+              lat={lat}
+              lng={lng}
+              onPick={(nextLat, nextLng) => {
+                setLat(nextLat)
+                setLng(nextLng)
+                setLocationError("")
+              }}
+            />
             {locationError && <p className="text-sm text-amber-700 dark:text-amber-400">{locationError}</p>}
             {showCoords && (
               <div className="grid grid-cols-2 gap-4">
