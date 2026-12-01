@@ -57,7 +57,7 @@ Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4). Recorded 2026
   <img src="docs/screenshots/architecture-light.png" width="100%" alt="SynapseCity Tier-3 Urban Infrastructure Architecture">
 </p>
 
-> **Product Boundary:** SynapseCity owns physical urban infrastructure only. Emergency hazards, EOPs, responder dispatch, SITREPs, and the public hazard map live in its sibling product, [SynapseCitySOS](https://github.com/vku-open-source-2026/SynapseCitySOS). See [PRODUCT_BOUNDARY.md](PRODUCT_BOUNDARY.md).
+> **Isolated VPC & Product Boundary:** SynapseCity runs with zero direct database access—publishing `:8085` via Tier-1 **SynapseDNS & Synapse Tunnel** (`synapseone tunnel run`) while routing all `@synapsedx/capabilities` SDK calls to **SynapseDX (Tier 2)** (over HTTPS tunnel in isolated VPCs, or direct HTTP in local Docker). SynapseCity owns physical urban infrastructure only; emergency operations live in its sibling product, [SynapseCitySOS](https://github.com/vku-open-source-2026/SynapseCitySOS) ([PRODUCT_BOUNDARY.md](PRODUCT_BOUNDARY.md)).
 
 ## Quickstart
 
