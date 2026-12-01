@@ -116,7 +116,7 @@ const AssetLayerFilter: React.FC<AssetLayerFilterProps> = ({ assets, onFilterCha
     };
 
     return (
-        <div className="absolute top-4 left-4 z-[1000]">
+        <div className="absolute top-4 left-4 z-[1100]">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="bg-white rounded-lg shadow-lg border border-slate-200 p-3 hover:bg-slate-50 transition-colors flex items-center gap-2"

@@ -130,8 +130,12 @@ function LocationPickerMap({
     map.on("click", (e: L.LeafletMouseEvent) => {
       onPickRef.current(e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6))
     })
+    const frame = window.requestAnimationFrame(() => {
+      if (mapRef.current === map) map.invalidateSize()
+    })
     return () => {
       cancelled = true
+      window.cancelAnimationFrame(frame)
       map.remove()
       mapRef.current = null
       markerRef.current = null
@@ -164,9 +168,26 @@ function LocationPickerMap({
     map.panTo([nLat, nLng], { animate: true })
   }, [lat, lng])
 
+  const { lang } = useI18n()
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-      <div ref={containerRef} className="h-56 w-full bg-slate-100 dark:bg-slate-800" />
+      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+        <span>
+          {lang === "en"
+            ? "Click anywhere on the map to pin coordinates"
+            : "Nhấp vào bản đồ để ghim tọa độ sự cố"}
+        </span>
+        {lat && lng ? (
+          <span className="font-mono font-semibold text-amber-700 dark:text-amber-300">
+            {lat}, {lng}
+          </span>
+        ) : null}
+      </div>
+      <div
+        ref={containerRef}
+        style={{ height: 224, minHeight: 224, width: "100%" }}
+        className="w-full bg-slate-100 dark:bg-slate-800"
+      />
     </div>
   )
 }

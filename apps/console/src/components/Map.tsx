@@ -419,7 +419,7 @@ const MapComponent: React.FC<MapProps> = ({
             preferCanvas: true,
             zoomControl: false,
         });
-        L.control.zoom({ position: "bottomright" }).addTo(map);
+        L.control.zoom({ position: "bottomleft" }).addTo(map);
 
         // Add tile layer (fetched from backend)
         mapRef.current = map;
@@ -659,7 +659,7 @@ const MapComponent: React.FC<MapProps> = ({
             />
 
             {enableGeoSearches && heatmapMap && (
-                <div className="absolute top-20 left-4 z-[1000] flex max-w-[calc(100%-2rem)] flex-wrap items-start gap-2">
+                <div className="absolute top-16 left-4 sm:top-4 sm:left-48 z-[950] flex max-w-[calc(100%-2rem)] sm:max-w-[calc(100%-14rem)] flex-wrap items-start gap-2">
                     <AddressSearch map={heatmapMap} />
                     <NearbySearch
                         map={heatmapMap}

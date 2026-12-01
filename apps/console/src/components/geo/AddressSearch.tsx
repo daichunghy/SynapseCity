@@ -7,6 +7,7 @@ import { geoApi } from "../../api/geo";
 import type { AddressSuggestion } from "../../types";
 import L from "leaflet";
 import { useDebounce } from "../../hooks/useDebounce";
+import { useI18n } from "../../lib/i18n-context";
 
 interface AddressSearchProps {
     map: L.Map;
@@ -19,6 +20,8 @@ export const AddressSearch: React.FC<AddressSearchProps> = ({
     onLocationSelect,
     onClear,
 }) => {
+    const { lang } = useI18n();
+    const isEn = lang === "en";
     const [query, setQuery] = useState("");
     const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
     const [isOpen, setIsOpen] = useState(false);
@@ -176,7 +179,7 @@ export const AddressSearch: React.FC<AddressSearchProps> = ({
                     <Input
                         ref={inputRef}
                         type="text"
-                        placeholder="Tìm kiếm địa chỉ..."
+                        placeholder={isEn ? "Search address..." : "Tìm kiếm địa chỉ..."}
                         value={query}
                         onChange={(e) => {
                             setQuery(e.target.value);
