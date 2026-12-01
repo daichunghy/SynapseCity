@@ -28,7 +28,10 @@ for (const { name, file } of files) {
       const tool = String(n.parameters?.toolName || n.name || '');
       if (!/^[A-Za-z0-9_.-]{1,64}$/.test(tool)) throw new Error(`invalid MCP toolName '${tool}'`);
     }
-    if (!wf.nodes.some((n) => String(n.type).includes('Trigger') || n.type === 'mcpTrigger' || n.type === 'webhook' || n.type === 'cron')) throw new Error('no trigger node');
+    if (!wf.nodes.some((n) => {
+      const type = String(n.type);
+      return type.includes('Trigger') || type === 'mcpTrigger' || type === 'webhook' || type.toLowerCase().includes('cron');
+    })) throw new Error('no trigger node');
     console.log(`ok ${name}: ${wf.nodes.length} nodes${mcp.length ? ` · MCP ${mcp[0].parameters?.toolName}` : ''}`);
   } catch (e) {
     failed += 1;
