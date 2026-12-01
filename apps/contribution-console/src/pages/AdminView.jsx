@@ -18,6 +18,7 @@ export function AdminView() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [contributions, setContributions] = useState([]);
+    const [loadError, setLoadError] = useState('');
     const [batches, setBatches] = useState([]);
     const [selectedBatch, setSelectedBatch] = useState(null);
     const [activeTab, setActiveTab] = useState('contributions'); // 'contributions' or 'features'
@@ -153,45 +154,40 @@ export function AdminView() {
         try {
             const res = await apiClient.get('/api/contributions');
             setContributions(res.data);
+            setLoadError('');
         } catch (err) {
             console.error("Failed to fetch contributions", err);
             if (err.response && err.response.status === 401) {
                 handleLogout();
+            } else {
+                setLoadError(err.response?.data?.detail || err.message || 'Failed to load contributions');
             }
         }
     };
 
     const handleApproveBatch = async (batch) => {
-        try {
-            await Promise.all(batch.features.map(f => apiClient.post(`/api/contributions/${f._id}/approve`)));
-            
-            const remaining = contributions.filter(c => !batch.features.find(f => f._id === c._id));
-            setContributions(remaining);
-            
-            logic.fetchFeatures();
-            setSelectedBatch(null);
-            alert(`Approved ${batch.count} contributions!`);
-        } catch (err) {
-            console.error("Error approving batch", err);
-            alert("Failed to approve batch");
-        }
+        const results = await Promise.allSettled(batch.features.map(f => apiClient.post(`/api/contributions/${f._id}/approve`)));
+        const ok = results.filter(r => r.status === 'fulfilled').length;
+        const failed = results.length - ok;
+        logic.fetchFeatures();
+        await fetchContributions();
+        setSelectedBatch(null);
+        alert(failed
+            ? `Approved ${ok}/${results.length} contributions. ${failed} failed, please retry those.`
+            : `Approved ${ok} contributions!`);
     };
 
     const handleRejectBatch = async (batch) => {
         if (!window.confirm(`Reject all ${batch.count} contributions in this batch?`)) return;
-        
-        try {
-            await Promise.all(batch.features.map(f => apiClient.delete(`/api/contributions/${f._id}`)));
-            
-            const remaining = contributions.filter(c => !batch.features.find(f => f._id === c._id));
-            setContributions(remaining);
-            
-            setSelectedBatch(null);
-            alert("Batch rejected");
-        } catch (err) {
-            console.error("Error rejecting batch", err);
-            alert("Failed to reject batch");
-        }
+        const results = await Promise.allSettled(batch.features.map(f => apiClient.delete(`/api/contributions/${f._id}`)));
+        const ok = results.filter(r => r.status === 'fulfilled').length;
+        const failed = results.length - ok;
+        logic.fetchFeatures();
+        await fetchContributions();
+        setSelectedBatch(null);
+        alert(failed
+            ? `Rejected ${ok}/${results.length} contributions. ${failed} failed, please retry those.`
+            : "Batch rejected");
     };
 
     const handleDeleteFeature = async (featureId) => {
@@ -371,7 +367,12 @@ export function AdminView() {
                         </div>
 
                         <h3>Pending Batches ({batches.length})</h3>
-                        {batches.length === 0 ? <p>No pending contributions</p> : (
+                        {loadError ? (
+                            <div role="alert" className="admin-load-error">
+                                <p>Could not load contributions: {loadError}</p>
+                                <button type="button" onClick={() => void fetchContributions()}>Retry</button>
+                            </div>
+                        ) : batches.length === 0 ? <p>No pending contributions</p> : (
                             <div className="batch-list">
                                 {batches.map(batch => (
                                     <div key={batch.batchId} className="batch-item">

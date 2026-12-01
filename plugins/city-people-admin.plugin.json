@@ -93,7 +93,7 @@
       {
         "id": "user-create",
         "type": "form",
-        "title": "Add an operator profile",
+        "title": "Add a City profile",
         "width": "full",
         "action": "create",
         "fields": [
@@ -105,7 +105,7 @@
           },
           {
             "name": "email",
-            "type": "text",
+            "type": "email",
             "label": "Email",
             "required": true
           },
@@ -121,21 +121,9 @@
             "label": "Phone"
           },
           {
-            "name": "role",
-            "type": "text",
-            "label": "Role: admin, manager, technician or volunteer",
-            "required": true
-          },
-          {
             "name": "department",
             "type": "text",
             "label": "Department"
-          },
-          {
-            "name": "permissions_json",
-            "type": "json",
-            "label": "Permissions (JSON array)",
-            "selectionPath": "permissions"
           }
         ],
         "resource": "users",
@@ -148,7 +136,7 @@
       {
         "id": "user-update",
         "type": "form",
-        "title": "Update an operator profile",
+        "title": "Update a City profile",
         "width": "half",
         "action": "update",
         "fields": [
@@ -169,25 +157,20 @@
             "label": "Phone"
           },
           {
-            "name": "role",
-            "type": "text",
-            "label": "Role"
-          },
-          {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "suspended",
+              "deleted"
+            ]
           },
           {
             "name": "department",
             "type": "text",
             "label": "Department"
-          },
-          {
-            "name": "permissions_json",
-            "type": "json",
-            "label": "Permissions (JSON array)",
-            "selectionPath": "permissions"
           }
         ],
         "resource": "users",
@@ -212,8 +195,12 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status: suspended"
+            "type": "select",
+            "label": "Status: suspended",
+            "options": [
+              "suspended"
+            ],
+            "defaultValue": "suspended"
           }
         ],
         "resource": "users",
@@ -428,21 +415,9 @@
               "required": false
             },
             {
-              "field": "role",
-              "source": "event",
-              "value": "values.role",
-              "required": true
-            },
-            {
               "field": "department",
               "source": "event",
               "value": "values.department",
-              "required": false
-            },
-            {
-              "field": "permissions_json",
-              "source": "event",
-              "value": "values.permissions_json",
               "required": false
             }
           ],
@@ -491,12 +466,6 @@
               "required": false
             },
             {
-              "field": "role",
-              "source": "event",
-              "value": "values.role",
-              "required": false
-            },
-            {
               "field": "status",
               "source": "event",
               "value": "values.status",
@@ -506,12 +475,6 @@
               "field": "department",
               "source": "event",
               "value": "values.department",
-              "required": false
-            },
-            {
-              "field": "permissions_json",
-              "source": "event",
-              "value": "values.permissions_json",
               "required": false
             }
           ],
@@ -612,5 +575,5 @@
     "path": "plugins/city-people-admin.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:a0258ff9d1aab888d271c5002fa0075864e58b30e8e246c8049ca1b147014225"
+  "checksum": "sha256:cb0fca687ca4c03909e2ca4b5ab5d22f022e432195882427e8e75c6885bbfdfd"
 }

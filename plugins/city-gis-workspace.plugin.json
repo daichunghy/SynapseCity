@@ -250,7 +250,7 @@
           },
           {
             "name": "active",
-            "type": "text",
+            "type": "checkbox",
             "label": "Active: true or false"
           },
           {
@@ -299,7 +299,7 @@
           },
           {
             "name": "active",
-            "type": "text",
+            "type": "checkbox",
             "label": "Active: true or false"
           },
           {
@@ -995,5 +995,5 @@
     "path": "plugins/city-gis-workspace.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:686fff08e3b01075922183871ad448f198f930cd03c713f2d2da32e767003b81"
+  "checksum": "sha256:345b21548a82a93f1cbc78c4dcb501829b0f52d4f21181bfc9749ddf79b0d8aa"
 }

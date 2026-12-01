@@ -202,20 +202,39 @@
           },
           {
             "name": "asset_id",
-            "type": "text",
+            "type": "select",
             "label": "Asset id",
-            "required": true
+            "required": true,
+            "optionsResource": "assets",
+            "optionsAction": "act-sensor-create-opt-asset-id"
           },
           {
             "name": "sensor_type",
-            "type": "text",
+            "type": "select",
             "label": "Sensor type",
-            "required": true
+            "required": true,
+            "options": [
+              "temperature",
+              "vibration",
+              "power",
+              "pressure",
+              "flow_rate",
+              "voltage",
+              "water_level",
+              "current"
+            ]
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "offline",
+              "maintenance",
+              "retired"
+            ]
           },
           {
             "name": "measurement_unit",
@@ -261,13 +280,30 @@
           },
           {
             "name": "sensor_type",
-            "type": "text",
-            "label": "Sensor type"
+            "type": "select",
+            "label": "Sensor type",
+            "options": [
+              "temperature",
+              "vibration",
+              "power",
+              "pressure",
+              "flow_rate",
+              "voltage",
+              "water_level",
+              "current"
+            ]
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "offline",
+              "maintenance",
+              "retired"
+            ]
           },
           {
             "name": "measurement_unit",
@@ -421,99 +457,6 @@
         "title": "Readings CSV format",
         "width": "full",
         "text": "Required columns: sensor_id, value (number). Optional: timestamp (ISO date), metadata (JSON). Rows are validated per row and created as private SensorReading records; the job summary reports imported, skipped and invalid rows with row numbers."
-      },
-      {
-        "id": "firmware-generate",
-        "type": "form",
-        "title": "Generate ESP32 firmware (.ino)",
-        "width": "full",
-        "action": "execute",
-        "resource": "iot",
-        "workflowRef": {
-          "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
-        },
-        "onSubmit": "act-firmware-generate-submit",
-        "fields": [
-          {
-            "name": "record_id",
-            "type": "text",
-            "label": "Sensor id",
-            "required": true
-          },
-          {
-            "name": "mcu",
-            "type": "text",
-            "label": "MCU (esp32|esp32-s3|esp32-c3|esp8266)",
-            "required": true
-          },
-          {
-            "name": "sensor",
-            "type": "text",
-            "label": "Sensor (water_level_jsn|dht22|ds18b20|turbidity|ph4502c|rain|pressure|flow_yfs201|vibration|mq135|soil)",
-            "required": true
-          },
-          {
-            "name": "wifi_ssid",
-            "type": "text",
-            "label": "WiFi SSID",
-            "required": true
-          },
-          {
-            "name": "wifi_pass",
-            "type": "text",
-            "label": "WiFi password"
-          },
-          {
-            "name": "api_key",
-            "type": "text",
-            "label": "Device API key (iot:write)",
-            "required": true
-          },
-          {
-            "name": "interval_seconds",
-            "type": "number",
-            "label": "Interval seconds",
-            "defaultValue": "60"
-          }
-        ]
-      },
-      {
-        "id": "mock-generate",
-        "type": "form",
-        "title": "Tạo mock data cảm biến",
-        "width": "full",
-        "action": "execute",
-        "resource": "iotReadings",
-        "workflowRef": {
-          "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
-        },
-        "onSubmit": "act-mock-generate-submit",
-        "fields": [
-          {
-            "name": "record_id",
-            "type": "text",
-            "label": "Sensor id",
-            "required": true
-          },
-          {
-            "name": "count",
-            "type": "number",
-            "label": "Số điểm (1..200)",
-            "defaultValue": "48"
-          },
-          {
-            "name": "min",
-            "type": "number",
-            "label": "Giá trị min"
-          },
-          {
-            "name": "max",
-            "type": "number",
-            "label": "Giá trị max"
-          }
-        ]
       },
       {
         "id": "mqtt-help",
@@ -896,6 +839,20 @@
         }
       },
       {
+        "id": "act-sensor-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create sensor · asset_id",
+        "operation": {
+          "kind": "query",
+          "target": "sensor-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
         "id": "act-sensor-create-submit",
         "type": "action",
         "title": "Submit Register a sensor",
@@ -1149,100 +1106,6 @@
           "inputs": [],
           "actions": []
         }
-      },
-      {
-        "id": "act-firmware-generate-submit",
-        "type": "action",
-        "title": "Submit Generate ESP32 firmware",
-        "operation": {
-          "kind": "execute",
-          "target": "firmware-generate",
-          "mappings": [
-            {
-              "field": "record_id",
-              "source": "event",
-              "value": "values.record_id",
-              "required": true
-            },
-            {
-              "field": "mcu",
-              "source": "event",
-              "value": "values.mcu",
-              "required": true
-            },
-            {
-              "field": "sensor",
-              "source": "event",
-              "value": "values.sensor",
-              "required": true
-            },
-            {
-              "field": "wifi_ssid",
-              "source": "event",
-              "value": "values.wifi_ssid",
-              "required": true
-            },
-            {
-              "field": "wifi_pass",
-              "source": "event",
-              "value": "values.wifi_pass",
-              "required": false
-            },
-            {
-              "field": "api_key",
-              "source": "event",
-              "value": "values.api_key",
-              "required": true
-            },
-            {
-              "field": "interval_seconds",
-              "source": "event",
-              "value": "values.interval_seconds",
-              "required": false
-            }
-          ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
-        }
-      },
-      {
-        "id": "act-mock-generate-submit",
-        "type": "action",
-        "title": "Submit mock data",
-        "operation": {
-          "kind": "execute",
-          "target": "mock-generate",
-          "mappings": [
-            {
-              "field": "record_id",
-              "source": "event",
-              "value": "values.record_id",
-              "required": true
-            },
-            {
-              "field": "count",
-              "source": "event",
-              "value": "values.count",
-              "required": false
-            },
-            {
-              "field": "min",
-              "source": "event",
-              "value": "values.min",
-              "required": false
-            },
-            {
-              "field": "max",
-              "source": "event",
-              "value": "values.max",
-              "required": false
-            }
-          ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
-        }
       }
     ]
   },
@@ -1251,5 +1114,5 @@
     "path": "plugins/city-iot-network.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:20ec89e5d1f443576a1a76ce06086b5dad0b69183ba7893fa58fb54a4ee9522e"
+  "checksum": "sha256:ad2344994e4f73dac119acf242ed4ba406e1e6ac0da0f1f6c39084a79bce80ed"
 }

@@ -107,13 +107,9 @@ const ReportModal: React.FC<ReportModalProps> = ({
         setImageError("");
         setIdCardError("");
 
-        // Validate Vietnamese ID Card (REQUIRED)
-        if (!idCardNumber) {
-            setIdCardError("Vui lòng nhập số CCCD/CMND để xác thực danh tính");
-            return;
-        }
-
-        if (!validateVietnameseID(idCardNumber)) {
+        // CCCD/CMND is optional for anonymous reports. Only validate a value
+        // the citizen explicitly chose to provide.
+        if (idCardNumber && !validateVietnameseID(idCardNumber)) {
             setIdCardError(
                 "Số CCCD/CMND không hợp lệ. Vui lòng nhập 9 số (CMND) hoặc 12 số (CCCD)"
             );
@@ -148,9 +144,15 @@ const ReportModal: React.FC<ReportModalProps> = ({
                     category,
                     severity,
                     location: {
-                        address: asset.feature_code || asset.id || asset._id || "Incident location",
-                        ...(asset.geometry?.type === "Point"
-                            ? { geometry: asset.geometry }
+                        address:
+                            (asset as any).location?.address ||
+                            (asset as any).address ||
+                            asset.feature_code ||
+                            asset.id ||
+                            asset._id ||
+                            "Incident location",
+                        ...(((asset as any).location?.geometry || asset.geometry)?.type
+                            ? { geometry: (asset as any).location?.geometry || asset.geometry }
                             : {}),
                     },
                     reported_via: "web",
@@ -357,12 +359,11 @@ const ReportModal: React.FC<ReportModalProps> = ({
                         <div className="border-t border-slate-200 pt-4 mt-4">
                             <div className="mb-3">
                                 <h4 className="text-sm font-medium text-slate-700 mb-1">
-                                    Xác thực danh tính{" "}
-                                    <span className="text-red-500">*</span>
+                                    CCCD/CMND (không bắt buộc)
                                 </h4>
                                 <p className="text-xs text-slate-500">
-                                    Vui lòng nhập số CCCD/CMND để xác thực danh
-                                    tính và tránh spam
+                                    Chỉ nhập nếu bạn muốn cung cấp thông tin định danh.
+                                    Báo cáo ẩn danh vẫn được gửi bình thường.
                                 </p>
                             </div>
 
@@ -376,7 +377,6 @@ const ReportModal: React.FC<ReportModalProps> = ({
                                     value={idCardNumber}
                                     onChange={handleIdCardChange}
                                     maxLength={12}
-                                    required
                                     className={`w-full pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all ${
                                         idCardError
                                             ? "border-red-300 bg-red-50"

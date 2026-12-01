@@ -117,9 +117,11 @@
         "fields": [
           {
             "name": "asset_id",
-            "type": "text",
+            "type": "select",
             "label": "Asset id",
-            "required": true
+            "required": true,
+            "optionsResource": "assets",
+            "optionsAction": "act-maintenance-create-opt-asset-id"
           },
           {
             "name": "title",
@@ -129,12 +131,18 @@
           },
           {
             "name": "priority",
-            "type": "text",
-            "label": "Priority"
+            "type": "select",
+            "label": "Priority",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "scheduled_date",
-            "type": "text",
+            "type": "date",
             "label": "Scheduled date"
           },
           {
@@ -151,7 +159,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-create",
-          "checksum": "a87d46f33ca889168b60ee7c75f9ec08972a88ccf35e1f7280f8cb50a5ddbf81"
+          "checksum": "bf9104db18a2d2883d06bbfa8a1bea94fbe9fb578152c24f341e55b49892d895"
         },
         "onSubmit": "act-maintenance-create-submit"
       },
@@ -170,9 +178,13 @@
           },
           {
             "name": "assigned_to",
-            "type": "text",
+            "type": "select",
             "label": "Technician",
-            "required": true
+            "required": true,
+            "optionsResource": "users",
+            "optionsAction": "act-maintenance-assign-opt-assigned-to",
+            "optionRole": "operator,technician",
+            "optionStatus": "active"
           }
         ],
         "resource": "maintenance",
@@ -235,7 +247,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-complete",
-          "checksum": "2a65efb950ae562747e9ef40de22a5a9a286179d7c49c58da28430c5d9f1dfd5"
+          "checksum": "884926024f4a3e10420068b0f640dea81c98d10725c7fa03303e409156ba2fee"
         },
         "onSubmit": "act-maintenance-complete-submit"
       },
@@ -261,7 +273,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-cancel",
-          "checksum": "e58d273c908ccf8c6a8c8816aca5450989156ae8e2bfdf2d0e11e99f67b4095c"
+          "checksum": "085929207208656bd4bc798c61a0c416460807c230af0a4f2c77aec204a4f7b9"
         },
         "onSubmit": "act-maintenance-cancel-submit"
       },
@@ -280,9 +292,13 @@
           },
           {
             "name": "decision",
-            "type": "text",
+            "type": "select",
             "label": "Decision: approve or reject",
-            "required": true
+            "required": true,
+            "options": [
+              "approve",
+              "reject"
+            ]
           },
           {
             "name": "notes",
@@ -642,6 +658,34 @@
         }
       },
       {
+        "id": "act-maintenance-assign-opt-assigned-to",
+        "type": "action",
+        "title": "Options Assign maintenance · assigned_to",
+        "operation": {
+          "kind": "query",
+          "target": "maintenance-assign",
+          "source": "users",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-maintenance-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create maintenance · asset_id",
+        "operation": {
+          "kind": "query",
+          "target": "maintenance-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
         "id": "act-maintenance-assign-submit",
         "type": "action",
         "title": "Submit Assign a work order",
@@ -953,5 +997,5 @@
     "path": "plugins/city-maintenance-workshop.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:0b09c15bca2e7391e7d7b29fb0223f5d72b591451227bedff7cafb8339562817"
+  "checksum": "sha256:e53bf0d2bfea38ceab2f95028511b9be77af6ffc8e2cfbc4218147a16a89cbde"
 }

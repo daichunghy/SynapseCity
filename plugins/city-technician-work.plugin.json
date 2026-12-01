@@ -195,7 +195,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-complete",
-          "checksum": "2a65efb950ae562747e9ef40de22a5a9a286179d7c49c58da28430c5d9f1dfd5"
+          "checksum": "884926024f4a3e10420068b0f640dea81c98d10725c7fa03303e409156ba2fee"
         },
         "onSubmit": "act-maintenance-complete-submit"
       },
@@ -234,22 +234,29 @@
         "action": "update",
         "fields": [
           {
-            "name": "record_id",
+            "name": "incident_id",
             "type": "text",
             "label": "Incident id",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "comment",
+            "type": "textarea",
+            "label": "Incident note",
             "required": true
           },
           {
-            "name": "details_json",
-            "type": "json",
-            "label": "Details (JSON)",
-            "selectionPath": "details"
+            "name": "is_internal",
+            "type": "checkbox",
+            "label": "Internal note",
+            "defaultValue": "true"
           }
         ],
         "resource": "incidents",
         "workflowRef": {
-          "name": "city-workspace-actions",
-          "checksum": "2d73a517dc02269dcedc781a6c400d81b942314f9a172829af86467c9e129fa0"
+          "name": "city-incident-comment",
+          "checksum": "4b94a6f92a6710147ff42cd2de6178dedeef9a9a2bc861f950a8b6e0bcd387de"
         },
         "onSubmit": "act-incident-note-submit"
       },
@@ -708,15 +715,21 @@
           "target": "incident-note",
           "mappings": [
             {
-              "field": "record_id",
+              "field": "incident_id",
               "source": "event",
-              "value": "values.record_id",
+              "value": "values.incident_id",
               "required": true
             },
             {
-              "field": "details_json",
+              "field": "comment",
               "source": "event",
-              "value": "values.details_json",
+              "value": "values.comment",
+              "required": true
+            },
+            {
+              "field": "is_internal",
+              "source": "event",
+              "value": "values.is_internal",
               "required": false
             }
           ],
@@ -745,5 +758,5 @@
     "path": "plugins/city-technician-work.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:852d62d15732b7cc03db4e942cf9db76c5b2371e3a0b268ef12ac2b934591bb9"
+  "checksum": "sha256:d33a5264f964d2d18b5a8072b534496d76aa150227b673612ee253afe3cc4b4a"
 }

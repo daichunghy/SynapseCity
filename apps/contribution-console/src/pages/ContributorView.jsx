@@ -98,7 +98,8 @@ export function ContributorView() {
 
         setSubmitting(true);
         try {
-            await Promise.all(logic.pendingFeatures.map((feature) => {
+            const features = [...logic.pendingFeatures];
+            const results = await Promise.allSettled(features.map((feature) => {
                 // Remove id field as backend doesn't accept it
                 const featureWithoutId = { ...feature };
                 delete featureWithoutId.id;
@@ -109,16 +110,23 @@ export function ContributorView() {
                         : { contributor_name: name, msv, unit }),
                 });
             }));
-
-            if (!anonymous) {
+            const failed = features.filter((_, index) => results[index].status === 'rejected');
+            const accepted = features.length - failed.length;
+            if (accepted > 0 && !anonymous) {
                 const identity = { name, msv, unit };
                 setSavedIdentity(identity);
                 persistIdentity(identity);
             }
-
-            alert(anonymous ? 'Đã gửi đóng góp ẩn danh!' : 'Đã gửi đóng góp để duyệt!');
-            logic.setPendingFeatures([]);
-            setShowContribModal(false);
+            if (failed.length) {
+                // Keep only the failed features so a retry cannot resubmit
+                // contributions that the server already accepted.
+                logic.setPendingFeatures(failed);
+                alert(`Đã gửi ${accepted}/${features.length} đóng góp. ${failed.length} đóng góp chưa gửi được, vui lòng thử lại.`);
+            } else {
+                alert(anonymous ? 'Đã gửi đóng góp ẩn danh!' : 'Đã gửi đóng góp để duyệt!');
+                logic.setPendingFeatures([]);
+                setShowContribModal(false);
+            }
         } catch (error) {
             console.error('Error submitting contribution:', error);
             alert('Không gửi được đóng góp. Vui lòng thử lại.');

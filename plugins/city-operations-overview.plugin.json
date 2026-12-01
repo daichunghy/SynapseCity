@@ -243,14 +243,27 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
-            "required": true
+            "required": true,
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "description",
@@ -261,7 +274,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
+          "checksum": "1628ced38a620746dce147b38750ce6ad5aa60b61d0f39151a024a61ff8f4853"
         },
         "onSubmit": "act-incident-create-submit"
       },
@@ -274,9 +287,11 @@
         "fields": [
           {
             "name": "asset_id",
-            "type": "text",
+            "type": "select",
             "label": "Asset id",
-            "required": true
+            "required": true,
+            "optionsResource": "assets",
+            "optionsAction": "act-maintenance-create-opt-asset-id"
           },
           {
             "name": "title",
@@ -286,12 +301,18 @@
           },
           {
             "name": "priority",
-            "type": "text",
-            "label": "Priority"
+            "type": "select",
+            "label": "Priority",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "scheduled_date",
-            "type": "text",
+            "type": "date",
             "label": "Scheduled date"
           },
           {
@@ -303,7 +324,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-create",
-          "checksum": "a87d46f33ca889168b60ee7c75f9ec08972a88ccf35e1f7280f8cb50a5ddbf81"
+          "checksum": "bf9104db18a2d2883d06bbfa8a1bea94fbe9fb578152c24f341e55b49892d895"
         },
         "onSubmit": "act-maintenance-create-submit"
       },
@@ -944,6 +965,20 @@
         }
       },
       {
+        "id": "act-maintenance-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create maintenance · asset_id",
+        "operation": {
+          "kind": "query",
+          "target": "maintenance-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
         "id": "act-maintenance-create-submit",
         "type": "action",
         "title": "Submit Create a maintenance work order",
@@ -1007,5 +1042,5 @@
     "path": "plugins/city-operations-overview.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:4e1903fff699fb01851665b8ec780a3a8ff5fe625284293e03b1a0c9d872a644"
+  "checksum": "sha256:dd26b203ccbb1a27e7d643aea41ba7661f40decc9aecd780fb5b3100b7d0bf26"
 }

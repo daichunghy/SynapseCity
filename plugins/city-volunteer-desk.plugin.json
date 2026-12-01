@@ -137,14 +137,27 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
-            "required": true
+            "required": true,
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "description",
@@ -160,7 +173,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
+          "checksum": "1628ced38a620746dce147b38750ce6ad5aa60b61d0f39151a024a61ff8f4853"
         },
         "onSubmit": "act-incident-report-submit"
       },
@@ -495,5 +508,5 @@
     "path": "plugins/city-volunteer-desk.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:532361b71edb083d4d75aa6193b456aaf71801ecddb3b43c7e0f0b68aea40900"
+  "checksum": "sha256:f05602361a768575f05c68d1f617d69ebfa24474850e12ef18f0ed5470e3846c"
 }

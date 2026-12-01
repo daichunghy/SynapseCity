@@ -146,9 +146,15 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
-            "required": true
+            "required": true,
+            "options": [
+              "operations",
+              "capital",
+              "maintenance",
+              "emergency"
+            ]
           },
           {
             "name": "total_amount",
@@ -200,8 +206,14 @@
           },
           {
             "name": "category",
-            "type": "text",
-            "label": "Category"
+            "type": "select",
+            "label": "Category",
+            "options": [
+              "operations",
+              "capital",
+              "maintenance",
+              "emergency"
+            ]
           },
           {
             "name": "breakdown_json",
@@ -232,9 +244,13 @@
           },
           {
             "name": "decision",
-            "type": "text",
+            "type": "select",
             "label": "Decision: approve or reject",
-            "required": true
+            "required": true,
+            "options": [
+              "approve",
+              "reject"
+            ]
           },
           {
             "name": "notes",
@@ -258,9 +274,11 @@
         "fields": [
           {
             "name": "budget_id",
-            "type": "text",
+            "type": "select",
             "label": "Budget id",
-            "required": true
+            "required": true,
+            "optionsResource": "budgets",
+            "optionsAction": "act-transaction-create-opt-budget-id"
           },
           {
             "name": "amount",
@@ -276,9 +294,13 @@
           },
           {
             "name": "transaction_type",
-            "type": "text",
+            "type": "select",
             "label": "Type: expense or allocation",
-            "required": true
+            "required": true,
+            "options": [
+              "expense",
+              "allocation"
+            ]
           },
           {
             "name": "maintenance_id",
@@ -308,9 +330,13 @@
           },
           {
             "name": "decision",
-            "type": "text",
+            "type": "select",
             "label": "Decision: approve or reject",
-            "required": true
+            "required": true,
+            "options": [
+              "approve",
+              "reject"
+            ]
           },
           {
             "name": "notes",
@@ -758,6 +784,20 @@
         }
       },
       {
+        "id": "act-transaction-create-opt-budget-id",
+        "type": "action",
+        "title": "Options Create transaction · budget_id",
+        "operation": {
+          "kind": "query",
+          "target": "transaction-create",
+          "source": "budgets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
         "id": "act-transaction-create-submit",
         "type": "action",
         "title": "Submit Record a transaction",
@@ -866,5 +906,5 @@
     "path": "plugins/city-budget-office.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:adae3375fcd154e23592bb67035f911414fe87c2d615b127321797907cc86e91"
+  "checksum": "sha256:c9be5f87822ad4c7ec2c11a9cf702712c671d7ffef269f299b9ca056e6b9b5ba"
 }

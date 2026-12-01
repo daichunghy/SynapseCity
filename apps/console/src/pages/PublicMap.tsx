@@ -16,6 +16,7 @@ import {
     X,
 } from "lucide-react";
 import Header from "../components/Header";
+import { useI18n } from "../lib/i18n-context";
 import QRCodeModal from "../components/QRCodeModal";
 import NFCWriteModal from "../components/NFCWriteModal";
 import ReportModal from "../components/ReportModal";
@@ -43,14 +44,18 @@ function toMapAsset(asset: PublicAssetInfo): Asset | null {
         _id: asset.id || asset.asset_code,
         name: asset.name,
         status: asset.status,
+        asset_code: asset.asset_code,
         feature_type: asset.feature_type,
         feature_code: asset.feature_code,
+        location: asset.location,
         geometry: geometry as Asset["geometry"],
         created_at: "",
     } as Asset & { name?: string; status?: string };
 }
 
 const PublicMap: React.FC = () => {
+    const { lang } = useI18n();
+    const vi = lang === 'vi';
     const navigate = useNavigate();
     const searchParams = useSearch({ from: "/map" }) as {
         assetId?: string;
@@ -97,7 +102,7 @@ const PublicMap: React.FC = () => {
     useEffect(() => {
         const assetId = initialAssetIdRef.current;
         if (assetId && displayAssets.length > 0 && !selectedAsset) {
-            const asset = displayAssets.find((a) => getAssetId(a) === assetId);
+            const asset = displayAssets.find((a) => getAssetId(a) === assetId || (a as any).asset_code === assetId);
             if (asset) {
                 setSelectedAsset(asset);
                 setShowAssetInfoModal(true);
@@ -147,7 +152,7 @@ const PublicMap: React.FC = () => {
                 <div className="text-center">
                     <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                     <p className="text-slate-500 font-medium">
-                        Đang tải tài nguyên hệ thống...
+                        {vi ? 'Đang tải tài nguyên hệ thống...' : 'Loading infrastructure assets...'}
                     </p>
                 </div>
             </div>
@@ -156,7 +161,7 @@ const PublicMap: React.FC = () => {
     if (error)
         return (
             <div className="p-8 text-center text-red-500">
-                Lỗi khi tải danh sách tài sản
+                {vi ? 'Lỗi khi tải danh sách tài sản' : 'Could not load the asset list'}
             </div>
         );
 
@@ -176,7 +181,7 @@ const PublicMap: React.FC = () => {
                         routePoints={routePoints}
                         selectedAsset={selectedAsset}
                         className="h-full w-full"
-                        enableGeoSearches={true}
+                        enableGeoSearches={false}
                         initialZoom={13}
                         fitToAssets={searchParams.lat === undefined && searchParams.lng === undefined}
                     />
@@ -298,7 +303,7 @@ const PublicMap: React.FC = () => {
                                     {/* Maintenance History */}
                                     <div>
                                         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                                            Lịch sử bảo trì
+                                            {vi ? 'Lịch sử bảo trì' : 'Maintenance history'}
                                         </h4>
                                         <PublicMaintenanceSummary
                                             assetCode={String(selectedAsset.feature_code || getAssetId(selectedAsset))}
@@ -319,7 +324,7 @@ const PublicMap: React.FC = () => {
                                     className="flex flex-row items-center gap-2"
                                 >
                                     <MessageCircle size={16} />
-                                    Thêm vào hội thoại
+                                    {vi ? 'Thêm vào hội thoại' : 'Add to chat'}
                                 </Button>
                                 <Button
                                     variant="outline"
@@ -334,7 +339,7 @@ const PublicMap: React.FC = () => {
                                     className="flex flex-row items-center gap-2"
                                 >
                                     <ExternalLink size={16} />
-                                    Xem chi tiết
+                                    {vi ? 'Xem chi tiết' : 'View details'}
                                 </Button>
                                 <Button
                                     className="flex flex-row items-center gap-2"

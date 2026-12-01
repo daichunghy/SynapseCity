@@ -169,19 +169,39 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
-            "required": true
+            "required": true,
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "description",
             "type": "textarea",
             "label": "Description"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản",
+            "optionsResource": "assets",
+            "optionsAction": "act-incident-create-opt-asset-id"
           },
           {
             "name": "address",
@@ -202,7 +222,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "65f8242e419eea7b59ff5b5973f1bec481c3675aab9cdb7afc6d5eb83698287c"
+          "checksum": "1628ced38a620746dce147b38750ce6ad5aa60b61d0f39151a024a61ff8f4853"
         },
         "onSubmit": "act-incident-create-submit"
       },
@@ -217,13 +237,53 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "asset_id",
+            "type": "text",
+            "label": "Tài sản (từ incident)",
+            "selectionPath": "asset_id",
+            "readOnly": true
+          },
+          {
+            "name": "asset_name",
+            "type": "text",
+            "label": "Tên tài sản",
+            "selectionPath": "asset_name",
+            "readOnly": true
+          },
+          {
+            "name": "location_address",
+            "type": "text",
+            "label": "Location / địa chỉ",
+            "selectionPath": "location.address",
+            "readOnly": true
+          },
+          {
+            "name": "latitude",
+            "type": "number",
+            "label": "Latitude",
+            "selectionPath": "location.coordinates.latitude",
+            "readOnly": true
+          },
+          {
+            "name": "longitude",
+            "type": "number",
+            "label": "Longitude",
+            "selectionPath": "location.coordinates.longitude",
+            "readOnly": true
           },
           {
             "name": "assigned_to",
-            "type": "text",
+            "type": "select",
             "label": "Operator",
-            "required": true
+            "required": true,
+            "optionsResource": "users",
+            "optionsAction": "act-incident-assign-opt-assigned-to",
+            "optionRole": "operator,technician",
+            "optionStatus": "active"
           }
         ],
         "resource": "incidents",
@@ -808,6 +868,20 @@
         }
       },
       {
+        "id": "act-incident-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Report an incident · asset_id",
+        "operation": {
+          "kind": "query",
+          "target": "incident-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
         "id": "act-incident-create-submit",
         "type": "action",
         "title": "Submit Report an incident",
@@ -856,6 +930,12 @@
               "source": "event",
               "value": "values.longitude",
               "required": false
+            },
+            {
+              "field": "asset_id",
+              "source": "event",
+              "value": "values.asset_id",
+              "required": false
             }
           ],
           "javascript": "",
@@ -897,6 +977,20 @@
               "required": true
             }
           ],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-incident-assign-opt-assigned-to",
+        "type": "action",
+        "title": "Options Assign an incident · assigned_to",
+        "operation": {
+          "kind": "query",
+          "target": "incident-assign",
+          "source": "users",
+          "mappings": [],
           "javascript": "",
           "inputs": [],
           "actions": []
@@ -1285,5 +1379,5 @@
     "path": "plugins/city-incident-desk.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:9dfa7e971c9afb96ed3401605bb75df5e8f626a83bdd0378e80fa17c52627e57"
+  "checksum": "sha256:7b67c9ae9b09d49433ea9c8e38e11ec1bf2edc3117e67fffa7b40ba583f58092"
 }

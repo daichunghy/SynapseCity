@@ -68,7 +68,7 @@ const PLUGIN_KEYS = new Set(['product', 'name', 'slug', 'audience', 'roles', 'wi
 const SOURCE_KEYS = new Set(['repository', 'path', 'revision']);
 const COMMON_RESOURCES = ['commonProjects', 'commonTasks', 'commonWorkspaces', 'commonPages', 'commonInbox', 'commonComments', 'commonForms', 'commonProcesses', 'commonProcessInstances', 'commonReports', 'commonDashboards', 'commonFiles', 'commonOcr', 'commonPeople', 'commonKpis', 'commonTimesheets', 'commonAgents', 'commonAgentRuns', 'commonKnowledge', 'commonAssistant', 'commonApprovals'];
 const WIDGET_KEYS = new Set(['onLoad','onSubmit','onRowClick','onChange','onExport','chartType','aggregation','operation','onClick','code','section','presentation','groupBy','groups','updateForm','id', 'type', 'title', 'text', 'resource', 'columns', 'fields', 'action', 'width', 'workflowRef', 'links', 'value', 'module']);
-const FIELD_KEYS = new Set(['name','label','type','required','options','optionsResource','optionsAction','uploadAction','editor','selectionPath','accept','maxBytes','defaultValue']);
+const FIELD_KEYS = new Set(['name','label','type','required','readOnly','options','optionsResource','optionsAction','optionRole','optionStatus','uploadAction','editor','selectionPath','accept','maxBytes','defaultValue']);
 const WORKFLOW_REF_KEYS = new Set(['name', 'slug', 'checksum']);
 const FIELD_TYPES = new Set(['text','number','textarea','select','date','datetime-local','checkbox','email','json','markdown','file']);
 const WIDGET_ACTIONS = new Set(['create', 'update', 'delete', 'execute']);
@@ -423,7 +423,10 @@ function validateWidget(widget, index, errors, seenIds) {
             if (!FIELD_TYPES.has(field.type)) errors.push(`${fieldLabel}.type is not supported`);
             if(field.options!==undefined&&(!Array.isArray(field.options)||field.options.length>100||field.options.some(value=>!isText(value,200))))errors.push(`${fieldLabel}.options is invalid`);
             if(field.optionsAction!==undefined&&(typeof field.optionsAction!=='string'||!WIDGET_ID_RE.test(field.optionsAction)))errors.push(`${fieldLabel}.optionsAction is invalid`);
-            if(field.optionsResource!==undefined&&!COMMON_RESOURCES.includes(field.optionsResource))errors.push(`${fieldLabel}.optionsResource is invalid`);
+            if(field.optionsResource!==undefined&&!(COMMON_RESOURCES.includes(field.optionsResource)||PRODUCT_SPEC.resources.includes(field.optionsResource)))errors.push(`${fieldLabel}.optionsResource is invalid`);
+            for (const key of ['optionRole','optionStatus']) {
+                if(field[key]!==undefined&&(field.type!=='select'||typeof field[key]!=='string'||field[key].length>64))errors.push(`${fieldLabel}.${key} is invalid`);
+            }
             if(field.type!=='select'&&(field.options!==undefined||field.optionsResource!==undefined))errors.push(`${fieldLabel} options require a select field`);
             if(['uploadAction','accept','maxBytes'].some(key=>field[key]!==undefined)&&field.type!=='file')errors.push(`${fieldLabel}: upload settings require a file field`);
             if(field.uploadAction!==undefined&&(typeof field.uploadAction!=='string'||!WIDGET_ID_RE.test(field.uploadAction)))errors.push(`${fieldLabel}: invalid upload action`);
@@ -435,6 +438,9 @@ function validateWidget(widget, index, errors, seenIds) {
             if(field.defaultValue!==undefined&&(typeof field.defaultValue!=='string'||field.defaultValue.length>4000))errors.push(`${fieldLabel}.defaultValue is invalid`);
             if (field.required !== undefined && typeof field.required !== 'boolean') {
                 errors.push(`${fieldLabel}.required must be a boolean`);
+            }
+            if (field.readOnly !== undefined && typeof field.readOnly !== 'boolean') {
+                errors.push(`${fieldLabel}.readOnly must be a boolean`);
             }
         });
     }

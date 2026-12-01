@@ -256,6 +256,7 @@ function IncidentStatusPage() {
     const stage = resolveIncidentStage(incident);
     const sev = severityMeta(incident.severity);
     const code = incident.incident_number || incident.incident_code || incident.id.substring(0, 8);
+    const terminalStatus = ['closed', 'resolved', 'verified', 'rejected', 'cancelled', 'merged'].includes(String(incident.status || '').toLowerCase());
     const aiStatus = String(incident.ai_verification_status || 'pending').toLowerCase();
     const confidencePct =
         typeof incident.ai_confidence_score === 'number'
@@ -410,7 +411,9 @@ function IncidentStatusPage() {
                 {/* SynapseFlow + Decision Engine Screening Banner */}
                 <section
                     className={`rounded-2xl border p-5 shadow-sm ${
-                        aiStatus === 'suggested_reject'
+                        terminalStatus
+                            ? 'border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900/40'
+                            : aiStatus === 'suggested_reject'
                             ? 'border-rose-200 bg-rose-50/80 dark:border-rose-900 dark:bg-rose-950/30'
                             : aiStatus === 'suggested_approve' || aiStatus === 'verified'
                               ? 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-900 dark:bg-emerald-950/30'
@@ -422,7 +425,9 @@ function IncidentStatusPage() {
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-xs dark:bg-slate-900">
                                 <Sparkles
                                     className={`h-5 w-5 ${
-                                        aiStatus === 'suggested_reject'
+                                        terminalStatus
+                                            ? 'text-slate-500'
+                                            : aiStatus === 'suggested_reject'
                                             ? 'text-rose-600'
                                             : aiStatus === 'suggested_approve' || aiStatus === 'verified'
                                               ? 'text-emerald-600'
@@ -433,7 +438,9 @@ function IncidentStatusPage() {
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                                        {aiStatus === 'suggested_approve'
+                                        {terminalStatus
+                                            ? 'Không có dữ liệu sàng lọc cho báo cáo cũ'
+                                            : aiStatus === 'suggested_approve'
                                             ? 'Synapse Decision Engine: Đề xuất Duyệt (Hợp lệ)'
                                             : aiStatus === 'suggested_reject'
                                               ? 'Synapse Decision Engine: Đề xuất Từ chối (Nghi ngờ Spam)'
@@ -443,7 +450,7 @@ function IncidentStatusPage() {
                                                   ? 'Đã bị từ chối'
                                                   : 'Chờ SynapseFlow Cron + Synapse Decision Engine kiểm tra'}
                                     </h2>
-                                    {confidencePct !== null && (
+                                    {!terminalStatus && confidencePct !== null && (
                                         <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-200">
                                             Tin cậy: {confidencePct}%
                                         </span>

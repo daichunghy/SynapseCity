@@ -70,6 +70,11 @@
             "label": "Assistant",
             "target": "section:assistant",
             "actionId": "act-common-tools-link9"
+          },
+          {
+            "label": "Members",
+            "target": "module:people",
+            "actionId": "act-common-tools-link10"
           }
         ]
       },
@@ -193,9 +198,32 @@
             "required": true
           },
           {
+            "name": "incident_id",
+            "label": "Incident liên quan",
+            "type": "select",
+            "optionsResource": "incidents",
+            "optionsAction": "act-task-create-opt-incident-id"
+          },
+          {
+            "name": "asset_id",
+            "label": "Tài sản",
+            "type": "select",
+            "optionsResource": "assets",
+            "optionsAction": "act-task-create-opt-asset-id"
+          },
+          {
+            "name": "location",
+            "label": "Location / địa chỉ",
+            "type": "text"
+          },
+          {
             "name": "assignee",
             "label": "Assignee",
-            "type": "text"
+            "type": "select",
+            "optionsResource": "users",
+            "optionsAction": "act-task-create-opt-assignee",
+            "optionRole": "operator,technician",
+            "optionStatus": "active"
           },
           {
             "name": "status",
@@ -242,6 +270,25 @@
             "required": true
           },
           {
+            "name": "incident_id",
+            "label": "Incident liên quan",
+            "type": "select",
+            "optionsResource": "incidents",
+            "optionsAction": "act-task-edit-opt-incident-id"
+          },
+          {
+            "name": "asset_id",
+            "label": "Tài sản",
+            "type": "select",
+            "optionsResource": "assets",
+            "optionsAction": "act-task-edit-opt-asset-id"
+          },
+          {
+            "name": "location",
+            "label": "Location / địa chỉ",
+            "type": "text"
+          },
+          {
             "name": "title",
             "label": "Task title",
             "type": "text"
@@ -249,7 +296,21 @@
           {
             "name": "assignee",
             "label": "Assignee",
-            "type": "text"
+            "type": "select",
+            "optionsResource": "users",
+            "optionsAction": "act-task-edit-opt-assignee",
+            "optionRole": "operator,technician",
+            "optionStatus": "active"
+          },
+          {
+            "name": "startDate",
+            "label": "Start date",
+            "type": "date"
+          },
+          {
+            "name": "endDate",
+            "label": "Due date",
+            "type": "date"
           },
           {
             "name": "estimateHours",
@@ -1192,6 +1253,19 @@
         }
       },
       {
+        "id": "act-common-tools-link10",
+        "type": "action",
+        "title": "Navigate Members",
+        "operation": {
+          "kind": "navigate",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": [],
+          "destination": "module:people"
+        }
+      },
+      {
         "id": "act-task-count-load",
         "type": "action",
         "title": "Read Team tasks",
@@ -1333,6 +1407,11 @@
               "field": "search",
               "source": "event",
               "value": "search"
+            },
+            {
+              "field": "mine",
+              "source": "event",
+              "value": "mine"
             }
           ],
           "javascript": "",
@@ -1415,6 +1494,11 @@
               "field": "search",
               "source": "event",
               "value": "search"
+            },
+            {
+              "field": "mine",
+              "source": "event",
+              "value": "mine"
             }
           ],
           "javascript": "",
@@ -1471,6 +1555,11 @@
               "field": "search",
               "source": "event",
               "value": "search"
+            },
+            {
+              "field": "mine",
+              "source": "event",
+              "value": "mine"
             }
           ],
           "javascript": "",
@@ -1520,6 +1609,90 @@
         }
       },
       {
+        "id": "act-task-create-opt-assignee",
+        "type": "action",
+        "title": "Options Create task · assignee",
+        "operation": {
+          "kind": "query",
+          "target": "task-create",
+          "source": "users",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-task-edit-opt-assignee",
+        "type": "action",
+        "title": "Options Edit task · assignee",
+        "operation": {
+          "kind": "query",
+          "target": "task-edit",
+          "source": "users",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-task-create-opt-incident-id",
+        "type": "action",
+        "title": "Options Create task · Incident liên quan",
+        "operation": {
+          "kind": "query",
+          "target": "task-create",
+          "source": "incidents",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-task-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create task · Tài sản",
+        "operation": {
+          "kind": "query",
+          "target": "task-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-task-edit-opt-incident-id",
+        "type": "action",
+        "title": "Options Edit task · Incident liên quan",
+        "operation": {
+          "kind": "query",
+          "target": "task-edit",
+          "source": "incidents",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
+        "id": "act-task-edit-opt-asset-id",
+        "type": "action",
+        "title": "Options Edit task · Tài sản",
+        "operation": {
+          "kind": "query",
+          "target": "task-edit",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
+      },
+      {
         "id": "act-task-create-submit",
         "type": "action",
         "title": "Submit Create task",
@@ -1538,6 +1711,24 @@
               "source": "event",
               "value": "values.title",
               "required": true
+            },
+            {
+              "field": "incident_id",
+              "source": "event",
+              "value": "values.incident_id",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "source": "event",
+              "value": "values.asset_id",
+              "required": false
+            },
+            {
+              "field": "location",
+              "source": "event",
+              "value": "values.location",
+              "required": false
             },
             {
               "field": "assignee",
@@ -1609,6 +1800,24 @@
               "required": false
             },
             {
+              "field": "incident_id",
+              "source": "event",
+              "value": "values.incident_id",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "source": "event",
+              "value": "values.asset_id",
+              "required": false
+            },
+            {
+              "field": "location",
+              "source": "event",
+              "value": "values.location",
+              "required": false
+            },
+            {
               "field": "assignee",
               "source": "event",
               "value": "values.assignee",
@@ -1618,6 +1827,18 @@
               "field": "estimateHours",
               "source": "event",
               "value": "values.estimateHours",
+              "required": false
+            },
+            {
+              "field": "startDate",
+              "source": "event",
+              "value": "values.startDate",
+              "required": false
+            },
+            {
+              "field": "endDate",
+              "source": "event",
+              "value": "values.endDate",
               "required": false
             }
           ],
@@ -3153,5 +3374,5 @@
     "path": "plugins/city-common-workspace.plugin.json",
     "revision": "2026-11-15.lcdp"
   },
-  "checksum": "sha256:23426db4e93221c2422d13e114ab0bd86244fc73723b912a40200475c2c5520c"
+  "checksum": "sha256:78e6bd69064fd0f165806756645ec7cfb0270729008e29a659130a867a7c21c4"
 }

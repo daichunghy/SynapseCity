@@ -123,13 +123,26 @@
           },
           {
             "name": "alert_type",
-            "type": "text",
-            "label": "Alert type"
+            "type": "select",
+            "label": "Alert type",
+            "options": [
+              "sensor_offline",
+              "ai_risk_detection",
+              "threshold_exceeded",
+              "vibration_anomaly",
+              "maintenance_due",
+              "custom"
+            ]
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "info",
+              "warning",
+              "critical"
+            ]
           },
           {
             "name": "asset_id",
@@ -170,8 +183,12 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status: acknowledged"
+            "type": "select",
+            "label": "Status: acknowledged",
+            "options": [
+              "acknowledged"
+            ],
+            "defaultValue": "acknowledged"
           },
           {
             "name": "resolution_notes",
@@ -201,8 +218,12 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status: resolved"
+            "type": "select",
+            "label": "Status: resolved",
+            "options": [
+              "resolved"
+            ],
+            "defaultValue": "resolved"
           },
           {
             "name": "resolution_notes",
@@ -232,8 +253,12 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status: dismissed"
+            "type": "select",
+            "label": "Status: dismissed",
+            "options": [
+              "dismissed"
+            ],
+            "defaultValue": "dismissed"
           },
           {
             "name": "resolution_notes",
@@ -664,5 +689,5 @@
     "path": "plugins/city-alert-center.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:405fd6231b595e7ec1d8dc9913729604daffbdf4b3ca8fa9cb401624f9690920"
+  "checksum": "sha256:03b4b78ec0cfe89e1921d7028505f3b6d53e4aeb74be4f8d90bf3a6824342939"
 }

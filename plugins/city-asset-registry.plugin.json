@@ -187,8 +187,15 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "maintenance",
+              "retired",
+              "disposed"
+            ]
           },
           {
             "name": "description",
@@ -269,18 +276,38 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "maintenance",
+              "retired",
+              "disposed"
+            ]
           },
           {
             "name": "condition",
-            "type": "text",
-            "label": "Condition"
+            "type": "select",
+            "label": "Condition",
+            "options": [
+              "excellent",
+              "good",
+              "fair",
+              "poor",
+              "critical"
+            ]
           },
           {
             "name": "lifecycle_stage",
-            "type": "text",
-            "label": "Lifecycle stage"
+            "type": "select",
+            "label": "Lifecycle stage",
+            "options": [
+              "operational",
+              "under_repair",
+              "damaged",
+              "decommissioned"
+            ]
           },
           {
             "name": "address",
@@ -1003,5 +1030,5 @@
     "path": "plugins/city-asset-registry.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:0e1d27a17aebe70006d9a0916d99e8e63e70061b5a814154a39bc8ab680c9515"
+  "checksum": "sha256:ced05fd876a90afd1fdc7f89a8c9caf41227dd00812fd618560484a1d3149768"
 }

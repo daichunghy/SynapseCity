@@ -86,7 +86,8 @@ function FieldError({ children }: { children?: string }) {
 
 const PublicIncidentReport: React.FC = () => {
   const navigate = useNavigate()
-  const { m } = useI18n()
+  const { m, lang } = useI18n()
+  const vi = lang === 'vi'
   const r = m.report
 
   const [category, setCategory] = useState<IncidentCategory>("malfunction")
@@ -198,17 +199,17 @@ const PublicIncidentReport: React.FC = () => {
     e.preventDefault()
     const next: Record<string, string> = {}
     if (!title.trim()) next.title = r.errors.title
-    else if (title.trim().length > 140) next.title = "Tiêu đề tối đa 140 ký tự."
+    else if (title.trim().length > 140) next.title = vi ? 'Tiêu đề tối đa 140 ký tự.' : 'Title must be at most 140 characters.'
     if (!description.trim()) next.description = r.errors.description
-    else if (description.trim().length > 2000) next.description = "Mô tả tối đa 2000 ký tự."
+    else if (description.trim().length > 2000) next.description = vi ? 'Mô tả tối đa 2000 ký tự.' : 'Description must be at most 2000 characters.'
     if (!address.trim()) next.address = r.errors.address
-    else if (address.trim().length > 500) next.address = "Địa chỉ tối đa 500 ký tự."
+    else if (address.trim().length > 500) next.address = vi ? 'Địa chỉ tối đa 500 ký tự.' : 'Address must be at most 500 characters.'
     if (TURNSTILE_SITE_KEY && !turnstileToken) next.captcha = r.errors.captcha
     const latitude = parseFloat(lat)
     const longitude = parseFloat(lng)
     const hasCoords = Number.isFinite(latitude) && Number.isFinite(longitude)
     if ((lat !== "" || lng !== "") && (!hasCoords || Math.abs(latitude) > 90 || Math.abs(longitude) > 180)) {
-      next.address = "Tọa độ không hợp lệ."
+      next.address = vi ? 'Tọa độ không hợp lệ.' : 'Invalid coordinates.'
     }
     setErrors(next)
     if (Object.keys(next).length) return

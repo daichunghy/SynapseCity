@@ -168,9 +168,13 @@
           },
           {
             "name": "decision",
-            "type": "text",
+            "type": "select",
             "label": "Decision: approve or reject",
-            "required": true
+            "required": true,
+            "options": [
+              "approve",
+              "reject"
+            ]
           },
           {
             "name": "notes",
@@ -200,9 +204,13 @@
           },
           {
             "name": "decision",
-            "type": "text",
+            "type": "select",
             "label": "Decision: approve or reject",
-            "required": true
+            "required": true,
+            "options": [
+              "approve",
+              "reject"
+            ]
           },
           {
             "name": "notes",
@@ -732,5 +740,5 @@
     "path": "plugins/city-manager-review.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:5d2868ee3d2e6a1ce783d47a0e777f159ecf45625df033d69eeddf84665b3579"
+  "checksum": "sha256:4c72fafda2cd8cb303e9339f7c41647f30f29933f0fa63f81c226796d637553c"
 }
