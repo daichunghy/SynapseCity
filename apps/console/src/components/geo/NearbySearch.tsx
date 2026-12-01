@@ -8,6 +8,7 @@ import { Label } from "../ui/label";
 import { geoApi } from "../../api/geo";
 import type { Asset } from "../../types";
 import L from "leaflet";
+import { useI18n } from "../../lib/i18n-context";
 
 interface NearbySearchProps {
     map: L.Map;
@@ -20,6 +21,8 @@ export const NearbySearch: React.FC<NearbySearchProps> = ({
     onResults,
     onClear,
 }) => {
+    const { lang } = useI18n();
+    const isEn = lang === "en";
     const [isOpen, setIsOpen] = useState(false);
     const [radius, setRadius] = useState<number>(500);
     const [isSearching, setIsSearching] = useState(false);
@@ -107,13 +110,13 @@ export const NearbySearch: React.FC<NearbySearchProps> = ({
                     className="flex items-center gap-2"
                 >
                     <Search size={16} />
-                    Tìm kiếm xung quanh
+                    {isEn ? "Nearby search" : "Tìm kiếm xung quanh"}
                 </Button>
             ) : (
                 <div className="p-4 w-80">
                     <div className="flex items-center justify-between mb-3">
                         <h3 className="font-semibold text-sm text-slate-900">
-                            Tìm kiếm xung quanh
+                            {isEn ? "Nearby search" : "Tìm kiếm xung quanh"}
                         </h3>
                         <button
                             onClick={handleClear}

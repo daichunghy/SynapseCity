@@ -7,6 +7,7 @@ import { geoApi } from "../../api/geo";
 import type { Asset } from "../../types";
 import L from "leaflet";
 import "leaflet-draw";
+import { useI18n } from "../../lib/i18n-context";
 
 interface PolygonDrawProps {
     map: L.Map;
@@ -19,6 +20,8 @@ export const PolygonDraw: React.FC<PolygonDrawProps> = ({
     onResults,
     onClear,
 }) => {
+    const { lang } = useI18n();
+    const isEn = lang === "en";
     const [isDrawing, setIsDrawing] = useState(false);
     const [drawnPolygon, setDrawnPolygon] = useState<L.Polygon | null>(null);
     const drawControlRef = React.useRef<L.Control.Draw | null>(null);
@@ -160,7 +163,7 @@ export const PolygonDraw: React.FC<PolygonDrawProps> = ({
                     className="flex items-center gap-2"
                 >
                     <Layers size={16} />
-                    Vẽ khu vực
+                    {isEn ? "Draw area" : "Vẽ khu vực"}
                 </Button>
             ) : (
                 <div className="p-3 flex items-center gap-2">
@@ -168,12 +171,12 @@ export const PolygonDraw: React.FC<PolygonDrawProps> = ({
                         {isSearching ? (
                             <>
                                 <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                                <span>Đang tìm...</span>
+                                <span>{isEn ? "Searching..." : "Đang tìm..."}</span>
                             </>
                         ) : (
                             <>
                                 <Layers size={16} />
-                                <span>Nhấn vào bản đồ để vẽ đa giác</span>
+                                <span>{isEn ? "Click on map to draw polygon" : "Nhấn vào bản đồ để vẽ đa giác"}</span>
                             </>
                         )}
                     </div>
