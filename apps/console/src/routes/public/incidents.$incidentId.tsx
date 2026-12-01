@@ -208,7 +208,22 @@ function IncidentStatusPage() {
     };
 
     useEffect(() => {
-        void loadIncident(false);
+        let cancelled = false;
+        publicApi
+            .getPublicIncident(incidentId)
+            .then((data) => {
+                if (!cancelled) setIncident(data);
+            })
+            .catch((error) => {
+                console.error('Failed to fetch incident', error);
+                if (!cancelled) setIncident(null);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [incidentId]);
 
     if (loading) {
