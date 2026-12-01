@@ -21,8 +21,6 @@
       {
         "id": "workspace-navigation",
         "type": "navigation",
-        "title": "Quick access",
-        "width": "full",
         "links": [
           {
             "label": "Overview",
@@ -49,38 +47,40 @@
             "target": "module:tasks",
             "actionId": "act-workspace-navigation-link5"
           }
-        ]
+        ],
+        "title": "Quick access",
+        "width": "full"
       },
       {
         "id": "assets-metric",
         "type": "metric",
         "title": "Assets",
         "width": "half",
-        "resource": "assets",
-        "onLoad": "act-assets-metric-load"
+        "onLoad": "act-assets-metric-load",
+        "resource": "assets"
       },
       {
         "id": "incidents-metric",
         "type": "metric",
         "title": "Linked incidents",
         "width": "half",
-        "resource": "incidents",
-        "onLoad": "act-incidents-metric-load"
+        "onLoad": "act-incidents-metric-load",
+        "resource": "incidents"
       },
       {
         "id": "maintenance-metric",
         "type": "metric",
         "title": "Linked work orders",
         "width": "half",
-        "resource": "maintenance",
-        "onLoad": "act-maintenance-metric-load"
+        "onLoad": "act-maintenance-metric-load",
+        "resource": "maintenance"
       },
       {
         "id": "assets-map",
         "type": "map",
         "title": "Assets · Live map",
         "width": "full",
-        "resource": "assets",
+        "onLoad": "act-assets-map-load",
         "columns": [
           "id",
           "name",
@@ -97,9 +97,9 @@
           "current_location",
           "current_location_json"
         ],
-        "onLoad": "act-assets-map-load",
-        "onRowClick": "act-assets-map-row",
-        "onExport": "act-assets-map-export"
+        "onExport": "act-assets-map-export",
+        "resource": "assets",
+        "onRowClick": "act-assets-map-row"
       },
       {
         "id": "records-section",
@@ -112,6 +112,7 @@
         "type": "table",
         "title": "Assets",
         "width": "full",
+        "onLoad": "act-assets-table-load",
         "columns": [
           "id",
           "asset_code",
@@ -124,16 +125,16 @@
           "address",
           "owner"
         ],
+        "onExport": "act-assets-table-export",
         "resource": "assets",
-        "onLoad": "act-assets-table-load",
-        "onRowClick": "act-assets-table-row",
-        "onExport": "act-assets-table-export"
+        "onRowClick": "act-assets-table-row"
       },
       {
         "id": "geofences-table",
         "type": "table",
         "title": "Geofences and service areas",
         "width": "full",
+        "onLoad": "act-geofences-table-load",
         "columns": [
           "id",
           "name",
@@ -141,10 +142,9 @@
           "category",
           "active"
         ],
+        "onExport": "act-geofences-table-export",
         "resource": "geofences",
-        "onLoad": "act-geofences-table-load",
-        "onRowClick": "act-geofences-table-row",
-        "onExport": "act-geofences-table-export"
+        "onRowClick": "act-geofences-table-row"
       },
       {
         "id": "actions-section",
@@ -187,8 +187,15 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "maintenance",
+              "retired",
+              "disposed"
+            ]
           },
           {
             "name": "description",
@@ -242,12 +249,12 @@
             "selectionPath": "properties"
           }
         ],
+        "onSubmit": "act-asset-create-submit",
         "resource": "assets",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-asset-create-submit"
+        }
       },
       {
         "id": "asset-update",
@@ -269,18 +276,38 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "maintenance",
+              "retired",
+              "disposed"
+            ]
           },
           {
             "name": "condition",
-            "type": "text",
-            "label": "Condition"
+            "type": "select",
+            "label": "Condition",
+            "options": [
+              "excellent",
+              "good",
+              "fair",
+              "poor",
+              "critical"
+            ]
           },
           {
             "name": "lifecycle_stage",
-            "type": "text",
-            "label": "Lifecycle stage"
+            "type": "select",
+            "label": "Lifecycle stage",
+            "options": [
+              "operational",
+              "under_repair",
+              "damaged",
+              "decommissioned"
+            ]
           },
           {
             "name": "address",
@@ -303,12 +330,12 @@
             "label": "Description"
           }
         ],
+        "onSubmit": "act-asset-update-submit",
         "resource": "assets",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-asset-update-submit"
+        }
       },
       {
         "id": "asset-delete",
@@ -324,52 +351,12 @@
             "required": true
           }
         ],
+        "onSubmit": "act-asset-delete-submit",
         "resource": "assets",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-asset-delete-submit"
-      },
-      {
-        "id": "asset-document",
-        "type": "form",
-        "title": "Attach a document or photo",
-        "width": "half",
-        "action": "execute",
-        "fields": [
-          {
-            "name": "asset_id",
-            "type": "text",
-            "label": "Asset id",
-            "required": true
-          },
-          {
-            "name": "file_id",
-            "label": "Document or photo",
-            "type": "file",
-            "accept": "image/png,image/jpeg,image/webp,image/gif,application/pdf,text/csv,text/plain,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "maxBytes": 10485760,
-            "required": true,
-            "uploadAction": "act-asset-document-upload-file-id"
-          },
-          {
-            "name": "title",
-            "type": "text",
-            "label": "Title"
-          },
-          {
-            "name": "description",
-            "type": "textarea",
-            "label": "Description"
-          }
-        ],
-        "resource": "assets",
-        "workflowRef": {
-          "name": "city-asset-document",
-          "checksum": "fc0655bdb3f58e18e151113336db41f266a7516fdf6cd0c74737090452103d85"
-        },
-        "onSubmit": "act-asset-document-submit"
+        }
       },
       {
         "id": "act-workspace-navigation-link1",
@@ -377,10 +364,10 @@
         "title": "Navigate Overview",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-operations-overview"
         }
       },
@@ -390,10 +377,10 @@
         "title": "Navigate Assets",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-asset-registry"
         }
       },
@@ -403,10 +390,10 @@
         "title": "Navigate Incidents",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-incident-desk"
         }
       },
@@ -416,10 +403,10 @@
         "title": "Navigate Maintenance",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-maintenance-workshop"
         }
       },
@@ -429,10 +416,10 @@
         "title": "Navigate Team tasks",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "module:tasks"
         }
       },
@@ -442,28 +429,28 @@
         "title": "Read Assets",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "assets",
           "target": "assets-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "assets"
+          "javascript": ""
         }
       },
       {
@@ -472,28 +459,28 @@
         "title": "Read Linked incidents",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -502,28 +489,28 @@
         "title": "Read Linked work orders",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "maintenance",
           "target": "maintenance-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "maintenance"
+          "javascript": ""
         }
       },
       {
@@ -532,28 +519,28 @@
         "title": "Read Assets · Live map",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "assets",
           "target": "assets-map",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "assets"
+          "javascript": ""
         }
       },
       {
@@ -562,11 +549,11 @@
         "title": "Inspect Assets · Live map",
         "operation": {
           "kind": "showRecord",
-          "target": "assets-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -575,11 +562,11 @@
         "title": "Export Assets · Live map",
         "operation": {
           "kind": "export",
-          "target": "assets-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -588,28 +575,28 @@
         "title": "Read Assets",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "assets",
           "target": "assets-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "assets"
+          "javascript": ""
         }
       },
       {
@@ -618,11 +605,11 @@
         "title": "Inspect Assets",
         "operation": {
           "kind": "showRecord",
-          "target": "assets-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -631,11 +618,11 @@
         "title": "Export Assets",
         "operation": {
           "kind": "export",
-          "target": "assets-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -644,28 +631,28 @@
         "title": "Read Geofences and service areas",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "geofences",
           "target": "geofences-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "geofences"
+          "javascript": ""
         }
       },
       {
@@ -674,11 +661,11 @@
         "title": "Inspect Geofences and service areas",
         "operation": {
           "kind": "showRecord",
-          "target": "geofences-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofences-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -687,11 +674,11 @@
         "title": "Export Geofences and service areas",
         "operation": {
           "kind": "export",
-          "target": "geofences-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofences-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -700,108 +687,108 @@
         "title": "Submit Register an asset",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "asset-create",
+          "actions": [],
           "mappings": [
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "asset_code",
-              "source": "event",
               "value": "values.asset_code",
+              "source": "event",
               "required": false
             },
             {
               "field": "feature_type",
-              "source": "event",
               "value": "values.feature_type",
+              "source": "event",
               "required": false
             },
             {
               "field": "feature_code",
-              "source": "event",
               "value": "values.feature_code",
+              "source": "event",
               "required": false
             },
             {
               "field": "category",
-              "source": "event",
               "value": "values.category",
+              "source": "event",
               "required": false
             },
             {
               "field": "status",
-              "source": "event",
               "value": "values.status",
+              "source": "event",
               "required": false
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "address",
-              "source": "event",
               "value": "values.address",
+              "source": "event",
               "required": false
             },
             {
               "field": "ward",
-              "source": "event",
               "value": "values.ward",
+              "source": "event",
               "required": false
             },
             {
               "field": "district",
-              "source": "event",
               "value": "values.district",
+              "source": "event",
               "required": false
             },
             {
               "field": "city",
-              "source": "event",
               "value": "values.city",
+              "source": "event",
               "required": false
             },
             {
               "field": "owner",
-              "source": "event",
               "value": "values.owner",
+              "source": "event",
               "required": false
             },
             {
               "field": "managing_unit",
-              "source": "event",
               "value": "values.managing_unit",
+              "source": "event",
               "required": false
             },
             {
               "field": "latitude",
-              "source": "event",
               "value": "values.latitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "longitude",
-              "source": "event",
               "value": "values.longitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "properties_json",
-              "source": "event",
               "value": "values.properties_json",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -810,11 +797,11 @@
         "title": "Open Register an asset",
         "operation": {
           "kind": "openForm",
-          "target": "asset-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "asset-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -823,66 +810,66 @@
         "title": "Submit Update asset lifecycle",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "asset-update",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": false
             },
             {
               "field": "status",
-              "source": "event",
               "value": "values.status",
+              "source": "event",
               "required": false
             },
             {
               "field": "condition",
-              "source": "event",
               "value": "values.condition",
+              "source": "event",
               "required": false
             },
             {
               "field": "lifecycle_stage",
-              "source": "event",
               "value": "values.lifecycle_stage",
+              "source": "event",
               "required": false
             },
             {
               "field": "address",
-              "source": "event",
               "value": "values.address",
+              "source": "event",
               "required": false
             },
             {
               "field": "owner",
-              "source": "event",
               "value": "values.owner",
+              "source": "event",
               "required": false
             },
             {
               "field": "managing_unit",
-              "source": "event",
               "value": "values.managing_unit",
+              "source": "event",
               "required": false
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -891,11 +878,11 @@
         "title": "Open Update asset lifecycle",
         "operation": {
           "kind": "openForm",
-          "target": "asset-update",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "asset-update",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -904,18 +891,18 @@
         "title": "Submit Retire an asset record",
         "operation": {
           "kind": "delete",
+          "inputs": [],
           "target": "asset-delete",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -924,84 +911,70 @@
         "title": "Open Retire an asset record",
         "operation": {
           "kind": "openForm",
-          "target": "asset-delete",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "asset-delete",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
-        "id": "act-asset-document-submit",
+        "id": "assistant-query",
+        "type": "form",
+        "title": "Hỏi trợ lý AI",
+        "width": "full",
+        "action": "execute",
+        "fields": [
+          {
+            "name": "question",
+            "type": "textarea",
+            "label": "Câu hỏi",
+            "required": true
+          }
+        ],
+        "onSubmit": "act-assistant-query-submit",
+        "resource": "commonAssistant",
+        "presentation": "inline"
+      },
+      {
+        "id": "act-assistant-query-submit",
         "type": "action",
-        "title": "Submit Attach a document or photo",
+        "title": "Submit Hỏi trợ lý AI",
         "operation": {
           "kind": "execute",
-          "target": "asset-document",
+          "inputs": [],
+          "target": "assistant-query",
+          "actions": [],
           "mappings": [
             {
-              "field": "asset_id",
+              "field": "question",
+              "value": "values.question",
               "source": "event",
-              "value": "values.asset_id",
               "required": true
-            },
-            {
-              "field": "file_id",
-              "source": "event",
-              "value": "values.file_id",
-              "required": true
-            },
-            {
-              "field": "title",
-              "source": "event",
-              "value": "values.title",
-              "required": false
-            },
-            {
-              "field": "description",
-              "source": "event",
-              "value": "values.description",
-              "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
-        "id": "act-asset-document-upload-file-id",
+        "id": "act-assistant-query-open",
         "type": "action",
-        "title": "Upload Attach a document or photo · file_id",
-        "operation": {
-          "kind": "upload",
-          "target": "asset-document",
-          "mappings": [],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "file_id"
-        }
-      },
-      {
-        "id": "act-asset-document-open",
-        "type": "action",
-        "title": "Open Attach a document or photo",
+        "title": "Open Hỏi trợ lý AI",
         "operation": {
           "kind": "openForm",
-          "target": "asset-document",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       }
     ]
   },
   "source": {
-    "repository": "https://github.com/vku-open-source-2026/SynapseCity",
     "path": "plugins/city-asset-registry.plugin.json",
-    "revision": "2026-11-15.business"
+    "revision": "2026-11-15.business",
+    "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:88e2237e0685d09a899d40510133ab7694bb9978705fd2bc87a7a81e08275eb6"
+  "checksum": "sha256:3a9183a4828d680a6f13e5642327131e3c53a15c3c67c916752ad97363294d9e"
 }

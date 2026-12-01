@@ -22,8 +22,6 @@
       {
         "id": "workspace-navigation",
         "type": "navigation",
-        "title": "Quick access",
-        "width": "full",
         "links": [
           {
             "label": "Overview",
@@ -50,76 +48,78 @@
             "target": "module:tasks",
             "actionId": "act-workspace-navigation-link5"
           }
-        ]
+        ],
+        "title": "Quick access",
+        "width": "full"
       },
       {
         "id": "iot-metric",
         "type": "metric",
         "title": "Sensors",
         "width": "half",
-        "resource": "iot",
-        "onLoad": "act-iot-metric-load"
+        "onLoad": "act-iot-metric-load",
+        "resource": "iot"
       },
       {
         "id": "readings-metric",
         "type": "metric",
         "title": "Readings",
         "width": "half",
-        "resource": "iotReadings",
-        "onLoad": "act-readings-metric-load"
+        "onLoad": "act-readings-metric-load",
+        "resource": "iotReadings"
       },
       {
         "id": "culvert-heading",
+        "text": "Mực nước cống thoát nước được ESP32 + JSN-SR04T gửi qua MQTT TLS mỗi 30 giây. Dùng Generate mã firmware IoT ngay trong plugin để nhập WiFi, mật khẩu thiết bị và tạo mã nạp.",
         "type": "heading",
         "title": "Cống nước thông minh · Nguyễn Lương Bằng",
-        "text": "Mực nước cống thoát nước được ESP32 + JSN-SR04T gửi qua MQTT TLS mỗi 30 giây. Dùng Generate mã firmware IoT ngay trong plugin để nhập WiFi, mật khẩu thiết bị và tạo mã nạp.",
         "width": "full"
       },
       {
         "id": "culvert-live",
-        "type": "code",
-        "title": "Cống nước · Live",
-        "width": "full",
         "code": {
-          "html": "<section class=\"cw\">\n  <div class=\"cw-loading\">Đang tải dữ liệu cống nước…</div>\n</section>\n",
           "css": ".cw { font: 14px/1.5 system-ui, sans-serif; color: #0f172a; }\n.cw-loading { padding: 28px; border: 1px dashed #cbd5e1; border-radius: 14px; color: #64748b; text-align: center; }\n.cw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }\n.cw-head h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }\n.cw-head p { margin: 3px 0 0; color: #64748b; font-size: 12px; }\n.cw-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; }\n.cw-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }\n.cw-dot.ok { background: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.15); }\n.cw-dot.warn { background: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,.15); }\n.cw-dot.bad { background: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,.15); }\n.cw-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 10px; }\n.cw-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; background: #fff; }\n.cw-mt { margin-top: 10px; }\n.cw-card .k { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #64748b; font-weight: 800; }\n.cw-value { font-size: 44px; font-weight: 850; letter-spacing: -.05em; line-height: 1.05; margin: 4px 0 2px; }\n.cw-value span { font-size: 16px; font-weight: 700; color: #64748b; letter-spacing: 0; }\n.cw-card strong { display: block; font-size: 22px; letter-spacing: -.03em; margin-top: 4px; }\n.cw-muted { color: #64748b; font-size: 11px; }\n.cw-track { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 10px; }\n.cw-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#0ea5e9,#2563eb); }\n.cw-fill.warn { background: linear-gradient(90deg,#f59e0b,#d97706); }\n.cw-fill.bad { background: linear-gradient(90deg,#ef4444,#dc2626); }\n.cw-bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 10px; }\n.cw-col { flex: 1; min-width: 2px; height: 100%; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: 4px 4px 0 0; overflow: hidden; }\n.cw-bar { display: block; width: 100%; min-height: 2px; background: linear-gradient(180deg,#60a5fa,#2563eb); border-radius: 4px 4px 0 0; }\n.cw-bar.warn { background: linear-gradient(180deg,#fbbf24,#d97706); }\n.cw-bar.bad { background: linear-gradient(180deg,#f87171,#dc2626); }\n.cw-legend { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: #94a3b8; }\n.cw-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 11px; }\n.cw-err { padding: 16px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; border-radius: 12px; }\n@media (max-width: 720px) { .cw-grid { grid-template-columns: 1fr; } }\n\n/* Sandbox strips style attributes; dynamic geometry uses bounded classes. */\n.h0 { height: 0%; }\n.h1 { height: 1%; }\n.h2 { height: 2%; }\n.h3 { height: 3%; }\n.h4 { height: 4%; }\n.h5 { height: 5%; }\n.h6 { height: 6%; }\n.h7 { height: 7%; }\n.h8 { height: 8%; }\n.h9 { height: 9%; }\n.h10 { height: 10%; }\n.h11 { height: 11%; }\n.h12 { height: 12%; }\n.h13 { height: 13%; }\n.h14 { height: 14%; }\n.h15 { height: 15%; }\n.h16 { height: 16%; }\n.h17 { height: 17%; }\n.h18 { height: 18%; }\n.h19 { height: 19%; }\n.h20 { height: 20%; }\n.h21 { height: 21%; }\n.h22 { height: 22%; }\n.h23 { height: 23%; }\n.h24 { height: 24%; }\n.h25 { height: 25%; }\n.h26 { height: 26%; }\n.h27 { height: 27%; }\n.h28 { height: 28%; }\n.h29 { height: 29%; }\n.h30 { height: 30%; }\n.h31 { height: 31%; }\n.h32 { height: 32%; }\n.h33 { height: 33%; }\n.h34 { height: 34%; }\n.h35 { height: 35%; }\n.h36 { height: 36%; }\n.h37 { height: 37%; }\n.h38 { height: 38%; }\n.h39 { height: 39%; }\n.h40 { height: 40%; }\n.h41 { height: 41%; }\n.h42 { height: 42%; }\n.h43 { height: 43%; }\n.h44 { height: 44%; }\n.h45 { height: 45%; }\n.h46 { height: 46%; }\n.h47 { height: 47%; }\n.h48 { height: 48%; }\n.h49 { height: 49%; }\n.h50 { height: 50%; }\n.h51 { height: 51%; }\n.h52 { height: 52%; }\n.h53 { height: 53%; }\n.h54 { height: 54%; }\n.h55 { height: 55%; }\n.h56 { height: 56%; }\n.h57 { height: 57%; }\n.h58 { height: 58%; }\n.h59 { height: 59%; }\n.h60 { height: 60%; }\n.h61 { height: 61%; }\n.h62 { height: 62%; }\n.h63 { height: 63%; }\n.h64 { height: 64%; }\n.h65 { height: 65%; }\n.h66 { height: 66%; }\n.h67 { height: 67%; }\n.h68 { height: 68%; }\n.h69 { height: 69%; }\n.h70 { height: 70%; }\n.h71 { height: 71%; }\n.h72 { height: 72%; }\n.h73 { height: 73%; }\n.h74 { height: 74%; }\n.h75 { height: 75%; }\n.h76 { height: 76%; }\n.h77 { height: 77%; }\n.h78 { height: 78%; }\n.h79 { height: 79%; }\n.h80 { height: 80%; }\n.h81 { height: 81%; }\n.h82 { height: 82%; }\n.h83 { height: 83%; }\n.h84 { height: 84%; }\n.h85 { height: 85%; }\n.h86 { height: 86%; }\n.h87 { height: 87%; }\n.h88 { height: 88%; }\n.h89 { height: 89%; }\n.h90 { height: 90%; }\n.h91 { height: 91%; }\n.h92 { height: 92%; }\n.h93 { height: 93%; }\n.h94 { height: 94%; }\n.h95 { height: 95%; }\n.h96 { height: 96%; }\n.h97 { height: 97%; }\n.h98 { height: 98%; }\n.h99 { height: 99%; }\n.h100 { height: 100%; }\n.w0 { width: 0%; }\n.w1 { width: 1%; }\n.w2 { width: 2%; }\n.w3 { width: 3%; }\n.w4 { width: 4%; }\n.w5 { width: 5%; }\n.w6 { width: 6%; }\n.w7 { width: 7%; }\n.w8 { width: 8%; }\n.w9 { width: 9%; }\n.w10 { width: 10%; }\n.w11 { width: 11%; }\n.w12 { width: 12%; }\n.w13 { width: 13%; }\n.w14 { width: 14%; }\n.w15 { width: 15%; }\n.w16 { width: 16%; }\n.w17 { width: 17%; }\n.w18 { width: 18%; }\n.w19 { width: 19%; }\n.w20 { width: 20%; }\n.w21 { width: 21%; }\n.w22 { width: 22%; }\n.w23 { width: 23%; }\n.w24 { width: 24%; }\n.w25 { width: 25%; }\n.w26 { width: 26%; }\n.w27 { width: 27%; }\n.w28 { width: 28%; }\n.w29 { width: 29%; }\n.w30 { width: 30%; }\n.w31 { width: 31%; }\n.w32 { width: 32%; }\n.w33 { width: 33%; }\n.w34 { width: 34%; }\n.w35 { width: 35%; }\n.w36 { width: 36%; }\n.w37 { width: 37%; }\n.w38 { width: 38%; }\n.w39 { width: 39%; }\n.w40 { width: 40%; }\n.w41 { width: 41%; }\n.w42 { width: 42%; }\n.w43 { width: 43%; }\n.w44 { width: 44%; }\n.w45 { width: 45%; }\n.w46 { width: 46%; }\n.w47 { width: 47%; }\n.w48 { width: 48%; }\n.w49 { width: 49%; }\n.w50 { width: 50%; }\n.w51 { width: 51%; }\n.w52 { width: 52%; }\n.w53 { width: 53%; }\n.w54 { width: 54%; }\n.w55 { width: 55%; }\n.w56 { width: 56%; }\n.w57 { width: 57%; }\n.w58 { width: 58%; }\n.w59 { width: 59%; }\n.w60 { width: 60%; }\n.w61 { width: 61%; }\n.w62 { width: 62%; }\n.w63 { width: 63%; }\n.w64 { width: 64%; }\n.w65 { width: 65%; }\n.w66 { width: 66%; }\n.w67 { width: 67%; }\n.w68 { width: 68%; }\n.w69 { width: 69%; }\n.w70 { width: 70%; }\n.w71 { width: 71%; }\n.w72 { width: 72%; }\n.w73 { width: 73%; }\n.w74 { width: 74%; }\n.w75 { width: 75%; }\n.w76 { width: 76%; }\n.w77 { width: 77%; }\n.w78 { width: 78%; }\n.w79 { width: 79%; }\n.w80 { width: 80%; }\n.w81 { width: 81%; }\n.w82 { width: 82%; }\n.w83 { width: 83%; }\n.w84 { width: 84%; }\n.w85 { width: 85%; }\n.w86 { width: 86%; }\n.w87 { width: 87%; }\n.w88 { width: 88%; }\n.w89 { width: 89%; }\n.w90 { width: 90%; }\n.w91 { width: 91%; }\n.w92 { width: 92%; }\n.w93 { width: 93%; }\n.w94 { width: 94%; }\n.w95 { width: 95%; }\n.w96 { width: 96%; }\n.w97 { width: 97%; }\n.w98 { width: 98%; }\n.w99 { width: 99%; }\n.w100 { width: 100%; }\n",
-          "javascript": "// SPDX-License-Identifier: Apache-2.0\n// SPDX-FileCopyrightText: 2026 VKU.VIC\n// DX workspace code widget: live water-culvert card.\n// Runs in the isolated worker: studio.query() reads declared data widgets,\n// studio.render() updates sanitized HTML. No network/DOM/storage access.\nconst PREFERRED = 'cong-nc-001-wl';\nconst DEPTH_CM = 220;\n\nconst number = (value) => {\n  const n = Number(value);\n  return Number.isFinite(n) ? n : null;\n};\nconst fmt = (value, digits = 1) => {\n  const n = number(value);\n  return n === null ? '—' : n.toFixed(digits);\n};\nconst time = (iso) => {\n  if (!iso) return '—';\n  const date = new Date(iso);\n  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('vi-VN');\n};\nconst bucket = (value) => Math.round(Math.max(0, Math.min(100, value)));\n\nfunction levelClass(value) {\n  if (value === null) return '';\n  if (value >= 190) return 'bad';\n  if (value >= 150) return 'warn';\n  return '';\n}\n\nfunction levelLabel(value) {\n  if (value === null) return 'Chưa có dữ liệu';\n  if (value >= 190) return 'Nguy hiểm · ngập';\n  if (value >= 150) return 'Cảnh báo · nước cao';\n  return 'Bình thường · đang giám sát';\n}\n\nasync function load() {\n  const sensorPage = await studio.query('iot-table', { limit: 20, search: 'CONG-NC-001' });\n  const sensors = Array.isArray(sensorPage && sensorPage.rows) ? sensorPage.rows : [];\n  const sensor =\n    sensors.find((row) => row.id === PREFERRED) ||\n    sensors.find((row) => row.sensor_type === 'water_level') ||\n    sensors[0] ||\n    null;\n  const sensorId = (sensor && sensor.id) || PREFERRED;\n\n  const readingPage = await studio.query('readings-table', {\n    limit: 100,\n    sortBy: 'timestamp',\n    sortDirection: 'desc',\n  });\n  const rows = (Array.isArray(readingPage && readingPage.rows) ? readingPage.rows : [])\n    .filter((row) => row.sensor_id === sensorId)\n    .map((row) => ({ value: number(row.value), timestamp: row.timestamp, id: row.id }))\n    .filter((row) => row.value !== null)\n    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());\n\n  const values = rows.map((row) => row.value);\n  const last = values.length ? values[values.length - 1] : number(sensor && sensor.last_reading);\n  const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;\n  const max = values.length ? Math.max(...values) : null;\n  const lastSeen = (rows.length && rows[rows.length - 1].timestamp) || (sensor && sensor.last_seen);\n  const cls = levelClass(last);\n  const width = last === null ? 0 : bucket((last / DEPTH_CM) * 100);\n  const recent = rows.slice(-48);\n  const bars = recent\n    .map((row) => {\n      const height = Math.max(2, bucket((row.value / DEPTH_CM) * 100));\n      return (\n        '<div class=\"cw-col\" title=\"' +\n        fmt(row.value) +\n        ' cm\"><span class=\"cw-bar ' +\n        levelClass(row.value) +\n        ' h' +\n        height +\n        '\"></span></div>'\n      );\n    })\n    .join('');\n\n  studio.render(\n    '<section class=\"cw\">' +\n      '<div class=\"cw-head\">' +\n        '<div><h2>Cống nước · Live</h2>' +\n        '<p>' +\n        (sensor ? (sensor.sensor_code || sensor.id) + ' · ' + (sensor.measurement_unit || 'cm') : PREFERRED) +\n        ' · cập nhật ' +\n        time(lastSeen) +\n        '</p></div>' +\n        '<span class=\"cw-pill\"><span class=\"cw-dot ' +\n        cls +\n        '\"></span>' +\n        levelLabel(last) +\n        '</span>' +\n      '</div>' +\n      '<div class=\"cw-grid\">' +\n        '<div class=\"cw-card\">' +\n          '<div class=\"k\">Mực nước hiện tại</div>' +\n          '<div class=\"cw-value\">' +\n          (last === null ? '—' : last.toFixed(0)) +\n          ' <span>cm</span></div>' +\n          '<div class=\"cw-track\"><div class=\"cw-fill ' +\n          cls +\n          ' w' +\n          width +\n          '\"></div></div>' +\n          '<div class=\"cw-legend\"><span>0 cm</span><span>đáy cống ' +\n          DEPTH_CM +\n          ' cm</span></div>' +\n        '</div>' +\n        '<div class=\"cw-card\"><div class=\"k\">Trung bình 24h</div><strong>' +\n        fmt(avg) +\n        ' cm</strong><div class=\"cw-muted\">' +\n        values.length +\n        ' điểm gần nhất</div></div>' +\n        '<div class=\"cw-card\"><div class=\"k\">Cao nhất 24h</div><strong>' +\n        fmt(max) +\n        ' cm</strong><div class=\"cw-muted\">ngưỡng 150 / 190 cm</div></div>' +\n      '</div>' +\n      '<div class=\"cw-card cw-mt\">' +\n        '<div class=\"k\">48 điểm gần nhất</div>' +\n        '<div class=\"cw-bars\">' +\n        (bars || '<div class=\"cw-muted\">Chưa có reading</div>') +\n        '</div>' +\n        '<div class=\"cw-legend\"><span>cũ</span><span>mới nhất</span></div>' +\n      '</div>' +\n      '<div class=\"cw-note\">Nguồn: Tier-2 <strong>city-iot-readings</strong> · topic <strong>city/sensors/' +\n      sensorId +\n      '/data</strong> · tự làm mới 15 giây.</div>' +\n    '</section>'\n  );\n}\n\nload().catch((error) => {\n  studio.render(\n    '<div class=\"cw-err\">Không tải được dữ liệu cống: ' +\n      String((error && error.message) || error) +\n      '</div>'\n  );\n});\n\nsetInterval(() => {\n  load().catch(() => {});\n}, 15000);\n",
+          "html": "<section class=\"cw\">\n  <div class=\"cw-loading\">Đang tải dữ liệu cống nước…</div>\n</section>\n",
+          "height": 560,
           "inputs": [
             "iot-table",
             "readings-table"
           ],
           "actions": [],
-          "height": 560
-        }
+          "javascript": "// SPDX-License-Identifier: Apache-2.0\n// SPDX-FileCopyrightText: 2026 VKU.VIC\n// DX workspace code widget: live water-culvert card.\n// Runs in the isolated worker: studio.query() reads declared data widgets,\n// studio.render() updates sanitized HTML. No network/DOM/storage access.\nconst PREFERRED = 'cong-nc-001-wl';\nconst DEPTH_CM = 220;\n\nconst number = (value) => {\n  const n = Number(value);\n  return Number.isFinite(n) ? n : null;\n};\nconst fmt = (value, digits = 1) => {\n  const n = number(value);\n  return n === null ? '—' : n.toFixed(digits);\n};\nconst time = (iso) => {\n  if (!iso) return '—';\n  const date = new Date(iso);\n  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('vi-VN');\n};\nconst bucket = (value) => Math.round(Math.max(0, Math.min(100, value)));\n\nfunction levelClass(value) {\n  if (value === null) return '';\n  if (value >= 190) return 'bad';\n  if (value >= 150) return 'warn';\n  return '';\n}\n\nfunction levelLabel(value) {\n  if (value === null) return 'Chưa có dữ liệu';\n  if (value >= 190) return 'Nguy hiểm · ngập';\n  if (value >= 150) return 'Cảnh báo · nước cao';\n  return 'Bình thường · đang giám sát';\n}\n\nasync function load() {\n  const sensorPage = await studio.query('iot-table', { limit: 20, search: 'CONG-NC-001' });\n  const sensors = Array.isArray(sensorPage && sensorPage.rows) ? sensorPage.rows : [];\n  const sensor =\n    sensors.find((row) => row.id === PREFERRED) ||\n    sensors.find((row) => row.sensor_type === 'water_level') ||\n    sensors[0] ||\n    null;\n  const sensorId = (sensor && sensor.id) || PREFERRED;\n\n  const readingPage = await studio.query('readings-table', {\n    limit: 100,\n    sortBy: 'timestamp',\n    sortDirection: 'desc',\n  });\n  const rows = (Array.isArray(readingPage && readingPage.rows) ? readingPage.rows : [])\n    .filter((row) => row.sensor_id === sensorId)\n    .map((row) => ({ value: number(row.value), timestamp: row.timestamp, id: row.id }))\n    .filter((row) => row.value !== null)\n    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());\n\n  const values = rows.map((row) => row.value);\n  const last = values.length ? values[values.length - 1] : number(sensor && sensor.last_reading);\n  const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;\n  const max = values.length ? Math.max(...values) : null;\n  const lastSeen = (rows.length && rows[rows.length - 1].timestamp) || (sensor && sensor.last_seen);\n  const cls = levelClass(last);\n  const width = last === null ? 0 : bucket((last / DEPTH_CM) * 100);\n  const recent = rows.slice(-48);\n  const bars = recent\n    .map((row) => {\n      const height = Math.max(2, bucket((row.value / DEPTH_CM) * 100));\n      return (\n        '<div class=\"cw-col\" title=\"' +\n        fmt(row.value) +\n        ' cm\"><span class=\"cw-bar ' +\n        levelClass(row.value) +\n        ' h' +\n        height +\n        '\"></span></div>'\n      );\n    })\n    .join('');\n\n  studio.render(\n    '<section class=\"cw\">' +\n      '<div class=\"cw-head\">' +\n        '<div><h2>Cống nước · Live</h2>' +\n        '<p>' +\n        (sensor ? (sensor.sensor_code || sensor.id) + ' · ' + (sensor.measurement_unit || 'cm') : PREFERRED) +\n        ' · cập nhật ' +\n        time(lastSeen) +\n        '</p></div>' +\n        '<span class=\"cw-pill\"><span class=\"cw-dot ' +\n        cls +\n        '\"></span>' +\n        levelLabel(last) +\n        '</span>' +\n      '</div>' +\n      '<div class=\"cw-grid\">' +\n        '<div class=\"cw-card\">' +\n          '<div class=\"k\">Mực nước hiện tại</div>' +\n          '<div class=\"cw-value\">' +\n          (last === null ? '—' : last.toFixed(0)) +\n          ' <span>cm</span></div>' +\n          '<div class=\"cw-track\"><div class=\"cw-fill ' +\n          cls +\n          ' w' +\n          width +\n          '\"></div></div>' +\n          '<div class=\"cw-legend\"><span>0 cm</span><span>đáy cống ' +\n          DEPTH_CM +\n          ' cm</span></div>' +\n        '</div>' +\n        '<div class=\"cw-card\"><div class=\"k\">Trung bình 24h</div><strong>' +\n        fmt(avg) +\n        ' cm</strong><div class=\"cw-muted\">' +\n        values.length +\n        ' điểm gần nhất</div></div>' +\n        '<div class=\"cw-card\"><div class=\"k\">Cao nhất 24h</div><strong>' +\n        fmt(max) +\n        ' cm</strong><div class=\"cw-muted\">ngưỡng 150 / 190 cm</div></div>' +\n      '</div>' +\n      '<div class=\"cw-card cw-mt\">' +\n        '<div class=\"k\">48 điểm gần nhất</div>' +\n        '<div class=\"cw-bars\">' +\n        (bars || '<div class=\"cw-muted\">Chưa có reading</div>') +\n        '</div>' +\n        '<div class=\"cw-legend\"><span>cũ</span><span>mới nhất</span></div>' +\n      '</div>' +\n      '<div class=\"cw-note\">Nguồn: Tier-2 <strong>city-iot-readings</strong> · topic <strong>city/sensors/' +\n      sensorId +\n      '/data</strong> · tự làm mới 15 giây.</div>' +\n    '</section>'\n  );\n}\n\nload().catch((error) => {\n  studio.render(\n    '<div class=\"cw-err\">Không tải được dữ liệu cống: ' +\n      String((error && error.message) || error) +\n      '</div>'\n  );\n});\n\nsetInterval(() => {\n  load().catch(() => {});\n}, 15000);\n"
+        },
+        "type": "code",
+        "title": "Cống nước · Live",
+        "width": "full"
       },
       {
         "id": "readings-chart",
         "type": "chart",
         "title": "Readings average by sensor",
         "width": "full",
-        "resource": "iotReadings",
+        "onLoad": "act-readings-chart-load",
         "columns": [
           "sensor_id",
           "value"
         ],
+        "resource": "iotReadings",
         "chartType": "bar",
-        "aggregation": "average",
-        "onLoad": "act-readings-chart-load"
+        "aggregation": "average"
       },
       {
         "id": "alerts-metric",
         "type": "metric",
         "title": "Alerts",
         "width": "half",
-        "resource": "alerts",
-        "onLoad": "act-alerts-metric-load"
+        "onLoad": "act-alerts-metric-load",
+        "resource": "alerts"
       },
       {
         "id": "iot-map",
         "type": "map",
         "title": "Iot · Live map",
         "width": "full",
-        "resource": "iot",
+        "onLoad": "act-iot-map-load",
         "columns": [
           "id",
           "name",
@@ -136,9 +136,9 @@
           "current_location",
           "current_location_json"
         ],
-        "onLoad": "act-iot-map-load",
-        "onRowClick": "act-iot-map-row",
-        "onExport": "act-iot-map-export"
+        "onExport": "act-iot-map-export",
+        "resource": "iot",
+        "onRowClick": "act-iot-map-row"
       },
       {
         "id": "records-section",
@@ -151,6 +151,7 @@
         "type": "table",
         "title": "Sensor registry",
         "width": "half",
+        "onLoad": "act-iot-table-load",
         "columns": [
           "id",
           "sensor_code",
@@ -161,42 +162,41 @@
           "last_seen",
           "last_reading"
         ],
+        "onExport": "act-iot-table-export",
         "resource": "iot",
-        "onLoad": "act-iot-table-load",
-        "onRowClick": "act-iot-table-row",
-        "onExport": "act-iot-table-export"
+        "onRowClick": "act-iot-table-row"
       },
       {
         "id": "firmware-generator",
-        "type": "code",
-        "title": "Generate mã firmware IoT",
-        "width": "half",
         "code": {
-          "html": "<section class=\"iot-fw\">\n  <header class=\"iot-fw-head\">\n    <div>\n      <h2>Generate mã firmware IoT</h2>\n      <p>Nhập WiFi và thông tin thiết bị, sau đó sao chép mã Arduino vào IDE để nạp.</p>\n    </div>\n    <span class=\"iot-fw-badge\">MQTT TLS · QoS 1</span>\n  </header>\n  <div class=\"iot-fw-loading\">Đang tải danh sách cảm biến…</div>\n  <details class=\"iot-fw-advanced\">\n    <summary>Advanced / MQTT</summary>\n    <p class=\"iot-fw-note\">MQTT host, port, send interval and CA PEM are available after the sensor list loads.</p>\n  </details>\n</section>\n",
           "css": ".iot-fw { font: 14px/1.5 system-ui, sans-serif; color: #0f172a; }\n.iot-fw * { box-sizing: border-box; }\n.iot-fw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }\n.iot-fw-head h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }\n.iot-fw-head p { margin: 4px 0 0; color: #64748b; font-size: 12px; }\n.iot-fw-badge { display: inline-flex; align-items: center; border: 1px solid #bbf7d0; border-radius: 999px; padding: 5px 10px; background: #f0fdf4; color: #166534; font-size: 11px; font-weight: 800; white-space: nowrap; }\n.iot-fw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }\n.iot-fw label { display: flex; flex-direction: column; gap: 5px; color: #334155; font-size: 12px; font-weight: 700; }\n.iot-fw input, .iot-fw select, .iot-fw textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 10px; background: #fff; color: #0f172a; font: inherit; font-weight: 400; }\n.iot-fw input:focus, .iot-fw select:focus, .iot-fw textarea:focus { outline: 2px solid #bfdbfe; border-color: #60a5fa; }\n.iot-fw textarea { resize: vertical; min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }\n.iot-fw-pass { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }\n.iot-fw-check { display: inline-flex; flex-direction: row; align-items: center; gap: 5px; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px; color: #64748b; font-size: 11px; font-weight: 600; white-space: nowrap; }\n.iot-fw-check input { width: auto; }\n.iot-fw-full { grid-column: 1 / -1; }\n.iot-fw-advanced { margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }\n.iot-fw-advanced summary { padding: 10px 12px; color: #334155; font-size: 12px; font-weight: 800; cursor: pointer; }\n.iot-fw-advanced summary:focus-visible { outline: 2px solid #bfdbfe; border-radius: 9px; }\n.iot-fw-advanced[open] summary { border-bottom: 1px solid #e2e8f0; }\n.iot-fw-advanced .iot-fw-grid { padding: 12px; }\n.iot-fw-note { margin: 12px 0; border-left: 3px solid #38bdf8; padding: 8px 11px; border-radius: 0 8px 8px 0; background: #f0f9ff; color: #475569; font-size: 11px; }\n.iot-fw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }\n.iot-fw button { border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 14px; background: #fff; color: #334155; font: inherit; font-size: 12px; font-weight: 800; }\n.iot-fw button.primary { border-color: #0f172a; background: #0f172a; color: #fff; }\n.iot-fw-status { min-height: 20px; margin: 6px 0; font-size: 12px; font-weight: 700; }\n.iot-fw-status.ok { color: #047857; }\n.iot-fw-status.error { color: #b91c1c; }\n.iot-fw-output { margin-top: 10px; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; background: #0f172a; }\n.iot-fw-output-head { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid #334155; color: #cbd5e1; font-size: 11px; }\n.iot-fw-output pre { margin: 0; max-height: 460px; overflow: auto; padding: 14px; color: #e2e8f0; font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }\n.iot-fw-empty { padding: 24px; color: #94a3b8; text-align: center; }\n.iot-fw-loading { padding: 28px; border: 1px dashed #cbd5e1; border-radius: 12px; color: #64748b; text-align: center; }\n@media (max-width: 720px) { .iot-fw-grid { grid-template-columns: 1fr; } .iot-fw-head { flex-direction: column; } }\n",
-          "javascript": "// SPDX-License-Identifier: Apache-2.0\n// SPDX-FileCopyrightText: 2026 VKU.VIC\n// DX workspace code widget: authenticated TLS MQTT firmware generator.\n// Credentials stay in this isolated worker and are never sent to DX or stored.\nconst MCUS = [\n  ['esp32', 'ESP32 DevKit V1'],\n  ['esp32-s3', 'ESP32-S3'],\n  ['esp32-c3', 'ESP32-C3'],\n  ['esp8266', 'ESP8266 NodeMCU'],\n];\nconst SENSOR_KINDS = [\n  ['water_level_jsn', 'Mực nước JSN-SR04T'],\n  ['water_level_float', 'Phao mực nước'],\n  ['dht22', 'DHT22 nhiệt độ/độ ẩm'],\n  ['ds18b20', 'DS18B20 chống nước'],\n  ['turbidity', 'Độ đục TSW-20M'],\n  ['ph4502c', 'pH PH-4502C'],\n  ['rain', 'Cảm biến mưa'],\n  ['pressure', 'Áp suất 4–20mA'],\n  ['flow_yfs201', 'Lưu lượng YF-S201'],\n  ['vibration', 'Rung SW-420'],\n  ['mq135', 'Chất lượng không khí MQ-135'],\n  ['soil', 'Độ ẩm đất capacitive'],\n];\nconst state = {\n  sensors: [], sensorId: '', sensorCode: '', sensorKind: 'water_level_jsn', mcu: 'esp32',\n  wifiSsid: '', wifiPass: '', showWifiPass: false,\n  connection: 'plain', mqttHost: 'synapsecity.sbs', mqttPort: '1883', mqttPass: '', mqttCa: '',\n  interval: '60', code: '', filename: '', error: '', notice: '',\n};\nconst escapeHtml = (value) => String(value ?? '').replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[char]));\nconst cpp = (value) => String(value ?? '').replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/\\r/g, '\\\\r').replace(/\\n/g, '\\\\n').replace(/\\t/g, '\\\\t');\nconst normalizeKind = (value) => {\n  const kind = String(value || '').trim().toLowerCase();\n  if (SENSOR_KINDS.some(([id]) => id === kind)) return kind;\n  const aliases = { water_level: 'water_level_jsn', temperature: 'dht22', humidity: 'dht22', rainfall: 'rain', flow: 'flow_yfs201', air_quality: 'mq135', soil_moisture: 'soil', ph: 'ph4502c' };\n  return aliases[kind] || 'water_level_jsn';\n};\nconst selected = (value, current) => value === current ? ' selected' : '';\n\nfunction sensorBlock(kind, mcu) {\n  const analog = mcu === 'esp8266' ? 'A0' : '34';\n  const analogMax = mcu === 'esp8266' ? 1023 : 4095;\n  const analogSetup = mcu === 'esp8266' ? '' : 'analogReadResolution(12);';\n  if (kind === 'water_level_jsn') {\n    const trig = mcu === 'esp32-s3' || mcu === 'esp32-c3' ? 4 : mcu === 'esp8266' ? 12 : 18;\n    const echo = mcu === 'esp32-s3' || mcu === 'esp32-c3' ? 5 : mcu === 'esp8266' ? 13 : 19;\n    return `#define TRIG_PIN ${trig}\\n#define ECHO_PIN ${echo}\\n#define CULVERT_DEPTH_CM 220.0f\\n// ECHO 5V phải qua cầu phân áp 1k/2k trước GPIO 3.3V.\\nvoid sensorSetup() { pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT); }\\nfloat readSensor() {\\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2); digitalWrite(TRIG_PIN, HIGH);\\n  delayMicroseconds(10); digitalWrite(TRIG_PIN, LOW);\\n  unsigned long us = pulseIn(ECHO_PIN, HIGH, 30000UL);\\n  if (!us) return NAN;\\n  float level = CULVERT_DEPTH_CM - us / 58.0f;\\n  return constrain(level, 0.0f, CULVERT_DEPTH_CM);\\n}`;\n  }\n  if (kind === 'water_level_float' || kind === 'vibration') return `#define DIGITAL_PIN 13\\nvoid sensorSetup() { pinMode(DIGITAL_PIN, INPUT_PULLUP); }\\nfloat readSensor() { return digitalRead(DIGITAL_PIN) == LOW ? 1.0f : 0.0f; }`;\n  if (kind === 'dht22') return `#include <DHT.h>\\n#define DHTPIN 15\\n#define DHTTYPE DHT22\\nDHT dht(DHTPIN, DHTTYPE);\\nvoid sensorSetup() { dht.begin(); }\\nfloat readSensor() { float t = dht.readTemperature(); return isnan(t) ? NAN : t; }`;\n  if (kind === 'ds18b20') return `#include <OneWire.h>\\n#include <DallasTemperature.h>\\n#define ONE_WIRE_BUS 4\\nOneWire oneWire(ONE_WIRE_BUS);\\nDallasTemperature sensors(&oneWire);\\nvoid sensorSetup() { sensors.begin(); }\\nfloat readSensor() { sensors.requestTemperatures(); return sensors.getTempCByIndex(0); }`;\n  if (kind === 'rain') return `#define RAIN_PIN 14\\nvoid sensorSetup() { pinMode(RAIN_PIN, INPUT_PULLUP); }\\nfloat readSensor() { return digitalRead(RAIN_PIN) == LOW ? 0.2794f : 0.0f; }`;\n  if (kind === 'flow_yfs201') return `#define FLOW_PIN 27\\nvolatile unsigned long pulses = 0;\\nvoid sensorSetup() { pinMode(FLOW_PIN, INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt(FLOW_PIN), [](){ pulses++; }, FALLING); }\\nfloat readSensor() { pulses = 0; delay(1000); return pulses / 7.5f; }`;\n  if (kind === 'turbidity') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { int raw = analogRead(ANALOG_PIN); return (${analogMax}.0f - raw) * 1000.0f / ${analogMax}.0f; }`;\n  if (kind === 'ph4502c') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { float voltage = analogRead(ANALOG_PIN) * 3.3f / ${analogMax}.0f; return 7.0f + (2.5f - voltage) * 3.5f; }`;\n  if (kind === 'pressure') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { return analogRead(ANALOG_PIN) * 1000.0f / ${analogMax}.0f; }`;\n  if (kind === 'mq135') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { return 10.0f + analogRead(ANALOG_PIN) * 990.0f / ${analogMax}.0f; }`;\n  return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { return 100.0f - analogRead(ANALOG_PIN) * 100.0f / ${analogMax}.0f; }`;\n}\n\nfunction validate() {\n  if (!/^[A-Za-z0-9_.:@-]{1,128}$/.test(state.sensorId)) return 'Nhập Sensor ID hợp lệ (không chứa khoảng trắng, + hoặc #).';\n  if (!state.wifiSsid.trim() || state.wifiSsid.length > 64) return 'WiFi SSID là bắt buộc và tối đa 64 ký tự.';\n  if (state.wifiPass.length > 64) return 'Mật khẩu WiFi tối đa 64 ký tự.';\n  if (!['plain', 'tls'].includes(state.connection)) return 'Chọn chế độ MQTT Plain hoặc TLS.';\n  if (!/^[A-Za-z0-9_.-]{1,128}$/.test(state.mqttHost)) return 'MQTT host chỉ được là hostname/IP, không có scheme, path hoặc port.';\n  const port = Number(state.mqttPort);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) return 'MQTT port phải là số từ 1 đến 65535.';\n  if (state.connection === 'tls') {\n    if (!state.mqttPass || state.mqttPass.length > 256) return 'Nhập mật khẩu MQTT của thiết bị (1–256 ký tự).';\n    const ca = state.mqttCa.trim();\n    if (!ca.includes('-----BEGIN CERTIFICATE-----') || !ca.includes('-----END CERTIFICATE-----')) return 'Dán đúng chứng chỉ CA PEM của MQTT broker.';\n    if (ca.length > 12000 || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(ca)) return 'Chứng chỉ CA không hợp lệ hoặc quá dài.';\n  }\n  const interval = Number(state.interval);\n  if (!Number.isInteger(interval) || interval < 5 || interval > 3600) return 'Chu kỳ gửi phải là số nguyên từ 5 đến 3600 giây.';\n  if (!MCUS.some(([id]) => id === state.mcu)) return 'MCU không được hỗ trợ.';\n  if (!SENSOR_KINDS.some(([id]) => id === state.sensorKind)) return 'Loại cảm biến không được hỗ trợ.';\n  return '';\n}\n\nfunction generate() {\n  state.error = validate();\n  state.notice = '';\n  if (state.error) { state.code = ''; state.filename = ''; render(); return; }\n  const sensorCode = state.sensorCode || state.sensorId;\n  const topic = `city/sensors/${state.sensorId}/data`;\n  const interval = Number(state.interval);\n  const tls = state.connection === 'tls';\n  const filename = `${sensorCode}_${state.mcu}_${state.sensorKind}.ino`.replace(/[^A-Za-z0-9_.-]/g, '_');\n  const secureInclude = tls ? '#include <WiFiClientSecure.h>\\n' : '';\n  const authDefines = tls\n    ? `const char* MQTT_USER = \"${cpp(state.sensorId)}\";\\nconst char* MQTT_PASS = \"${cpp(state.mqttPass)}\";\\nconst char* MQTT_CA = \"${cpp(state.mqttCa.trim())}\";\\n`\n    : '';\n  const clientDeclaration = tls ? 'WiFiClientSecure mqttClient;' : 'WiFiClient mqttClient;';\n  const connectCall = tls ? 'mqtt.connect(MQTT_USER, MQTT_PASS)' : 'mqtt.connect()';\n  const caSetup = tls ? '  mqttClient.setCACert(MQTT_CA);\\n' : '';\n  const code = `// Auto-generated by SynapseCity IoT workspace plugin\n// SPDX-License-Identifier: Apache-2.0\n// Sensor: ${sensorCode.replace(/[\\r\\n]/g, ' ')}\n// MCU: ${state.mcu} | Sensor: ${state.sensorKind}\n// Connection: ${tls ? 'MQTT TLS' : 'MQTT plaintext (legacy broker)'}\n// Install PubSubClient and the sensor libraries noted below in Arduino IDE.\n#include <WiFi.h>\n${secureInclude}#include <PubSubClient.h>\n#include <time.h>\n\nconst char* WIFI_SSID = \"${cpp(state.wifiSsid)}\";\nconst char* WIFI_PASS = \"${cpp(state.wifiPass)}\";\nconst char* MQTT_HOST = \"${cpp(state.mqttHost)}\";\nconst uint16_t MQTT_PORT = ${Number(state.mqttPort)};\n${authDefines}const char* MQTT_TOPIC = \"${cpp(topic)}\";\nconst unsigned long INTERVAL_MS = ${interval}000UL;\n\n${clientDeclaration}\nPubSubClient mqtt(mqttClient);\n\n${sensorBlock(state.sensorKind, state.mcu)}\n\nvoid ensureMqtt() {\n  while (!mqtt.connected()) {\n    if (${connectCall}) return;\n    delay(2000);\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  sensorSetup();\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(WIFI_SSID, WIFI_PASS);\n  while (WiFi.status() != WL_CONNECTED) delay(500);\n  configTime(0, 0, \"pool.ntp.org\", \"time.nist.gov\");\n${caSetup}  mqtt.setServer(MQTT_HOST, MQTT_PORT);\n  mqtt.setBufferSize(2048);\n  Serial.println(\"SynapseCity IoT device ready\");\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) {\n    WiFi.reconnect();\n    delay(1000);\n    return;\n  }\n  ensureMqtt();\n  mqtt.loop();\n  float value = readSensor();\n  if (isnan(value)) {\n    Serial.println(\"Sensor read failed\");\n    delay(INTERVAL_MS);\n    return;\n  }\n  time_t now = time(nullptr);\n  if (now < 1700000000) {\n    delay(1000);\n    return;\n  }\n  char timestamp[32];\n  strftime(timestamp, sizeof(timestamp), \"%Y-%m-%dT%H:%M:%SZ\", gmtime(&now));\n  char payload[512];\n  snprintf(payload, sizeof(payload), \"{\\\\\"value\\\\\":%.3f,\\\\\"timestamp\\\\\":\\\\\"%s\\\\\",\\\\\"metadata\\\\\":{\\\\\"source\\\\\":\\\\\"synapsecity-firmware\\\\\"}}\", value, timestamp);\n  if (mqtt.publish(MQTT_TOPIC, payload, 1)) Serial.println(\"Reading published\");\n  else Serial.println(\"Publish failed; QoS 1 will retry after reconnect\");\n  delay(INTERVAL_MS);\n}\n`;\n  state.code = code;\n  state.filename = filename;\n  state.notice = `Đã tạo ${filename}. Sao chép mã bên dưới vào Arduino IDE.`;\n  render();\n}\n\nfunction render() {\n  const passType = state.showWifiPass ? 'text' : 'password';\n  const tls = state.connection === 'tls';\n  const connectionNote = tls\n    ? 'MQTT username luôn là <strong>Sensor ID</strong>. Mật khẩu WiFi, mật khẩu MQTT và CA chỉ nằm trong phiên làm việc này; plugin không gửi hay lưu chúng. Không commit file firmware chứa mật khẩu.'\n    : 'Broker hiện tại dùng <strong>MQTT plaintext 1883</strong> nên không cần CA hay mật khẩu MQTT. Dữ liệu chưa được mã hóa; chỉ nên dùng chế độ này để test. Chuyển sang TLS 8883 trước khi triển khai thực tế.';\n  const tlsFields = tls ? `\n        <label>Mật khẩu MQTT của thiết bị<input id=\"fw-mqtt-pass\" data-event=\"field\" type=\"password\" value=\"${escapeHtml(state.mqttPass)}\" maxlength=\"256\" autocomplete=\"new-password\" required></label>\n        <label class=\"iot-fw-full\">MQTT CA certificate (PEM)<textarea id=\"fw-mqtt-ca\" data-event=\"field\" maxlength=\"12000\" autocomplete=\"off\" placeholder=\"-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----\">${escapeHtml(state.mqttCa)}</textarea></label>` : '';\n  const sensorOptions = state.sensors.map((row) => `<option value=\"${escapeHtml(row.id)}\"${selected(String(row.id), state.sensorId)}>${escapeHtml(row.sensor_code || row.id)} · ${escapeHtml(row.sensor_type || 'IoT')}</option>`).join('');\n  const code = state.code ? `<div class=\"iot-fw-output\"><div class=\"iot-fw-output-head\"><strong>${escapeHtml(state.filename)}</strong><span>Arduino · MQTT TLS</span></div><pre id=\"fw-code\">${escapeHtml(state.code)}</pre></div>` : '<div class=\"iot-fw-output\"><div class=\"iot-fw-empty\">Mã firmware sẽ xuất hiện ở đây sau khi Generate.</div></div>';\n  studio.render(`<section class=\"iot-fw\">\n    <header class=\"iot-fw-head\"><div><h2>Generate mã firmware IoT</h2><p>Nhập WiFi và thông tin thiết bị, sau đó sao chép mã Arduino vào IDE để nạp.</p></div><span class=\"iot-fw-badge\">MQTT TLS · QoS 1</span></header>\n    <div class=\"iot-fw-grid\">\n      <label>Sensor ID<input id=\"fw-sensor-id\" data-event=\"field\" value=\"${escapeHtml(state.sensorId)}\" maxlength=\"128\" placeholder=\"cong-nc-001-wl\" required></label>\n      <label>Chọn cảm biến đã đăng ký<select id=\"fw-sensor-select\" data-event=\"sensor\"><option value=\"\">Nhập Sensor ID thủ công</option>${sensorOptions}</select></label>\n      <label>MCU<select id=\"fw-mcu\" data-event=\"field\">${MCUS.map(([id, label]) => `<option value=\"${id}\"${selected(id, state.mcu)}>${label}</option>`).join('')}</select></label>\n      <label>Loại cảm biến<select id=\"fw-sensor-kind\" data-event=\"field\">${SENSOR_KINDS.map(([id, label]) => `<option value=\"${id}\"${selected(id, state.sensorKind)}>${label}</option>`).join('')}</select></label>\n      <label>WiFi SSID<input id=\"fw-wifi-ssid\" data-event=\"field\" value=\"${escapeHtml(state.wifiSsid)}\" maxlength=\"64\" autocomplete=\"off\" placeholder=\"TenWiFi\" required></label>\n      <label>Mật khẩu WiFi<div class=\"iot-fw-pass\"><input id=\"fw-wifi-pass\" data-event=\"field\" type=\"${passType}\" value=\"${escapeHtml(state.wifiPass)}\" maxlength=\"64\" autocomplete=\"new-password\" placeholder=\"Để trống nếu WiFi mở\"><label class=\"iot-fw-check\"><input id=\"fw-show-wifi-pass\" data-event=\"toggle-wifi\" type=\"checkbox\"${state.showWifiPass ? ' checked' : ''}>Hiện</label></div></label>\n    </div>\n    <details class=\"iot-fw-advanced\">\n      <summary>Advanced / MQTT</summary>\n      <div class=\"iot-fw-grid\">\n        <label>Chế độ kết nối<select id=\"fw-mqtt-mode\" data-event=\"connection\"><option value=\"plain\"${selected('plain', state.connection)}>Plain 1883 · broker hiện tại</option><option value=\"tls\"${selected('tls', state.connection)}>TLS 8883 · khuyến nghị</option></select></label>\n        <label>MQTT host<input id=\"fw-mqtt-host\" data-event=\"field\" value=\"${escapeHtml(state.mqttHost)}\" maxlength=\"128\" autocomplete=\"off\" required></label>\n        <label>MQTT port<input id=\"fw-mqtt-port\" data-event=\"field\" type=\"number\" min=\"1\" max=\"65535\" value=\"${escapeHtml(state.mqttPort)}\" required></label>\n        <label>Chu kỳ gửi (giây)<input id=\"fw-interval\" data-event=\"field\" type=\"number\" min=\"5\" max=\"3600\" value=\"${escapeHtml(state.interval)}\" required></label>\n        ${tlsFields}\n      </div>\n    </details>\n    <div class=\"iot-fw-note\">${connectionNote}</div>\n    <div class=\"iot-fw-actions\"><button class=\"primary\" data-event=\"generate\">Generate code</button><button data-event=\"clear\">Xóa mật khẩu & mã</button></div>\n    <div class=\"iot-fw-status ${state.error ? 'error' : state.notice ? 'ok' : ''}\" aria-live=\"polite\">${escapeHtml(state.error || state.notice)}</div>\n    ${code}\n  </section>`);\n}\n\nconst fields = {\n  'fw-sensor-id': 'sensorId', 'fw-sensor-kind': 'sensorKind', 'fw-mcu': 'mcu',\n  'fw-wifi-ssid': 'wifiSsid', 'fw-wifi-pass': 'wifiPass', 'fw-mqtt-host': 'mqttHost',\n  'fw-mqtt-port': 'mqttPort', 'fw-mqtt-pass': 'mqttPass', 'fw-mqtt-ca': 'mqttCa', 'fw-interval': 'interval',\n};\nstudio.on('field', (event) => { if (fields[event.id]) state[fields[event.id]] = event.value; });\nstudio.on('connection', (event) => {\n  state.connection = event.value === 'tls' ? 'tls' : 'plain';\n  state.mqttPort = state.connection === 'tls' ? '8883' : '1883';\n  render();\n});\nstudio.on('sensor', (event) => {\n  const row = state.sensors.find((item) => String(item.id) === event.value);\n  state.sensorId = row ? String(row.id) : '';\n  state.sensorCode = row ? String(row.sensor_code || row.id || '') : '';\n  if (row) state.sensorKind = normalizeKind(row.sensor_type);\n  render();\n});\nstudio.on('toggle-wifi', (event) => { state.showWifiPass = !!event.checked; render(); });\nstudio.on('generate', generate);\nstudio.on('clear', () => {\n  state.wifiPass = ''; state.mqttPass = ''; state.mqttCa = ''; state.code = ''; state.filename = '';\n  state.error = ''; state.notice = ''; state.showWifiPass = false; render();\n});\n\nasync function load() {\n  try {\n    const page = await studio.query('iot-table', { limit: 100, sortBy: 'sensor_code', sortDirection: 'asc' });\n    state.sensors = (Array.isArray(page && page.rows) ? page.rows : []).filter((row) => row && row.id);\n    const preferred = state.sensors.find((row) => row.id === 'cong-nc-001-wl') || state.sensors[0];\n    if (preferred) {\n      state.sensorId = String(preferred.id);\n      state.sensorCode = String(preferred.sensor_code || preferred.id);\n      state.sensorKind = normalizeKind(preferred.sensor_type);\n    }\n  } catch (error) {\n    state.error = 'Không tải được danh sách cảm biến. Bạn vẫn có thể nhập Sensor ID thủ công.';\n  }\n  render();\n}\nload();\n",
+          "html": "<section class=\"iot-fw\">\n  <header class=\"iot-fw-head\">\n    <div>\n      <h2>Generate mã firmware IoT</h2>\n      <p>Nhập WiFi và thông tin thiết bị, sau đó sao chép mã Arduino vào IDE để nạp.</p>\n    </div>\n    <span class=\"iot-fw-badge\">MQTT TLS · QoS 1</span>\n  </header>\n  <div class=\"iot-fw-loading\">Đang tải danh sách cảm biến…</div>\n  <details class=\"iot-fw-advanced\">\n    <summary>Advanced / MQTT</summary>\n    <p class=\"iot-fw-note\">MQTT host, port, send interval and CA PEM are available after the sensor list loads.</p>\n  </details>\n</section>\n",
+          "height": 820,
           "inputs": [
             "iot-table"
           ],
           "actions": [],
-          "height": 820
-        }
+          "javascript": "// SPDX-License-Identifier: Apache-2.0\n// SPDX-FileCopyrightText: 2026 VKU.VIC\n// DX workspace code widget: authenticated TLS MQTT firmware generator.\n// Credentials stay in this isolated worker and are never sent to DX or stored.\nconst MCUS = [\n  ['esp32', 'ESP32 DevKit V1'],\n  ['esp32-s3', 'ESP32-S3'],\n  ['esp32-c3', 'ESP32-C3'],\n  ['esp8266', 'ESP8266 NodeMCU'],\n];\nconst SENSOR_KINDS = [\n  ['water_level_jsn', 'Mực nước JSN-SR04T'],\n  ['water_level_float', 'Phao mực nước'],\n  ['dht22', 'DHT22 nhiệt độ/độ ẩm'],\n  ['ds18b20', 'DS18B20 chống nước'],\n  ['turbidity', 'Độ đục TSW-20M'],\n  ['ph4502c', 'pH PH-4502C'],\n  ['rain', 'Cảm biến mưa'],\n  ['pressure', 'Áp suất 4–20mA'],\n  ['flow_yfs201', 'Lưu lượng YF-S201'],\n  ['vibration', 'Rung SW-420'],\n  ['mq135', 'Chất lượng không khí MQ-135'],\n  ['soil', 'Độ ẩm đất capacitive'],\n];\nconst state = {\n  sensors: [], sensorId: '', sensorCode: '', sensorKind: 'water_level_jsn', mcu: 'esp32',\n  wifiSsid: '', wifiPass: '', showWifiPass: false,\n  connection: 'plain', mqttHost: 'synapsecity.sbs', mqttPort: '1883', mqttPass: '', mqttCa: '',\n  interval: '60', code: '', filename: '', error: '', notice: '',\n};\nconst escapeHtml = (value) => String(value ?? '').replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[char]));\nconst cpp = (value) => String(value ?? '').replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/\\r/g, '\\\\r').replace(/\\n/g, '\\\\n').replace(/\\t/g, '\\\\t');\nconst normalizeKind = (value) => {\n  const kind = String(value || '').trim().toLowerCase();\n  if (SENSOR_KINDS.some(([id]) => id === kind)) return kind;\n  const aliases = { water_level: 'water_level_jsn', temperature: 'dht22', humidity: 'dht22', rainfall: 'rain', flow: 'flow_yfs201', air_quality: 'mq135', soil_moisture: 'soil', ph: 'ph4502c' };\n  return aliases[kind] || 'water_level_jsn';\n};\nconst selected = (value, current) => value === current ? ' selected' : '';\n\nfunction sensorBlock(kind, mcu) {\n  const analog = mcu === 'esp8266' ? 'A0' : '34';\n  const analogMax = mcu === 'esp8266' ? 1023 : 4095;\n  const analogSetup = mcu === 'esp8266' ? '' : 'analogReadResolution(12);';\n  if (kind === 'water_level_jsn') {\n    const trig = mcu === 'esp32-s3' || mcu === 'esp32-c3' ? 4 : mcu === 'esp8266' ? 12 : 18;\n    const echo = mcu === 'esp32-s3' || mcu === 'esp32-c3' ? 5 : mcu === 'esp8266' ? 13 : 19;\n    return `#define TRIG_PIN ${trig}\\n#define ECHO_PIN ${echo}\\n#define CULVERT_DEPTH_CM 220.0f\\n// ECHO 5V phải qua cầu phân áp 1k/2k trước GPIO 3.3V.\\nvoid sensorSetup() { pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT); }\\nfloat readSensor() {\\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2); digitalWrite(TRIG_PIN, HIGH);\\n  delayMicroseconds(10); digitalWrite(TRIG_PIN, LOW);\\n  unsigned long us = pulseIn(ECHO_PIN, HIGH, 30000UL);\\n  if (!us) return NAN;\\n  float level = CULVERT_DEPTH_CM - us / 58.0f;\\n  return constrain(level, 0.0f, CULVERT_DEPTH_CM);\\n}`;\n  }\n  if (kind === 'water_level_float' || kind === 'vibration') return `#define DIGITAL_PIN 13\\nvoid sensorSetup() { pinMode(DIGITAL_PIN, INPUT_PULLUP); }\\nfloat readSensor() { return digitalRead(DIGITAL_PIN) == LOW ? 1.0f : 0.0f; }`;\n  if (kind === 'dht22') return `#include <DHT.h>\\n#define DHTPIN 15\\n#define DHTTYPE DHT22\\nDHT dht(DHTPIN, DHTTYPE);\\nvoid sensorSetup() { dht.begin(); }\\nfloat readSensor() { float t = dht.readTemperature(); return isnan(t) ? NAN : t; }`;\n  if (kind === 'ds18b20') return `#include <OneWire.h>\\n#include <DallasTemperature.h>\\n#define ONE_WIRE_BUS 4\\nOneWire oneWire(ONE_WIRE_BUS);\\nDallasTemperature sensors(&oneWire);\\nvoid sensorSetup() { sensors.begin(); }\\nfloat readSensor() { sensors.requestTemperatures(); return sensors.getTempCByIndex(0); }`;\n  if (kind === 'rain') return `#define RAIN_PIN 14\\nvoid sensorSetup() { pinMode(RAIN_PIN, INPUT_PULLUP); }\\nfloat readSensor() { return digitalRead(RAIN_PIN) == LOW ? 0.2794f : 0.0f; }`;\n  if (kind === 'flow_yfs201') return `#define FLOW_PIN 27\\nvolatile unsigned long pulses = 0;\\nvoid sensorSetup() { pinMode(FLOW_PIN, INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt(FLOW_PIN), [](){ pulses++; }, FALLING); }\\nfloat readSensor() { pulses = 0; delay(1000); return pulses / 7.5f; }`;\n  if (kind === 'turbidity') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { int raw = analogRead(ANALOG_PIN); return (${analogMax}.0f - raw) * 1000.0f / ${analogMax}.0f; }`;\n  if (kind === 'ph4502c') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { float voltage = analogRead(ANALOG_PIN) * 3.3f / ${analogMax}.0f; return 7.0f + (2.5f - voltage) * 3.5f; }`;\n  if (kind === 'pressure') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { return analogRead(ANALOG_PIN) * 1000.0f / ${analogMax}.0f; }`;\n  if (kind === 'mq135') return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { return 10.0f + analogRead(ANALOG_PIN) * 990.0f / ${analogMax}.0f; }`;\n  return `#define ANALOG_PIN ${analog}\\nvoid sensorSetup() { ${analogSetup} }\\nfloat readSensor() { return 100.0f - analogRead(ANALOG_PIN) * 100.0f / ${analogMax}.0f; }`;\n}\n\nfunction validate() {\n  if (!/^[A-Za-z0-9_.:@-]{1,128}$/.test(state.sensorId)) return 'Nhập Sensor ID hợp lệ (không chứa khoảng trắng, + hoặc #).';\n  if (!state.wifiSsid.trim() || state.wifiSsid.length > 64) return 'WiFi SSID là bắt buộc và tối đa 64 ký tự.';\n  if (state.wifiPass.length > 64) return 'Mật khẩu WiFi tối đa 64 ký tự.';\n  if (!['plain', 'tls'].includes(state.connection)) return 'Chọn chế độ MQTT Plain hoặc TLS.';\n  if (!/^[A-Za-z0-9_.-]{1,128}$/.test(state.mqttHost)) return 'MQTT host chỉ được là hostname/IP, không có scheme, path hoặc port.';\n  const port = Number(state.mqttPort);\n  if (!Number.isInteger(port) || port < 1 || port > 65535) return 'MQTT port phải là số từ 1 đến 65535.';\n  if (state.connection === 'tls') {\n    if (!state.mqttPass || state.mqttPass.length > 256) return 'Nhập mật khẩu MQTT của thiết bị (1–256 ký tự).';\n    const ca = state.mqttCa.trim();\n    if (!ca.includes('-----BEGIN CERTIFICATE-----') || !ca.includes('-----END CERTIFICATE-----')) return 'Dán đúng chứng chỉ CA PEM của MQTT broker.';\n    if (ca.length > 12000 || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(ca)) return 'Chứng chỉ CA không hợp lệ hoặc quá dài.';\n  }\n  const interval = Number(state.interval);\n  if (!Number.isInteger(interval) || interval < 5 || interval > 3600) return 'Chu kỳ gửi phải là số nguyên từ 5 đến 3600 giây.';\n  if (!MCUS.some(([id]) => id === state.mcu)) return 'MCU không được hỗ trợ.';\n  if (!SENSOR_KINDS.some(([id]) => id === state.sensorKind)) return 'Loại cảm biến không được hỗ trợ.';\n  return '';\n}\n\nfunction generate() {\n  state.error = validate();\n  state.notice = '';\n  if (state.error) { state.code = ''; state.filename = ''; render(); return; }\n  const sensorCode = state.sensorCode || state.sensorId;\n  const topic = `city/sensors/${state.sensorId}/data`;\n  const interval = Number(state.interval);\n  const tls = state.connection === 'tls';\n  const filename = `${sensorCode}_${state.mcu}_${state.sensorKind}.ino`.replace(/[^A-Za-z0-9_.-]/g, '_');\n  const secureInclude = tls ? '#include <WiFiClientSecure.h>\\n' : '';\n  const authDefines = tls\n    ? `const char* MQTT_USER = \"${cpp(state.sensorId)}\";\\nconst char* MQTT_PASS = \"${cpp(state.mqttPass)}\";\\nconst char* MQTT_CA = \"${cpp(state.mqttCa.trim())}\";\\n`\n    : '';\n  const clientDeclaration = tls ? 'WiFiClientSecure mqttClient;' : 'WiFiClient mqttClient;';\n  const connectCall = tls ? 'mqtt.connect(MQTT_USER, MQTT_PASS)' : 'mqtt.connect()';\n  const caSetup = tls ? '  mqttClient.setCACert(MQTT_CA);\\n' : '';\n  const code = `// Auto-generated by SynapseCity IoT workspace plugin\n// SPDX-License-Identifier: Apache-2.0\n// Sensor: ${sensorCode.replace(/[\\r\\n]/g, ' ')}\n// MCU: ${state.mcu} | Sensor: ${state.sensorKind}\n// Connection: ${tls ? 'MQTT TLS' : 'MQTT plaintext (legacy broker)'}\n// Install PubSubClient and the sensor libraries noted below in Arduino IDE.\n#include <WiFi.h>\n${secureInclude}#include <PubSubClient.h>\n#include <time.h>\n\nconst char* WIFI_SSID = \"${cpp(state.wifiSsid)}\";\nconst char* WIFI_PASS = \"${cpp(state.wifiPass)}\";\nconst char* MQTT_HOST = \"${cpp(state.mqttHost)}\";\nconst uint16_t MQTT_PORT = ${Number(state.mqttPort)};\n${authDefines}const char* MQTT_TOPIC = \"${cpp(topic)}\";\nconst unsigned long INTERVAL_MS = ${interval}000UL;\n\n${clientDeclaration}\nPubSubClient mqtt(mqttClient);\n\n${sensorBlock(state.sensorKind, state.mcu)}\n\nvoid ensureMqtt() {\n  while (!mqtt.connected()) {\n    if (${connectCall}) return;\n    delay(2000);\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  sensorSetup();\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(WIFI_SSID, WIFI_PASS);\n  while (WiFi.status() != WL_CONNECTED) delay(500);\n  configTime(0, 0, \"pool.ntp.org\", \"time.nist.gov\");\n${caSetup}  mqtt.setServer(MQTT_HOST, MQTT_PORT);\n  mqtt.setBufferSize(2048);\n  Serial.println(\"SynapseCity IoT device ready\");\n}\n\nvoid loop() {\n  if (WiFi.status() != WL_CONNECTED) {\n    WiFi.reconnect();\n    delay(1000);\n    return;\n  }\n  ensureMqtt();\n  mqtt.loop();\n  float value = readSensor();\n  if (isnan(value)) {\n    Serial.println(\"Sensor read failed\");\n    delay(INTERVAL_MS);\n    return;\n  }\n  time_t now = time(nullptr);\n  if (now < 1700000000) {\n    delay(1000);\n    return;\n  }\n  char timestamp[32];\n  strftime(timestamp, sizeof(timestamp), \"%Y-%m-%dT%H:%M:%SZ\", gmtime(&now));\n  char payload[512];\n  snprintf(payload, sizeof(payload), \"{\\\\\"value\\\\\":%.3f,\\\\\"timestamp\\\\\":\\\\\"%s\\\\\",\\\\\"metadata\\\\\":{\\\\\"source\\\\\":\\\\\"synapsecity-firmware\\\\\"}}\", value, timestamp);\n  if (mqtt.publish(MQTT_TOPIC, payload, 1)) Serial.println(\"Reading published\");\n  else Serial.println(\"Publish failed; QoS 1 will retry after reconnect\");\n  delay(INTERVAL_MS);\n}\n`;\n  state.code = code;\n  state.filename = filename;\n  state.notice = `Đã tạo ${filename}. Sao chép mã bên dưới vào Arduino IDE.`;\n  render();\n}\n\nfunction render() {\n  const passType = state.showWifiPass ? 'text' : 'password';\n  const tls = state.connection === 'tls';\n  const connectionNote = tls\n    ? 'MQTT username luôn là <strong>Sensor ID</strong>. Mật khẩu WiFi, mật khẩu MQTT và CA chỉ nằm trong phiên làm việc này; plugin không gửi hay lưu chúng. Không commit file firmware chứa mật khẩu.'\n    : 'Broker hiện tại dùng <strong>MQTT plaintext 1883</strong> nên không cần CA hay mật khẩu MQTT. Dữ liệu chưa được mã hóa; chỉ nên dùng chế độ này để test. Chuyển sang TLS 8883 trước khi triển khai thực tế.';\n  const tlsFields = tls ? `\n        <label>Mật khẩu MQTT của thiết bị<input id=\"fw-mqtt-pass\" data-event=\"field\" type=\"password\" value=\"${escapeHtml(state.mqttPass)}\" maxlength=\"256\" autocomplete=\"new-password\" required></label>\n        <label class=\"iot-fw-full\">MQTT CA certificate (PEM)<textarea id=\"fw-mqtt-ca\" data-event=\"field\" maxlength=\"12000\" autocomplete=\"off\" placeholder=\"-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----\">${escapeHtml(state.mqttCa)}</textarea></label>` : '';\n  const sensorOptions = state.sensors.map((row) => `<option value=\"${escapeHtml(row.id)}\"${selected(String(row.id), state.sensorId)}>${escapeHtml(row.sensor_code || row.id)} · ${escapeHtml(row.sensor_type || 'IoT')}</option>`).join('');\n  const code = state.code ? `<div class=\"iot-fw-output\"><div class=\"iot-fw-output-head\"><strong>${escapeHtml(state.filename)}</strong><span>Arduino · MQTT TLS</span></div><pre id=\"fw-code\">${escapeHtml(state.code)}</pre></div>` : '<div class=\"iot-fw-output\"><div class=\"iot-fw-empty\">Mã firmware sẽ xuất hiện ở đây sau khi Generate.</div></div>';\n  studio.render(`<section class=\"iot-fw\">\n    <header class=\"iot-fw-head\"><div><h2>Generate mã firmware IoT</h2><p>Nhập WiFi và thông tin thiết bị, sau đó sao chép mã Arduino vào IDE để nạp.</p></div><span class=\"iot-fw-badge\">MQTT TLS · QoS 1</span></header>\n    <div class=\"iot-fw-grid\">\n      <label>Sensor ID<input id=\"fw-sensor-id\" data-event=\"field\" value=\"${escapeHtml(state.sensorId)}\" maxlength=\"128\" placeholder=\"cong-nc-001-wl\" required></label>\n      <label>Chọn cảm biến đã đăng ký<select id=\"fw-sensor-select\" data-event=\"sensor\"><option value=\"\">Nhập Sensor ID thủ công</option>${sensorOptions}</select></label>\n      <label>MCU<select id=\"fw-mcu\" data-event=\"field\">${MCUS.map(([id, label]) => `<option value=\"${id}\"${selected(id, state.mcu)}>${label}</option>`).join('')}</select></label>\n      <label>Loại cảm biến<select id=\"fw-sensor-kind\" data-event=\"field\">${SENSOR_KINDS.map(([id, label]) => `<option value=\"${id}\"${selected(id, state.sensorKind)}>${label}</option>`).join('')}</select></label>\n      <label>WiFi SSID<input id=\"fw-wifi-ssid\" data-event=\"field\" value=\"${escapeHtml(state.wifiSsid)}\" maxlength=\"64\" autocomplete=\"off\" placeholder=\"TenWiFi\" required></label>\n      <label>Mật khẩu WiFi<div class=\"iot-fw-pass\"><input id=\"fw-wifi-pass\" data-event=\"field\" type=\"${passType}\" value=\"${escapeHtml(state.wifiPass)}\" maxlength=\"64\" autocomplete=\"new-password\" placeholder=\"Để trống nếu WiFi mở\"><label class=\"iot-fw-check\"><input id=\"fw-show-wifi-pass\" data-event=\"toggle-wifi\" type=\"checkbox\"${state.showWifiPass ? ' checked' : ''}>Hiện</label></div></label>\n    </div>\n    <details class=\"iot-fw-advanced\">\n      <summary>Advanced / MQTT</summary>\n      <div class=\"iot-fw-grid\">\n        <label>Chế độ kết nối<select id=\"fw-mqtt-mode\" data-event=\"connection\"><option value=\"plain\"${selected('plain', state.connection)}>Plain 1883 · broker hiện tại</option><option value=\"tls\"${selected('tls', state.connection)}>TLS 8883 · khuyến nghị</option></select></label>\n        <label>MQTT host<input id=\"fw-mqtt-host\" data-event=\"field\" value=\"${escapeHtml(state.mqttHost)}\" maxlength=\"128\" autocomplete=\"off\" required></label>\n        <label>MQTT port<input id=\"fw-mqtt-port\" data-event=\"field\" type=\"number\" min=\"1\" max=\"65535\" value=\"${escapeHtml(state.mqttPort)}\" required></label>\n        <label>Chu kỳ gửi (giây)<input id=\"fw-interval\" data-event=\"field\" type=\"number\" min=\"5\" max=\"3600\" value=\"${escapeHtml(state.interval)}\" required></label>\n        ${tlsFields}\n      </div>\n    </details>\n    <div class=\"iot-fw-note\">${connectionNote}</div>\n    <div class=\"iot-fw-actions\"><button class=\"primary\" data-event=\"generate\">Generate code</button><button data-event=\"clear\">Xóa mật khẩu & mã</button></div>\n    <div class=\"iot-fw-status ${state.error ? 'error' : state.notice ? 'ok' : ''}\" aria-live=\"polite\">${escapeHtml(state.error || state.notice)}</div>\n    ${code}\n  </section>`);\n}\n\nconst fields = {\n  'fw-sensor-id': 'sensorId', 'fw-sensor-kind': 'sensorKind', 'fw-mcu': 'mcu',\n  'fw-wifi-ssid': 'wifiSsid', 'fw-wifi-pass': 'wifiPass', 'fw-mqtt-host': 'mqttHost',\n  'fw-mqtt-port': 'mqttPort', 'fw-mqtt-pass': 'mqttPass', 'fw-mqtt-ca': 'mqttCa', 'fw-interval': 'interval',\n};\nstudio.on('field', (event) => { if (fields[event.id]) state[fields[event.id]] = event.value; });\nstudio.on('connection', (event) => {\n  state.connection = event.value === 'tls' ? 'tls' : 'plain';\n  state.mqttPort = state.connection === 'tls' ? '8883' : '1883';\n  render();\n});\nstudio.on('sensor', (event) => {\n  const row = state.sensors.find((item) => String(item.id) === event.value);\n  state.sensorId = row ? String(row.id) : '';\n  state.sensorCode = row ? String(row.sensor_code || row.id || '') : '';\n  if (row) state.sensorKind = normalizeKind(row.sensor_type);\n  render();\n});\nstudio.on('toggle-wifi', (event) => { state.showWifiPass = !!event.checked; render(); });\nstudio.on('generate', generate);\nstudio.on('clear', () => {\n  state.wifiPass = ''; state.mqttPass = ''; state.mqttCa = ''; state.code = ''; state.filename = '';\n  state.error = ''; state.notice = ''; state.showWifiPass = false; render();\n});\n\nasync function load() {\n  try {\n    const page = await studio.query('iot-table', { limit: 100, sortBy: 'sensor_code', sortDirection: 'asc' });\n    state.sensors = (Array.isArray(page && page.rows) ? page.rows : []).filter((row) => row && row.id);\n    const preferred = state.sensors.find((row) => row.id === 'cong-nc-001-wl') || state.sensors[0];\n    if (preferred) {\n      state.sensorId = String(preferred.id);\n      state.sensorCode = String(preferred.sensor_code || preferred.id);\n      state.sensorKind = normalizeKind(preferred.sensor_type);\n    }\n  } catch (error) {\n    state.error = 'Không tải được danh sách cảm biến. Bạn vẫn có thể nhập Sensor ID thủ công.';\n  }\n  render();\n}\nload();\n"
+        },
+        "type": "code",
+        "title": "Generate mã firmware IoT",
+        "width": "half"
       },
       {
         "id": "readings-table",
         "type": "table",
         "title": "Recent readings",
         "width": "full",
+        "onLoad": "act-readings-table-load",
         "columns": [
           "id",
           "sensor_id",
           "timestamp",
           "value"
         ],
+        "onExport": "act-readings-table-export",
         "resource": "iotReadings",
-        "onLoad": "act-readings-table-load",
-        "onRowClick": "act-readings-table-row",
-        "onExport": "act-readings-table-export"
+        "onRowClick": "act-readings-table-row"
       },
       {
         "id": "actions-section",
@@ -256,12 +256,12 @@
             "selectionPath": "threshold"
           }
         ],
+        "onSubmit": "act-sensor-create-submit",
         "resource": "iot",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-sensor-create-submit"
+        }
       },
       {
         "id": "sensor-update",
@@ -278,13 +278,30 @@
           },
           {
             "name": "sensor_type",
-            "type": "text",
-            "label": "Sensor type"
+            "type": "select",
+            "label": "Sensor type",
+            "options": [
+              "temperature",
+              "vibration",
+              "power",
+              "pressure",
+              "flow_rate",
+              "voltage",
+              "water_level",
+              "current"
+            ]
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "offline",
+              "maintenance",
+              "retired"
+            ]
           },
           {
             "name": "measurement_unit",
@@ -308,12 +325,12 @@
             "selectionPath": "threshold"
           }
         ],
+        "onSubmit": "act-sensor-update-submit",
         "resource": "iot",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-sensor-update-submit"
+        }
       },
       {
         "id": "sensor-delete",
@@ -329,12 +346,12 @@
             "required": true
           }
         ],
+        "onSubmit": "act-sensor-delete-submit",
         "resource": "iot",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-sensor-delete-submit"
+        }
       },
       {
         "id": "reading-create",
@@ -367,31 +384,24 @@
             "selectionPath": "metadata"
           }
         ],
+        "onSubmit": "act-reading-create-submit",
         "resource": "iotReadings",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-reading-create-submit"
+        }
       },
       {
         "id": "iot-batch",
         "type": "form",
-        "presentation": "inline",
         "title": "Batch-ingest sensor readings (CSV)",
         "width": "full",
-        "resource": "iotReadings",
         "action": "execute",
-        "workflowRef": {
-          "name": "city-iot-batch",
-          "checksum": "63b18a74ba6de077bcc2c020e1270bb13606351e6590cf70098721a4731e630f"
-        },
-        "onSubmit": "import-all-iot-batches",
         "fields": [
           {
             "name": "file_id",
-            "label": "Readings CSV",
             "type": "file",
+            "label": "Readings CSV",
             "accept": "text/csv,application/vnd.ms-excel,application/octet-stream",
             "maxBytes": 10485760,
             "required": true,
@@ -399,11 +409,18 @@
           },
           {
             "name": "batch_offset",
-            "label": "Resume at row offset",
             "type": "number",
+            "label": "Resume at row offset",
             "defaultValue": "0"
           }
-        ]
+        ],
+        "onSubmit": "import-all-iot-batches",
+        "resource": "iotReadings",
+        "presentation": "inline",
+        "workflowRef": {
+          "name": "city-iot-batch",
+          "checksum": "63b18a74ba6de077bcc2c020e1270bb13606351e6590cf70098721a4731e630f"
+        }
       },
       {
         "id": "import-all-iot-batches",
@@ -411,77 +428,40 @@
         "title": "Import all readings batches",
         "operation": {
           "kind": "batch",
-          "target": "iot-batch",
+          "inputs": [],
           "source": "batch_offset",
+          "target": "iot-batch",
+          "actions": [],
           "mappings": [
             {
               "field": "file_id",
-              "source": "event",
               "value": "values.file_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "batch_offset",
-              "source": "event",
               "value": "values.batch_offset",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
         "id": "iot-batch-help",
+        "text": "Required columns: sensor_id, value (number). Optional: timestamp (ISO date), metadata (JSON). Rows are validated per row and created as private SensorReading records; the job summary reports imported, skipped and invalid rows with row numbers.",
         "type": "markdown",
         "title": "Readings CSV format",
-        "width": "full",
-        "text": "Required columns: sensor_id, value (number). Optional: timestamp (ISO date), metadata (JSON). Rows are validated per row and created as private SensorReading records; the job summary reports imported, skipped and invalid rows with row numbers."
-      },
-      {
-        "id": "mock-generate",
-        "type": "form",
-        "title": "Tạo mock data cảm biến",
-        "width": "full",
-        "action": "execute",
-        "resource": "iotReadings",
-        "workflowRef": {
-          "name": "city-workspace-actions",
-          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-mock-generate-submit",
-        "fields": [
-          {
-            "name": "record_id",
-            "type": "text",
-            "label": "Sensor id",
-            "required": true
-          },
-          {
-            "name": "count",
-            "type": "number",
-            "label": "Số điểm (1..200)",
-            "defaultValue": "48"
-          },
-          {
-            "name": "min",
-            "type": "number",
-            "label": "Giá trị min"
-          },
-          {
-            "name": "max",
-            "type": "number",
-            "label": "Giá trị max"
-          }
-        ]
+        "width": "full"
       },
       {
         "id": "mqtt-help",
+        "text": "Thiết bị publish JSON tới topic city/sensors/{sensor_id}/data qua MQTT plaintext 1883 (mặc định, khớp broker hiện tại; không cần CA hay mật khẩu). Tuỳ chọn TLS 8883 với username là Sensor ID, mật khẩu thiết bị riêng và CA PEM. iot-bridge forward sang Tier-2 telemetry ingest. Không dùng service key hoặc broker anonymous.",
         "type": "markdown",
         "title": "MQTT → Tier-2 → Stream",
-        "width": "full",
-        "text": "Broker production hiện dùng MQTT plaintext 1883 nên generator không cần CA. Generator cũng hỗ trợ TLS 8883 khi broker được cấp chứng chỉ và tài khoản thiết bị; lúc đó MQTT username là Sensor ID. iot-bridge forward sang Tier-2 telemetry ingest."
+        "width": "full"
       },
       {
         "id": "act-workspace-navigation-link1",
@@ -489,10 +469,10 @@
         "title": "Navigate Overview",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-operations-overview"
         }
       },
@@ -502,10 +482,10 @@
         "title": "Navigate Assets",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-asset-registry"
         }
       },
@@ -515,10 +495,10 @@
         "title": "Navigate Incidents",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-incident-desk"
         }
       },
@@ -528,10 +508,10 @@
         "title": "Navigate Maintenance",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-maintenance-workshop"
         }
       },
@@ -541,10 +521,10 @@
         "title": "Navigate Team tasks",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "module:tasks"
         }
       },
@@ -554,28 +534,28 @@
         "title": "Read Sensors",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "iot",
           "target": "iot-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "iot"
+          "javascript": ""
         }
       },
       {
@@ -584,28 +564,28 @@
         "title": "Read Readings",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "iotReadings",
           "target": "readings-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "iotReadings"
+          "javascript": ""
         }
       },
       {
@@ -614,28 +594,28 @@
         "title": "Read Readings average by sensor",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "iotReadings",
           "target": "readings-chart",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "iotReadings"
+          "javascript": ""
         }
       },
       {
@@ -644,28 +624,28 @@
         "title": "Read Alerts",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "alerts",
           "target": "alerts-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "alerts"
+          "javascript": ""
         }
       },
       {
@@ -674,28 +654,28 @@
         "title": "Read Iot · Live map",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "iot",
           "target": "iot-map",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "iot"
+          "javascript": ""
         }
       },
       {
@@ -704,11 +684,11 @@
         "title": "Inspect Iot · Live map",
         "operation": {
           "kind": "showRecord",
-          "target": "iot-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "iot-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -717,11 +697,11 @@
         "title": "Export Iot · Live map",
         "operation": {
           "kind": "export",
-          "target": "iot-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "iot-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -730,38 +710,38 @@
         "title": "Read Sensor registry",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "iot",
           "target": "iot-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             },
             {
               "field": "sortBy",
-              "source": "event",
-              "value": "sortBy"
+              "value": "sortBy",
+              "source": "event"
             },
             {
               "field": "sortDirection",
-              "source": "event",
-              "value": "sortDirection"
+              "value": "sortDirection",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "iot"
+          "javascript": ""
         }
       },
       {
@@ -770,11 +750,11 @@
         "title": "Inspect Sensor registry",
         "operation": {
           "kind": "showRecord",
-          "target": "iot-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "iot-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -783,11 +763,11 @@
         "title": "Export Sensor registry",
         "operation": {
           "kind": "export",
-          "target": "iot-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "iot-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -796,38 +776,38 @@
         "title": "Read Recent readings",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "iotReadings",
           "target": "readings-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             },
             {
               "field": "sortBy",
-              "source": "event",
-              "value": "sortBy"
+              "value": "sortBy",
+              "source": "event"
             },
             {
               "field": "sortDirection",
-              "source": "event",
-              "value": "sortDirection"
+              "value": "sortDirection",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "iotReadings"
+          "javascript": ""
         }
       },
       {
@@ -836,11 +816,11 @@
         "title": "Inspect Recent readings",
         "operation": {
           "kind": "showRecord",
-          "target": "readings-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "readings-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -849,11 +829,11 @@
         "title": "Export Recent readings",
         "operation": {
           "kind": "export",
-          "target": "readings-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "readings-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -862,60 +842,60 @@
         "title": "Submit Register a sensor",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "sensor-create",
+          "actions": [],
           "mappings": [
             {
               "field": "sensor_code",
-              "source": "event",
               "value": "values.sensor_code",
+              "source": "event",
               "required": true
             },
             {
               "field": "asset_id",
-              "source": "event",
               "value": "values.asset_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "sensor_type",
-              "source": "event",
               "value": "values.sensor_type",
+              "source": "event",
               "required": true
             },
             {
               "field": "status",
-              "source": "event",
               "value": "values.status",
+              "source": "event",
               "required": false
             },
             {
               "field": "measurement_unit",
-              "source": "event",
               "value": "values.measurement_unit",
+              "source": "event",
               "required": false
             },
             {
               "field": "latitude",
-              "source": "event",
               "value": "values.latitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "longitude",
-              "source": "event",
               "value": "values.longitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "threshold_json",
-              "source": "event",
               "value": "values.threshold_json",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -924,11 +904,11 @@
         "title": "Open Register a sensor",
         "operation": {
           "kind": "openForm",
-          "target": "sensor-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "sensor-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -937,54 +917,54 @@
         "title": "Submit Update a sensor",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "sensor-update",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "sensor_type",
-              "source": "event",
               "value": "values.sensor_type",
+              "source": "event",
               "required": false
             },
             {
               "field": "status",
-              "source": "event",
               "value": "values.status",
+              "source": "event",
               "required": false
             },
             {
               "field": "measurement_unit",
-              "source": "event",
               "value": "values.measurement_unit",
+              "source": "event",
               "required": false
             },
             {
               "field": "latitude",
-              "source": "event",
               "value": "values.latitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "longitude",
-              "source": "event",
               "value": "values.longitude",
+              "source": "event",
               "required": false
             },
             {
               "field": "threshold_json",
-              "source": "event",
               "value": "values.threshold_json",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -993,11 +973,11 @@
         "title": "Open Update a sensor",
         "operation": {
           "kind": "openForm",
-          "target": "sensor-update",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "sensor-update",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1006,18 +986,18 @@
         "title": "Submit Retire a sensor",
         "operation": {
           "kind": "delete",
+          "inputs": [],
           "target": "sensor-delete",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1026,11 +1006,11 @@
         "title": "Open Retire a sensor",
         "operation": {
           "kind": "openForm",
-          "target": "sensor-delete",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "sensor-delete",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1039,36 +1019,36 @@
         "title": "Submit Ingest a reading",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "reading-create",
+          "actions": [],
           "mappings": [
             {
               "field": "sensor_id",
-              "source": "event",
               "value": "values.sensor_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "value",
-              "source": "event",
               "value": "values.value",
+              "source": "event",
               "required": true
             },
             {
               "field": "timestamp",
-              "source": "event",
               "value": "values.timestamp",
+              "source": "event",
               "required": false
             },
             {
               "field": "metadata_json",
-              "source": "event",
               "value": "values.metadata_json",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -1077,11 +1057,11 @@
         "title": "Open Ingest a reading",
         "operation": {
           "kind": "openForm",
-          "target": "reading-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "reading-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1090,12 +1070,12 @@
         "title": "Upload Batch-ingest sensor readings (CSV) · file_id",
         "operation": {
           "kind": "upload",
-          "target": "iot-batch",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
+          "source": "file_id",
+          "target": "iot-batch",
           "actions": [],
-          "source": "file_id"
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -1104,57 +1084,70 @@
         "title": "Open Batch-ingest sensor readings (CSV)",
         "operation": {
           "kind": "openForm",
-          "target": "iot-batch",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "iot-batch",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
-        "id": "act-mock-generate-submit",
+        "id": "assistant-query",
+        "type": "form",
+        "title": "Hỏi trợ lý AI",
+        "width": "full",
+        "action": "execute",
+        "fields": [
+          {
+            "name": "question",
+            "type": "textarea",
+            "label": "Câu hỏi",
+            "required": true
+          }
+        ],
+        "onSubmit": "act-assistant-query-submit",
+        "resource": "commonAssistant",
+        "presentation": "inline"
+      },
+      {
+        "id": "act-assistant-query-submit",
         "type": "action",
-        "title": "Submit mock data",
+        "title": "Submit Hỏi trợ lý AI",
         "operation": {
           "kind": "execute",
-          "target": "mock-generate",
+          "inputs": [],
+          "target": "assistant-query",
+          "actions": [],
           "mappings": [
             {
-              "field": "record_id",
+              "field": "question",
+              "value": "values.question",
               "source": "event",
-              "value": "values.record_id",
               "required": true
-            },
-            {
-              "field": "count",
-              "source": "event",
-              "value": "values.count",
-              "required": false
-            },
-            {
-              "field": "min",
-              "source": "event",
-              "value": "values.min",
-              "required": false
-            },
-            {
-              "field": "max",
-              "source": "event",
-              "value": "values.max",
-              "required": false
             }
           ],
-          "javascript": "",
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-assistant-query-open",
+        "type": "action",
+        "title": "Open Hỏi trợ lý AI",
+        "operation": {
+          "kind": "openForm",
           "inputs": [],
-          "actions": []
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       }
     ]
   },
   "source": {
-    "repository": "https://github.com/vku-open-source-2026/SynapseCity",
     "path": "plugins/city-iot-network.plugin.json",
-    "revision": "2026-11-30.iot-firmware-ui"
+    "revision": "2026-11-30.iot-firmware-ui",
+    "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:6641b1d86e57d25092f26d3b67e005466ed9cc2151185f2140165171f69b4b5e"
+  "checksum": "sha256:3f8b90620a4790777068134c4d136d1de4bfe15b4591e8a87b6dd2197af5293a"
 }

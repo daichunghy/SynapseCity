@@ -1371,6 +1371,57 @@
           "mappings": [],
           "javascript": ""
         }
+      },
+      {
+        "id": "assistant-query",
+        "type": "form",
+        "title": "Hỏi trợ lý AI",
+        "width": "full",
+        "action": "execute",
+        "fields": [
+          {
+            "name": "question",
+            "type": "textarea",
+            "label": "Câu hỏi",
+            "required": true
+          }
+        ],
+        "onSubmit": "act-assistant-query-submit",
+        "resource": "commonAssistant",
+        "presentation": "inline"
+      },
+      {
+        "id": "act-assistant-query-submit",
+        "type": "action",
+        "title": "Submit Hỏi trợ lý AI",
+        "operation": {
+          "kind": "execute",
+          "inputs": [],
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "question",
+              "value": "values.question",
+              "source": "event",
+              "required": true
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-assistant-query-open",
+        "type": "action",
+        "title": "Open Hỏi trợ lý AI",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
       }
     ]
   },
@@ -1379,5 +1430,5 @@
     "revision": "2026-11-15.business",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:8c8a2cabbbade4911ed4b05805a5a36db1a4b16c235004104171092002ce22a8"
+  "checksum": "sha256:c823245e2e61832035368c0583ec2780980103dc726147f8433d32214e4a97f6"
 }

@@ -21,8 +21,6 @@
       {
         "id": "workspace-navigation",
         "type": "navigation",
-        "title": "Quick access",
-        "width": "full",
         "links": [
           {
             "label": "Overview",
@@ -49,38 +47,40 @@
             "target": "module:tasks",
             "actionId": "act-workspace-navigation-link5"
           }
-        ]
+        ],
+        "title": "Quick access",
+        "width": "full"
       },
       {
         "id": "assets-metric",
         "type": "metric",
         "title": "Assets",
         "width": "half",
-        "resource": "assets",
-        "onLoad": "act-assets-metric-load"
+        "onLoad": "act-assets-metric-load",
+        "resource": "assets"
       },
       {
         "id": "geofences-metric",
         "type": "metric",
         "title": "Geofences",
         "width": "half",
-        "resource": "geofences",
-        "onLoad": "act-geofences-metric-load"
+        "onLoad": "act-geofences-metric-load",
+        "resource": "geofences"
       },
       {
         "id": "incidents-metric",
         "type": "metric",
         "title": "Incidents",
         "width": "half",
-        "resource": "incidents",
-        "onLoad": "act-incidents-metric-load"
+        "onLoad": "act-incidents-metric-load",
+        "resource": "incidents"
       },
       {
         "id": "geofences-map",
         "type": "map",
         "title": "Geofences · Live map",
         "width": "full",
-        "resource": "geofences",
+        "onLoad": "act-geofences-map-load",
         "columns": [
           "id",
           "name",
@@ -97,16 +97,16 @@
           "current_location",
           "current_location_json"
         ],
-        "onLoad": "act-geofences-map-load",
-        "onRowClick": "act-geofences-map-row",
-        "onExport": "act-geofences-map-export"
+        "onExport": "act-geofences-map-export",
+        "resource": "geofences",
+        "onRowClick": "act-geofences-map-row"
       },
       {
         "id": "incidents-map",
         "type": "map",
         "title": "Incidents · Live map",
         "width": "full",
-        "resource": "incidents",
+        "onLoad": "act-incidents-map-load",
         "columns": [
           "id",
           "name",
@@ -123,16 +123,16 @@
           "current_location",
           "current_location_json"
         ],
-        "onLoad": "act-incidents-map-load",
-        "onRowClick": "act-incidents-map-row",
-        "onExport": "act-incidents-map-export"
+        "onExport": "act-incidents-map-export",
+        "resource": "incidents",
+        "onRowClick": "act-incidents-map-row"
       },
       {
         "id": "assets-map",
         "type": "map",
         "title": "Assets · Live map",
         "width": "full",
-        "resource": "assets",
+        "onLoad": "act-assets-map-load",
         "columns": [
           "id",
           "name",
@@ -149,9 +149,9 @@
           "current_location",
           "current_location_json"
         ],
-        "onLoad": "act-assets-map-load",
-        "onRowClick": "act-assets-map-row",
-        "onExport": "act-assets-map-export"
+        "onExport": "act-assets-map-export",
+        "resource": "assets",
+        "onRowClick": "act-assets-map-row"
       },
       {
         "id": "records-section",
@@ -164,6 +164,7 @@
         "type": "table",
         "title": "Assets with address context",
         "width": "full",
+        "onLoad": "act-assets-table-load",
         "columns": [
           "id",
           "asset_code",
@@ -173,16 +174,16 @@
           "address",
           "owner"
         ],
+        "onExport": "act-assets-table-export",
         "resource": "assets",
-        "onLoad": "act-assets-table-load",
-        "onRowClick": "act-assets-table-row",
-        "onExport": "act-assets-table-export"
+        "onRowClick": "act-assets-table-row"
       },
       {
         "id": "geofences-table",
         "type": "table",
         "title": "Geofences",
         "width": "full",
+        "onLoad": "act-geofences-table-load",
         "columns": [
           "id",
           "name",
@@ -191,16 +192,16 @@
           "active",
           "description"
         ],
+        "onExport": "act-geofences-table-export",
         "resource": "geofences",
-        "onLoad": "act-geofences-table-load",
-        "onRowClick": "act-geofences-table-row",
-        "onExport": "act-geofences-table-export"
+        "onRowClick": "act-geofences-table-row"
       },
       {
         "id": "incidents-table",
         "type": "table",
         "title": "Incident locations",
         "width": "full",
+        "onLoad": "act-incidents-table-load",
         "columns": [
           "id",
           "title",
@@ -209,10 +210,9 @@
           "status",
           "address"
         ],
+        "onExport": "act-incidents-table-export",
         "resource": "incidents",
-        "onLoad": "act-incidents-table-load",
-        "onRowClick": "act-incidents-table-row",
-        "onExport": "act-incidents-table-export"
+        "onRowClick": "act-incidents-table-row"
       },
       {
         "id": "actions-section",
@@ -250,24 +250,24 @@
           },
           {
             "name": "active",
-            "type": "text",
+            "type": "checkbox",
             "label": "Active: true or false"
           },
           {
             "name": "geometry_json",
             "type": "json",
             "label": "Geometry GeoJSON",
-            "required": true,
             "editor": "geometry",
+            "required": true,
             "selectionPath": "geometry"
           }
         ],
+        "onSubmit": "act-geofence-create-submit",
         "resource": "geofences",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-geofence-create-submit"
+        }
       },
       {
         "id": "geofence-update",
@@ -299,7 +299,7 @@
           },
           {
             "name": "active",
-            "type": "text",
+            "type": "checkbox",
             "label": "Active: true or false"
           },
           {
@@ -310,12 +310,12 @@
             "selectionPath": "geometry"
           }
         ],
+        "onSubmit": "act-geofence-update-submit",
         "resource": "geofences",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-geofence-update-submit"
+        }
       },
       {
         "id": "geofence-delete",
@@ -331,12 +331,12 @@
             "required": true
           }
         ],
+        "onSubmit": "act-geofence-delete-submit",
         "resource": "geofences",
         "workflowRef": {
           "name": "city-workspace-actions",
           "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-geofence-delete-submit"
+        }
       },
       {
         "id": "act-workspace-navigation-link1",
@@ -344,10 +344,10 @@
         "title": "Navigate Overview",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-operations-overview"
         }
       },
@@ -357,10 +357,10 @@
         "title": "Navigate Assets",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-asset-registry"
         }
       },
@@ -370,10 +370,10 @@
         "title": "Navigate Incidents",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-incident-desk"
         }
       },
@@ -383,10 +383,10 @@
         "title": "Navigate Maintenance",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "page:city-maintenance-workshop"
         }
       },
@@ -396,10 +396,10 @@
         "title": "Navigate Team tasks",
         "operation": {
           "kind": "navigate",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
           "actions": [],
+          "mappings": [],
+          "javascript": "",
           "destination": "module:tasks"
         }
       },
@@ -409,28 +409,28 @@
         "title": "Read Assets",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "assets",
           "target": "assets-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "assets"
+          "javascript": ""
         }
       },
       {
@@ -439,28 +439,28 @@
         "title": "Read Geofences",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "geofences",
           "target": "geofences-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "geofences"
+          "javascript": ""
         }
       },
       {
@@ -469,28 +469,28 @@
         "title": "Read Incidents",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-metric",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -499,28 +499,28 @@
         "title": "Read Geofences · Live map",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "geofences",
           "target": "geofences-map",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "geofences"
+          "javascript": ""
         }
       },
       {
@@ -529,11 +529,11 @@
         "title": "Inspect Geofences · Live map",
         "operation": {
           "kind": "showRecord",
-          "target": "geofences-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofences-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -542,11 +542,11 @@
         "title": "Export Geofences · Live map",
         "operation": {
           "kind": "export",
-          "target": "geofences-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofences-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -555,28 +555,28 @@
         "title": "Read Incidents · Live map",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-map",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -585,11 +585,11 @@
         "title": "Inspect Incidents · Live map",
         "operation": {
           "kind": "showRecord",
-          "target": "incidents-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -598,11 +598,11 @@
         "title": "Export Incidents · Live map",
         "operation": {
           "kind": "export",
-          "target": "incidents-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -611,28 +611,28 @@
         "title": "Read Assets · Live map",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "assets",
           "target": "assets-map",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "assets"
+          "javascript": ""
         }
       },
       {
@@ -641,11 +641,11 @@
         "title": "Inspect Assets · Live map",
         "operation": {
           "kind": "showRecord",
-          "target": "assets-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -654,11 +654,11 @@
         "title": "Export Assets · Live map",
         "operation": {
           "kind": "export",
-          "target": "assets-map",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-map",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -667,28 +667,28 @@
         "title": "Read Assets with address context",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "assets",
           "target": "assets-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "assets"
+          "javascript": ""
         }
       },
       {
@@ -697,11 +697,11 @@
         "title": "Inspect Assets with address context",
         "operation": {
           "kind": "showRecord",
-          "target": "assets-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -710,11 +710,11 @@
         "title": "Export Assets with address context",
         "operation": {
           "kind": "export",
-          "target": "assets-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "assets-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -723,28 +723,28 @@
         "title": "Read Geofences",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "geofences",
           "target": "geofences-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "geofences"
+          "javascript": ""
         }
       },
       {
@@ -753,11 +753,11 @@
         "title": "Inspect Geofences",
         "operation": {
           "kind": "showRecord",
-          "target": "geofences-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofences-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -766,11 +766,11 @@
         "title": "Export Geofences",
         "operation": {
           "kind": "export",
-          "target": "geofences-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofences-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -779,28 +779,28 @@
         "title": "Read Incident locations",
         "operation": {
           "kind": "query",
+          "inputs": [],
+          "source": "incidents",
           "target": "incidents-table",
+          "actions": [],
           "mappings": [
             {
               "field": "limit",
-              "source": "event",
-              "value": "limit"
+              "value": "limit",
+              "source": "event"
             },
             {
               "field": "offset",
-              "source": "event",
-              "value": "offset"
+              "value": "offset",
+              "source": "event"
             },
             {
               "field": "search",
-              "source": "event",
-              "value": "search"
+              "value": "search",
+              "source": "event"
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": [],
-          "source": "incidents"
+          "javascript": ""
         }
       },
       {
@@ -809,11 +809,11 @@
         "title": "Inspect Incident locations",
         "operation": {
           "kind": "showRecord",
-          "target": "incidents-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -822,11 +822,11 @@
         "title": "Export Incident locations",
         "operation": {
           "kind": "export",
-          "target": "incidents-table",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "incidents-table",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -835,48 +835,48 @@
         "title": "Submit Create a geofence",
         "operation": {
           "kind": "create",
+          "inputs": [],
           "target": "geofence-create",
+          "actions": [],
           "mappings": [
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": true
             },
             {
               "field": "type",
-              "source": "event",
               "value": "values.type",
+              "source": "event",
               "required": false
             },
             {
               "field": "category",
-              "source": "event",
               "value": "values.category",
+              "source": "event",
               "required": false
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "active",
-              "source": "event",
               "value": "values.active",
+              "source": "event",
               "required": false
             },
             {
               "field": "geometry_json",
-              "source": "event",
               "value": "values.geometry_json",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -885,11 +885,11 @@
         "title": "Open Create a geofence",
         "operation": {
           "kind": "openForm",
-          "target": "geofence-create",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofence-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -898,48 +898,48 @@
         "title": "Submit Update a geofence",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "geofence-update",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             },
             {
               "field": "name",
-              "source": "event",
               "value": "values.name",
+              "source": "event",
               "required": false
             },
             {
               "field": "type",
-              "source": "event",
               "value": "values.type",
+              "source": "event",
               "required": false
             },
             {
               "field": "description",
-              "source": "event",
               "value": "values.description",
+              "source": "event",
               "required": false
             },
             {
               "field": "active",
-              "source": "event",
               "value": "values.active",
+              "source": "event",
               "required": false
             },
             {
               "field": "geometry_json",
-              "source": "event",
               "value": "values.geometry_json",
+              "source": "event",
               "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -948,11 +948,11 @@
         "title": "Open Update a geofence",
         "operation": {
           "kind": "openForm",
-          "target": "geofence-update",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofence-update",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -961,18 +961,18 @@
         "title": "Submit Delete a geofence",
         "operation": {
           "kind": "delete",
+          "inputs": [],
           "target": "geofence-delete",
+          "actions": [],
           "mappings": [
             {
               "field": "record_id",
-              "source": "event",
               "value": "values.record_id",
+              "source": "event",
               "required": true
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
@@ -981,19 +981,70 @@
         "title": "Open Delete a geofence",
         "operation": {
           "kind": "openForm",
-          "target": "geofence-delete",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "geofence-delete",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "assistant-query",
+        "type": "form",
+        "title": "Hỏi trợ lý AI",
+        "width": "full",
+        "action": "execute",
+        "fields": [
+          {
+            "name": "question",
+            "type": "textarea",
+            "label": "Câu hỏi",
+            "required": true
+          }
+        ],
+        "onSubmit": "act-assistant-query-submit",
+        "resource": "commonAssistant",
+        "presentation": "inline"
+      },
+      {
+        "id": "act-assistant-query-submit",
+        "type": "action",
+        "title": "Submit Hỏi trợ lý AI",
+        "operation": {
+          "kind": "execute",
+          "inputs": [],
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "question",
+              "value": "values.question",
+              "source": "event",
+              "required": true
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-assistant-query-open",
+        "type": "action",
+        "title": "Open Hỏi trợ lý AI",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "assistant-query",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       }
     ]
   },
   "source": {
-    "repository": "https://github.com/vku-open-source-2026/SynapseCity",
     "path": "plugins/city-gis-workspace.plugin.json",
-    "revision": "2026-11-15.business"
+    "revision": "2026-11-15.business",
+    "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:aae428d7daa85c4cd9c0c52a32590aad7d560822b1d78fb44875f8303737695a"
+  "checksum": "sha256:d2a09c0856bf649ea73ebccbb74222773c1e283ffdc23b1377ea71705ea8387e"
 }
