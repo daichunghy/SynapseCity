@@ -133,8 +133,16 @@ function LocationPickerMap({
     const frame = window.requestAnimationFrame(() => {
       if (mapRef.current === map) map.invalidateSize()
     })
+    const observer =
+      typeof ResizeObserver !== "undefined" && containerRef.current
+        ? new ResizeObserver(() => {
+            if (mapRef.current === map) map.invalidateSize()
+          })
+        : null
+    if (observer && containerRef.current) observer.observe(containerRef.current)
     return () => {
       cancelled = true
+      observer?.disconnect()
       window.cancelAnimationFrame(frame)
       map.remove()
       mapRef.current = null
@@ -385,9 +393,9 @@ const PublicIncidentReport: React.FC = () => {
         </div>
       </section>
 
-      <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_20rem] lg:px-8">
+      <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:px-8">
         {/* Report form */}
-        <form onSubmit={handleSubmit} noValidate className={`${card} space-y-10 p-6 md:p-8`}>
+        <form onSubmit={handleSubmit} noValidate className={`${card} space-y-8 p-6 md:p-8`}>
           <Section step={1} title={r.whatTitle}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {CATEGORIES.map(({ id, icon: Icon }) => {
@@ -477,15 +485,17 @@ const PublicIncidentReport: React.FC = () => {
             {hasCoords && !showCoords && (
               <p className="text-sm text-emerald-700 dark:text-emerald-400">{r.located(lat, lng)}</p>
             )}
-            <LocationPickerMap
-              lat={lat}
-              lng={lng}
-              onPick={(nextLat, nextLng) => {
-                setLat(nextLat)
-                setLng(nextLng)
-                setLocationError("")
-              }}
-            />
+            <div className="lg:hidden">
+              <LocationPickerMap
+                lat={lat}
+                lng={lng}
+                onPick={(nextLat, nextLng) => {
+                  setLat(nextLat)
+                  setLng(nextLng)
+                  setLocationError("")
+                }}
+              />
+            </div>
             {locationError && <p className="text-sm text-amber-700 dark:text-amber-400">{locationError}</p>}
             {showCoords && (
               <div className="grid grid-cols-2 gap-4">
@@ -581,8 +591,30 @@ const PublicIncidentReport: React.FC = () => {
           </div>
         </form>
 
-        {/* Side column */}
-        <aside className="space-y-6">
+        {/* Side column: sticky interactive map picker on desktop + lookup + guide */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <div className={`${card} hidden lg:block`}>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                <MapPin className="h-4 w-4 text-amber-500" />
+                {r.locationTitle}
+              </h2>
+              {hasCoords ? (
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {lat}, {lng}
+                </span>
+              ) : null}
+            </div>
+            <LocationPickerMap
+              lat={lat}
+              lng={lng}
+              onPick={(nextLat, nextLng) => {
+                setLat(nextLat)
+                setLng(nextLng)
+                setLocationError("")
+              }}
+            />
+          </div>
           <div id="lookup-status" className={`${card} scroll-mt-28`}>
             <h2 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
               <Search className="h-4 w-4 text-sky-600 dark:text-sky-400" />
