@@ -15,6 +15,7 @@ const getLeaderUnit = (leader) => {
 export function Leaderboard() {
     const [leaders, setLeaders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const [selectedUnit, setSelectedUnit] = useState(ALL_ORGANIZATIONS);
 
     useEffect(() => {
@@ -24,6 +25,7 @@ export function Leaderboard() {
                 setLeaders(Array.isArray(response.data) ? response.data : []);
             } catch (error) {
                 console.error("Error fetching leaderboard:", error);
+                setError(error.response?.data?.detail || error.message || 'Failed to load leaderboard');
             } finally {
                 setLoading(false);
             }
@@ -124,7 +126,9 @@ export function Leaderboard() {
                         <div className="leaderboard-card">
                             {leaders.length === 0 ? (
                                 <div className="empty-state">
-                                    <p>Chưa có đóng góp nào. Hãy là người đầu tiên!</p>
+                                    {error ? (
+                                        <div role="alert"><p>Không tải được bảng xếp hạng: {error}</p><button type="button" onClick={() => window.location.reload()}>Thử lại</button></div>
+                                    ) : <p>Chưa có đóng góp nào. Hãy là người đầu tiên!</p>}
                                     <Link to="/" className="contribute-btn">Start Mapping</Link>
                                 </div>
                             ) : filteredLeaders.length === 0 ? (

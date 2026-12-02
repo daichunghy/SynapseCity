@@ -243,14 +243,27 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
-            "required": true
+            "required": true,
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "description",
@@ -274,9 +287,11 @@
         "fields": [
           {
             "name": "asset_id",
-            "type": "text",
+            "type": "select",
             "label": "Asset id",
-            "required": true
+            "required": true,
+            "optionsResource": "assets",
+            "optionsAction": "act-maintenance-create-opt-asset-id"
           },
           {
             "name": "title",
@@ -286,12 +301,18 @@
           },
           {
             "name": "priority",
-            "type": "text",
-            "label": "Priority"
+            "type": "select",
+            "label": "Priority",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "scheduled_date",
-            "type": "text",
+            "type": "date",
             "label": "Scheduled date"
           },
           {
@@ -1050,6 +1071,20 @@
           "mappings": [],
           "javascript": ""
         }
+      },
+      {
+        "id": "act-maintenance-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create maintenance · asset_id",
+        "operation": {
+          "kind": "query",
+          "target": "maintenance-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
       }
     ]
   },
@@ -1058,5 +1093,5 @@
     "revision": "2026-11-15.business",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:9eb66b2bc8823e30ce7e7e694a73e43e4b9437a806aaaaf1f6711c4e012d3093"
+  "checksum": "sha256:49f20e7635660a236041b2a1a69d47e3d4e7372ebbae6ccfe330f04a7b5ed747"
 }

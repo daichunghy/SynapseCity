@@ -308,6 +308,7 @@ export function actionReferenceErrors(widgets) {
                     "status",
                     "sortBy",
                     "sortDirection",
+                    "mine",
                 ].includes(m.field))
                 errors.push("Query mappings support pagination, search, status and sorting");
             if (["create", "update", "delete", "execute", "batch", "setValues"].includes(op.kind) &&

@@ -219,20 +219,39 @@
           },
           {
             "name": "asset_id",
-            "type": "text",
+            "type": "select",
             "label": "Asset id",
-            "required": true
+            "required": true,
+            "optionsResource": "assets",
+            "optionsAction": "act-sensor-create-opt-asset-id"
           },
           {
             "name": "sensor_type",
-            "type": "text",
+            "type": "select",
             "label": "Sensor type",
-            "required": true
+            "required": true,
+            "options": [
+              "temperature",
+              "vibration",
+              "power",
+              "pressure",
+              "flow_rate",
+              "voltage",
+              "water_level",
+              "current"
+            ]
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "offline",
+              "maintenance",
+              "retired"
+            ]
           },
           {
             "name": "measurement_unit",
@@ -1141,6 +1160,20 @@
           "mappings": [],
           "javascript": ""
         }
+      },
+      {
+        "id": "act-sensor-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create sensor · asset_id",
+        "operation": {
+          "kind": "query",
+          "target": "sensor-create",
+          "source": "assets",
+          "mappings": [],
+          "javascript": "",
+          "inputs": [],
+          "actions": []
+        }
       }
     ]
   },
@@ -1149,5 +1182,5 @@
     "revision": "2026-11-30.iot-firmware-ui",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:3f8b90620a4790777068134c4d136d1de4bfe15b4591e8a87b6dd2197af5293a"
+  "checksum": "sha256:4617d27c52b98e7b20ffcbdc02ccb2c0629746031284bd230f174b1178e22725"
 }

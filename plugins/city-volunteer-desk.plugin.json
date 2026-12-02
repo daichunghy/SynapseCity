@@ -137,14 +137,27 @@
           },
           {
             "name": "category",
-            "type": "text",
+            "type": "select",
             "label": "Category",
-            "required": true
+            "required": true,
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
           },
           {
             "name": "severity",
-            "type": "text",
-            "label": "Severity"
+            "type": "select",
+            "label": "Severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
           },
           {
             "name": "description",
@@ -495,5 +508,5 @@
     "path": "plugins/city-volunteer-desk.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:fc9a12711ac029e1db2f207b05702f92c08961e7468cd0b7d14af3a163bc123a"
+  "checksum": "sha256:39595c87911bca4dd80dac7d96f08a7f26034ac6200feb6712a0a4d59a866f94"
 }

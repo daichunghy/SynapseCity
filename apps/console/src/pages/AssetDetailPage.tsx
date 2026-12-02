@@ -19,6 +19,7 @@ import React from "react";
 import type { Asset as ApiAsset } from "../api";
 import { publicApi } from "../api/public";
 import Header from "../components/Header";
+import { useI18n } from "../lib/i18n-context";
 import PublicMaintenanceSummary from "../components/PublicMaintenanceSummary";
 import MapComponent from "../components/Map";
 import ReportModal from "../components/ReportModal";
@@ -27,6 +28,8 @@ import { Skeleton } from "../components/ui/skeleton";
 import type { Asset } from "../types/asset";
 
 const AssetDetailPage: React.FC = () => {
+    const { lang } = useI18n();
+    const vi = lang === 'vi';
     const { id } = useParams({ from: "/asset/$id" });
     const navigate = useNavigate();
     const [showMap, setShowMap] = React.useState(false);
@@ -44,23 +47,25 @@ const AssetDetailPage: React.FC = () => {
             const publicAsset = await publicApi.getPublicAsset(id);
             const coordinates = publicAsset.location?.coordinates;
             return {
-                id: id,
+                id: publicAsset.id || id,
                 asset_code: publicAsset.asset_code,
                 name: publicAsset.name,
                 feature_type: publicAsset.feature_type,
-                feature_code: publicAsset.asset_code,
+                feature_code: publicAsset.feature_code,
                 category: publicAsset.category,
                 status: publicAsset.status,
                 location: publicAsset.location,
-                geometry: coordinates
-                    ? {
-                          type: "Point" as const,
-                          coordinates: [
-                              coordinates.longitude,
-                              coordinates.latitude,
-                          ],
-                      }
-                    : undefined,
+                geometry:
+                    publicAsset.location?.geometry ||
+                    (coordinates
+                        ? {
+                              type: "Point" as const,
+                              coordinates: [
+                                  coordinates.longitude,
+                                  coordinates.latitude,
+                              ],
+                          }
+                        : undefined),
                 created_at: "",
                 updated_at: "",
             } as Asset;
@@ -88,11 +93,10 @@ const AssetDetailPage: React.FC = () => {
                     <div className="text-center p-8">
                         <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
                         <h2 className="text-xl font-bold text-slate-900 mb-2">
-                            Không tìm thấy tài sản
+                            {vi ? 'Không tìm thấy tài sản' : 'Asset not found'}
                         </h2>
                         <p className="text-slate-600 mb-6">
-                            The asset you're looking for doesn't exist or is not
-                            available.
+                            {vi ? 'Tài sản bạn tìm không tồn tại hoặc chưa được công khai.' : "The asset you're looking for doesn't exist or is not available."}
                         </p>
                         <div className="flex gap-3 justify-center">
                             <Button
@@ -105,10 +109,10 @@ const AssetDetailPage: React.FC = () => {
                                 variant="outline"
                             >
                                 <ArrowLeft className="h-4 w-4 mr-2" />
-                                Quay lại bản đồ
+                                {vi ? 'Quay lại bản đồ' : 'Back to map'}
                             </Button>
                             <Button onClick={() => navigate({ to: "/" })}>
-                                Go Home
+                                {vi ? 'Về trang chủ' : 'Go Home'}
                             </Button>
                         </div>
                     </div>

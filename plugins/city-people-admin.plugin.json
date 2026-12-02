@@ -105,7 +105,7 @@
           },
           {
             "name": "email",
-            "type": "text",
+            "type": "email",
             "label": "Email",
             "required": true
           },
@@ -175,8 +175,14 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status"
+            "type": "select",
+            "label": "Status",
+            "options": [
+              "active",
+              "inactive",
+              "suspended",
+              "deleted"
+            ]
           },
           {
             "name": "department",
@@ -212,8 +218,11 @@
           },
           {
             "name": "status",
-            "type": "text",
-            "label": "Status: suspended"
+            "type": "select",
+            "label": "Status: suspended",
+            "options": [
+              "suspended"
+            ]
           }
         ],
         "resource": "users",
@@ -612,5 +621,5 @@
     "path": "plugins/city-people-admin.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:a59d10554670a339e6d1c1b7e19b361f6cf8385bf35a5645f43535034397b81c"
+  "checksum": "sha256:11748fcb78fdca3dbf20efd5d0b5588f402e8c134aec03cd58828e0f4265bc7a"
 }
