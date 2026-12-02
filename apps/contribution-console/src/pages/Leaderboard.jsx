@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import { SiteHeader } from '../components/UI/SiteHeader';
+import { UnitLogo } from '../components/UI/UnitSelect';
 
 const DEFAULT_UNIT = 'VKU';
 const ALL_ORGANIZATIONS = '';
@@ -75,17 +76,22 @@ export function Leaderboard() {
                     <>
                         <div className="leaderboard-filter">
                             <label htmlFor="leaderboard-unit">Lọc theo tổ chức</label>
-                            <select
-                                id="leaderboard-unit"
-                                value={selectedUnit}
-                                onChange={(event) => setSelectedUnit(event.target.value)}
-                                disabled={organizations.length === 0}
-                            >
-                                <option value={ALL_ORGANIZATIONS}>Tất cả tổ chức</option>
-                                {organizations.map((unit) => (
-                                    <option key={unit} value={unit}>{unit}</option>
-                                ))}
-                            </select>
+                            <div className="leaderboard-filter-row">
+                                <select
+                                    id="leaderboard-unit"
+                                    value={selectedUnit}
+                                    onChange={(event) => setSelectedUnit(event.target.value)}
+                                    disabled={organizations.length === 0}
+                                >
+                                    <option value={ALL_ORGANIZATIONS}>Tất cả tổ chức</option>
+                                    {organizations.map((unit) => (
+                                        <option key={unit} value={unit}>{unit}</option>
+                                    ))}
+                                </select>
+                                {selectedUnit !== ALL_ORGANIZATIONS && (
+                                    <UnitLogo value={selectedUnit} size={26} rounded={7} />
+                                )}
+                            </div>
                         </div>
                         <p className="leaderboard-summary" role="status" aria-live="polite">
                             {filteredLeaders.length} người đóng góp
@@ -102,7 +108,10 @@ export function Leaderboard() {
                                                 {getRankIcon(rank)}
                                             </span>
                                             <div className="podium-name">{leader.contributor_name}</div>
-                                            <div className="podium-sub">{leader.msv} · {getLeaderUnit(leader)}</div>
+                                            <div className="podium-sub">
+                                                <UnitLogo value={getLeaderUnit(leader)} size={16} rounded={5} />
+                                                <span>{leader.msv} · {getLeaderUnit(leader)}</span>
+                                            </div>
                                             <div className="podium-points">
                                                 {leader.count} <span>điểm</span>
                                             </div>
@@ -157,7 +166,10 @@ export function Leaderboard() {
                                                         <div className="contributor-info">
                                                             <span className="name">{leader.contributor_name}</span>
                                                             <span className="msv">{leader.msv}</span>
-                                                            <span className="unit">{getLeaderUnit(leader)}</span>
+                                                            <span className="unit unit-with-logo">
+                                                                <UnitLogo value={getLeaderUnit(leader)} size={16} rounded={5} />
+                                                                <span>{getLeaderUnit(leader)}</span>
+                                                            </span>
                                                         </div>
                                                     </td>
                                                     <td className="count-cell">{leader.count}</td>

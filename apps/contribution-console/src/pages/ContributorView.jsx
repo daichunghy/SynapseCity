@@ -5,9 +5,11 @@ import { SidebarControls } from '../components/UI/SidebarControls';
 import { MapView } from '../components/Map/MapView';
 import { API_URL } from '../config';
 import { SiteHeader } from '../components/UI/SiteHeader';
+import { UnitSelect, UnitLogo } from '../components/UI/UnitSelect';
+import { UNIT_OPTIONS, normalizeUnitForSubmit } from '../constants/units';
 
 const IDENTITY_KEY = 'openinfra.contributor.v1';
-const EMPTY_IDENTITY = { name: '', msv: '', unit: 'VKU' };
+const EMPTY_IDENTITY = { name: '', msv: '', unit: 'VKU', customUnit: '' };
 
 function readSavedIdentity() {
     try {
@@ -18,6 +20,7 @@ function readSavedIdentity() {
             name: typeof parsed?.name === 'string' ? parsed.name : '',
             msv: typeof parsed?.msv === 'string' ? parsed.msv : '',
             unit: typeof parsed?.unit === 'string' && parsed.unit ? parsed.unit : 'VKU',
+            customUnit: typeof parsed?.customUnit === 'string' ? parsed.customUnit : '',
         };
     } catch {
         return { ...EMPTY_IDENTITY };
@@ -40,6 +43,10 @@ function forgetIdentity() {
     }
 }
 
+function resolveUnit(form) {
+    return normalizeUnitForSubmit(form.unit, form.customUnit);
+}
+
 export function ContributorView() {
     const logic = useMapLogic();
     const [showContribModal, setShowContribModal] = useState(false);
@@ -49,6 +56,15 @@ export function ContributorView() {
     const [submitting, setSubmitting] = useState(false);
 
     const updateField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
+
+    const handleUnitChange = (next) => {
+        setForm((current) => ({
+            ...current,
+            unit: next,
+            // keep custom text only when "Khác" is selected
+            customUnit: next === 'Khác' ? (current.customUnit || '') : '',
+        }));
+    };
 
     const openIdentityEditor = () => {
         setForm(hasSavedIdentity ? { ...savedIdentity } : { ...EMPTY_IDENTITY });
@@ -62,7 +78,13 @@ export function ContributorView() {
             alert('Vui lòng nhập họ tên và MSSV để lưu danh tính.');
             return;
         }
-        const identity = { name, msv, unit: form.unit.trim() || 'VKU' };
+        const unit = resolveUnit(form);
+        const identity = {
+            name,
+            msv,
+            unit,
+            customUnit: form.unit === 'Khác' ? (form.customUnit || '').trim() : '',
+        };
         setSavedIdentity(identity);
         setForm(identity);
         persistIdentity(identity);
@@ -89,7 +111,7 @@ export function ContributorView() {
         if (logic.pendingFeatures.length === 0) return;
         const name = form.name.trim();
         const msv = form.msv.trim();
-        const unit = form.unit.trim() || 'VKU';
+        const unit = resolveUnit(form);
 
         if (!anonymous && (!name || !msv)) {
             alert('Vui lòng nhập họ tên và MSSV, hoặc chọn "Đóng góp ẩn danh".');
@@ -111,7 +133,12 @@ export function ContributorView() {
             }));
 
             if (!anonymous) {
-                const identity = { name, msv, unit };
+                const identity = {
+                    name,
+                    msv,
+                    unit,
+                    customUnit: form.unit === 'Khác' ? (form.customUnit || '').trim() : '',
+                };
                 setSavedIdentity(identity);
                 persistIdentity(identity);
             }
@@ -160,9 +187,17 @@ export function ContributorView() {
                         </span>
                         <div className="identity-copy">
                             <strong>{savedIdentity.name || 'Ẩn danh'}</strong>
-                            <span>
+                            <span className="identity-meta">
                                 {savedIdentity.msv}
                                 {savedIdentity.unit ? ` · ${savedIdentity.unit}` : ''}
+                            </span>
+                            <span className="identity-unit">
+                                <UnitLogo
+                                    value={UNIT_OPTIONS.some((o) => o.value === savedIdentity.unit) ? savedIdentity.unit : 'Khác'}
+                                    size={16}
+                                    rounded={5}
+                                />
+                                <span>{savedIdentity.unit || 'VKU'}</span>
                             </span>
                             <small>Tự động điền cho lần đóng góp sau</small>
                         </div>
@@ -259,13 +294,12 @@ export function ContributorView() {
                         </div>
                         <div className="form-group">
                             <label htmlFor="identity-unit">Đơn vị:</label>
-                            <input
+                            <UnitSelect
                                 id="identity-unit"
-                                type="text"
-                                autoComplete="organization"
                                 value={form.unit}
-                                onChange={(e) => updateField('unit', e.target.value)}
-                                placeholder="VKU"
+                                customValue={form.customUnit}
+                                onChange={handleUnitChange}
+                                onCustomChange={(v) => updateField('customUnit', v)}
                             />
                         </div>
                         <div className="modal-footer">
@@ -318,13 +352,12 @@ export function ContributorView() {
                         </div>
                         <div className="form-group">
                             <label htmlFor="contributor-unit">Đơn vị:</label>
-                            <input
+                            <UnitSelect
                                 id="contributor-unit"
-                                type="text"
-                                autoComplete="organization"
                                 value={form.unit}
-                                onChange={(e) => updateField('unit', e.target.value)}
-                                placeholder="VKU"
+                                customValue={form.customUnit}
+                                onChange={handleUnitChange}
+                                onCustomChange={(v) => updateField('customUnit', v)}
                             />
                         </div>
                         {hasSavedIdentity && (

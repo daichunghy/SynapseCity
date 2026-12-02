@@ -68,13 +68,27 @@ pub async fn list(
     Ok(Json(Value::Array(items)))
 }
 
+/// Moderation is throttled per client IP, except for the single configured
+/// admin account: bulk review would otherwise hit the shared 30/minute window.
+fn enforce_moderation(
+    state: &SharedState,
+    scope: &'static str,
+    user: &AuthUser,
+    ip: &str,
+) -> Result<(), ApiError> {
+    if user.username() == state.config.admin_username {
+        return Ok(());
+    }
+    enforce(state, scope, ip, 30)
+}
+
 pub async fn approve(
     State(state): State<SharedState>,
-    _user: AuthUser,
+    user: AuthUser,
     ip: ClientIp,
     Path(contribution_id): Path<String>,
 ) -> Result<Json<Value>, ApiError> {
-    enforce(&state, "contribution_approve", &ip.0, 30)?;
+    enforce_moderation(&state, "contribution_approve", &user, &ip.0)?;
     match state.storage.approve_contribution(&contribution_id).await? {
         ApproveOutcome::Approved => Ok(Json(json!({ "status": "success" }))),
         // Retrying a completed approval is a no-op, not a duplicate feature.
@@ -88,11 +102,11 @@ pub async fn approve(
 
 pub async fn reject(
     State(state): State<SharedState>,
-    _user: AuthUser,
+    user: AuthUser,
     ip: ClientIp,
     Path(contribution_id): Path<String>,
 ) -> Result<Json<Value>, ApiError> {
-    enforce(&state, "contribution_reject", &ip.0, 30)?;
+    enforce_moderation(&state, "contribution_reject", &user, &ip.0)?;
     if !state.storage.reject_contribution(&contribution_id).await? {
         return Err(ApiError::not_found("Contribution not found"));
     }
