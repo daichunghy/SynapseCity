@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 VKU.VIC
 // Custom SVG icons for infrastructure types
 export const SVG_ICONS = {
   // Trạm điện - Power Station

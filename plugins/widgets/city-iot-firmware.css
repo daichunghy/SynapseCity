@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: 2026 VKU.VIC */
 .iot-fw { font: 14px/1.5 system-ui, sans-serif; color: #0f172a; }
 .iot-fw * { box-sizing: border-box; }
 .iot-fw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }

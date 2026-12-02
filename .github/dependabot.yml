@@ -27,4 +27,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # dtolnay/rust-toolchain tags pin a Rust release (for example @1.89.0);
+      # Dependabot misreads the tag as an action version and proposes
+      # nonexistent Rust releases such as @1.120.0.
+      - dependency-name: "dtolnay/rust-toolchain"
     labels: [enhancement]

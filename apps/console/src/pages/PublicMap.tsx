@@ -25,6 +25,7 @@ import AIChatWidget from "../components/AIChatWidget";
 
 // Extended Asset type with status added by the public projection
 type AssetWithStatus = Asset & {
+    asset_code?: string;
     name?: string;
     status?: string;
     lastPing?: string;
@@ -102,7 +103,7 @@ const PublicMap: React.FC = () => {
     useEffect(() => {
         const assetId = initialAssetIdRef.current;
         if (assetId && displayAssets.length > 0 && !selectedAsset) {
-            const asset = displayAssets.find((a) => getAssetId(a) === assetId || (a as any).asset_code === assetId);
+            const asset = displayAssets.find((a) => getAssetId(a) === assetId || (a as AssetWithStatus).asset_code === assetId);
             if (asset) {
                 setSelectedAsset(asset);
                 setShowAssetInfoModal(true);

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 VKU.VIC
 import { useState, useEffect, useCallback } from 'react';
 import apiClient from '../services/apiClient';
 import { MAP_CENTER as DEFAULT_CENTER, MAP_ZOOM as DEFAULT_ZOOM, INFRASTRUCTURE_TYPES } from '../constants';

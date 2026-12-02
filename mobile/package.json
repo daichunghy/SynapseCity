@@ -1,6 +1,7 @@
 {
   "name": "synapsecity-mobile",
   "version": "0.1.1",
+  "license": "Apache-2.0",
   "main": "index.ts",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

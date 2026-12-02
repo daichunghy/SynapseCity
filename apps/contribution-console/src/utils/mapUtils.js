@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 VKU.VIC
 import L from 'leaflet';
 import { getSVGIcon } from './svgIcons';
 import { INFRASTRUCTURE_TYPES } from '../constants';

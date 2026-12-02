@@ -27,6 +27,15 @@ interface ReportModalProps {
     asset: Asset | null;
 }
 
+// Public projections may carry a richer location than the minimal API Asset.
+type AssetWithReportLocation = Asset & {
+    location?: {
+        address?: string;
+        geometry?: Asset["geometry"];
+    };
+    address?: string;
+};
+
 const ReportModal: React.FC<ReportModalProps> = ({
     isOpen,
     onClose,
@@ -131,6 +140,8 @@ const ReportModal: React.FC<ReportModalProps> = ({
         setIsSubmitting(true);
 
         try {
+            const reportAsset = asset as AssetWithReportLocation;
+            const reportGeometry = reportAsset.location?.geometry || asset.geometry;
             const contactInfo: ContactInfo = {};
             if (contactName) contactInfo.name = contactName;
             if (phoneNumber) contactInfo.phone_number = phoneNumber;
@@ -145,14 +156,14 @@ const ReportModal: React.FC<ReportModalProps> = ({
                     severity,
                     location: {
                         address:
-                            (asset as any).location?.address ||
-                            (asset as any).address ||
+                            reportAsset.location?.address ||
+                            reportAsset.address ||
                             asset.feature_code ||
                             asset.id ||
                             asset._id ||
                             "Incident location",
-                        ...(((asset as any).location?.geometry || asset.geometry)?.type
-                            ? { geometry: (asset as any).location?.geometry || asset.geometry }
+                        ...(reportGeometry?.type
+                            ? { geometry: reportGeometry }
                             : {}),
                     },
                     reported_via: "web",

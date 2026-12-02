@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 VKU.VIC
 export const INFRASTRUCTURE_TYPES = {
   "Trạm điện": { code: "tram_dien", type: "Point", props: ["ampe_ke", "cam_bien_do_nghieng"], color: "#e6194b" },
   "Cột điện": { code: "cot_dien", type: "Point", props: ["cam_bien_do_nghieng"], color: "#3cb44b" },
