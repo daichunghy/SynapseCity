@@ -88,7 +88,9 @@ jobs:
           set -euo pipefail
           OWNER="$(echo "${OWNER}" | tr '[:upper:]' '[:lower:]')"
           for image in synapsecity-city-service synapsecity-gateway synapsecity-console synapsecity-contribution-service synapsecity-contribution-console synapsecity-iot-bridge synapsecity-iot-mock; do
-            docker run --rm -v "$PWD/sbom:/sbom" anchore/syft:latest \
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$PWD/sbom:/sbom" anchore/syft:latest \
               "docker:ghcr.io/${OWNER}/${image}:latest" \
               -o "spdx-json=/sbom/image-${image}.spdx.json"
           done
