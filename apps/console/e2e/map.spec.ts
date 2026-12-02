@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 VKU.VIC
 import { describe, test, expect, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { navigateTo, signOut } from './helpers';
 
 describe('Public Map Page', () => {
@@ -33,51 +32,14 @@ describe('Public Map Page', () => {
     });
   });
 
-  test('should display geospatial search controls when enabled', async () => {
-    // Check for address search
+  test('should not expose authenticated geosearch controls to anonymous visitors', async () => {
+    // Issue #118: public search controls stay hidden until a public read-only
+    // geo endpoint exists; the current controls call authenticated operator APIs.
     await waitFor(() => {
-      const addressSearch = screen.queryByPlaceholderText(/search address|tìm kiếm địa chỉ/i);
-      expect(addressSearch).toBeTruthy();
+      expect(screen.queryByPlaceholderText(/search address|tìm kiếm địa chỉ/i)).toBeNull();
+      expect(screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /draw area|vẽ khu vực/i })).toBeNull();
     });
-
-    // Check for nearby search button
-    const nearbySearch = screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i });
-    expect(nearbySearch).toBeTruthy();
-
-    // Check for polygon draw button
-    const polygonDraw = screen.queryByRole('button', { name: /draw area|vẽ khu vực/i });
-    expect(polygonDraw).toBeTruthy();
-  });
-
-  test('should open nearby search panel', async () => {
-    const nearbyButton = screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i });
-    expect(nearbyButton).toBeTruthy();
-
-    if (nearbyButton) {
-      await userEvent.click(nearbyButton);
-
-      // Check for radius input
-      await waitFor(() => {
-        const radiusInput = screen.queryByLabelText(/radius/i) ||
-                           document.querySelector('input[type="number"]');
-        expect(radiusInput).toBeTruthy();
-      });
-    }
-  });
-
-  test('should perform address search', async () => {
-    const addressInput = screen.queryByPlaceholderText(/search address|tìm kiếm địa chỉ/i);
-    expect(addressInput).toBeTruthy();
-
-    if (addressInput) {
-      await userEvent.type(addressInput, 'Da Nang');
-
-      // Wait for suggestions or results
-      await waitFor(() => {}, { timeout: 1000 });
-
-      // Check if suggestions appear or geocoding happens
-      // Suggestions may or may not appear depending on API response
-    }
   });
 
   test('should display map controls', async () => {
@@ -104,25 +66,4 @@ describe('Public Map Page', () => {
     }
   });
 
-  test('should filter assets by polygon', async () => {
-    const drawButton = await waitFor(() => {
-      const btn = screen.queryByRole('button', { name: /draw area|draw polygon|vẽ khu vực/i });
-      expect(btn).toBeTruthy();
-      return btn;
-    }, { timeout: 2000 });
-
-    if (drawButton) {
-      await userEvent.click(drawButton);
-
-      // Wait for drawing mode to activate
-      await waitFor(() => {
-        // Check if drawing instructions appear (may or may not show instructions)
-        const drawingText = screen.queryByText(/click on map|draw polygon/i);
-        // Instructions are optional - test passes if button was clicked
-        if (drawingText) {
-          expect(drawingText).toBeTruthy();
-        }
-      }, { timeout: 1000 });
-    }
-  });
 });

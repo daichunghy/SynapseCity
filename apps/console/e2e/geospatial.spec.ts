@@ -2,158 +2,33 @@
 // SPDX-FileCopyrightText: 2026 VKU.VIC
 import { describe, test, expect, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { navigateTo, signOut } from './helpers';
 
-describe('Geospatial Features', () => {
+describe('Public map geospatial contract', () => {
   beforeEach(async () => {
-        signOut();
+    signOut();
     await navigateTo('/map');
-    await waitFor(() => document.body, { timeout: 5000 }); // Wait for map to load
+    await waitFor(() => {
+      expect(document.querySelector('.leaflet-container')).toBeTruthy();
+    }, { timeout: 10000 });
   });
 
-  test('should display all geospatial search components', async () => {
-    // Address search
-    const addressSearch = screen.queryByPlaceholderText(/search address|tìm kiếm địa chỉ/i);
+  test('does not expose authenticated geosearch controls to anonymous visitors', async () => {
+    // Issue #118: the public map must not advertise address/nearby/polygon
+    // search until a public read-only endpoint exists. The controls call
+    // authenticated /v1/geo/* operator APIs and return 401 for anonymous users.
     await waitFor(() => {
-      expect(addressSearch).toBeTruthy();
+      expect(screen.queryByPlaceholderText(/search address|tìm kiếm địa chỉ/i)).toBeNull();
+      expect(screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /draw area|vẽ khu vực/i })).toBeNull();
     });
-
-    // Nearby search button
-    const nearbyButton = screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i });
-    expect(nearbyButton).toBeTruthy();
-
-    // Polygon draw button
-    const polygonButton = screen.queryByRole('button', { name: /draw area|vẽ khu vực/i });
-    expect(polygonButton).toBeTruthy();
   });
 
-  test('should open and close nearby search panel', async () => {
-    const nearbyButton = screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i });
-    expect(nearbyButton).toBeTruthy();
-
-    if (nearbyButton) {
-      // Open panel
-      await userEvent.click(nearbyButton);
-      await waitFor(() => {}, { timeout: 500 });
-
-      // Check for radius input
-      const radiusInput = screen.queryByLabelText(/radius/i) ||
-                         document.querySelector('input[type="number"]');
-      expect(radiusInput).toBeTruthy();
-
-      // Close panel
-      const closeButton = screen.queryByRole('button', { name: /close/i });
-      if (closeButton) {
-        await userEvent.click(closeButton);
-      }
-    }
-  });
-
-  test('should change search radius', async () => {
-    // Wait for map to load first
-    await waitFor(() => {
-      const mapContainer = document.querySelector('.leaflet-container');
-      expect(mapContainer).toBeTruthy();
-    }, { timeout: 3000 });
-
-    // Try to find the nearby search button
-    const nearbyButton = screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i }) ||
-                        screen.queryByText(/nearby search|tìm kiếm xung quanh/i)?.closest('button') as HTMLButtonElement ||
-                        Array.from(document.querySelectorAll('button')).find(btn =>
-                          btn.textContent?.toLowerCase().includes('nearby')
-                        ) as HTMLButtonElement;
-
-    if (!nearbyButton) {
-      // If button not found, skip test (geospatial features may not be enabled)
-      return;
-    }
-
-    await userEvent.click(nearbyButton);
-
-    // Wait for panel to open and radius input to appear
-    const radiusInput = await waitFor(() => {
-      const input = screen.queryByLabelText(/radius/i) ||
-                   document.querySelector('input[type="number"]') as HTMLInputElement;
-      if (!input) throw new Error('Radius input not found');
-      return input;
-    }, { timeout: 2000 });
-
-    await userEvent.clear(radiusInput);
-    await userEvent.type(radiusInput, '1000');
-    await waitFor(() => {
-      expect(radiusInput.value).toBe('1000');
-    }, { timeout: 2000 });
-  });
-
-  test('should perform address autocomplete search', async () => {
-    const addressInput = screen.queryByPlaceholderText(/search address|tìm kiếm địa chỉ/i);
-    expect(addressInput).toBeTruthy();
-
-    if (addressInput) {
-      // Type address
-      await userEvent.type(addressInput, 'Da Nang');
-      await waitFor(() => {}, { timeout: 1000 }); // Wait for debounce
-
-      // Check if suggestions appear (may or may not depending on API)
-      // Suggestions are optional - API may not return results in test environment
-    }
-  });
-
-  test('should activate polygon drawing mode', async () => {
-    const drawButton = screen.queryByRole('button', { name: /draw area|vẽ khu vực/i });
-    expect(drawButton).toBeTruthy();
-
-    if (drawButton) {
-      await userEvent.click(drawButton);
-
-      await waitFor(() => {
-        // Check for drawing instructions
-        const drawingText = screen.queryByText(/click on map|draw polygon|nhấn vào bản đồ|vẽ đa giác/i);
-        expect(drawingText).toBeTruthy();
-      });
-    }
-  });
-
-  test('should clear geospatial search results', async () => {
-    // Wait for map to load first
-    await waitFor(() => {
-      const mapContainer = document.querySelector('.leaflet-container');
-      expect(mapContainer).toBeTruthy();
-    }, { timeout: 3000 });
-
-    // Try to find the nearby search button
-    const nearbyButton = screen.queryByRole('button', { name: /nearby search|tìm kiếm xung quanh/i }) ||
-                        screen.queryByText(/nearby search|tìm kiếm xung quanh/i)?.closest('button') as HTMLButtonElement ||
-                        Array.from(document.querySelectorAll('button')).find(btn =>
-                          btn.textContent?.toLowerCase().includes('nearby')
-                        ) as HTMLButtonElement;
-
-    if (!nearbyButton) {
-      // If button not found, skip test (geospatial features may not be enabled)
-      return;
-    }
-
-    await userEvent.click(nearbyButton);
-    await waitFor(() => {}, { timeout: 500 });
-
-    // Perform a search (if search button exists)
-    const searchButton = screen.queryByRole('button', { name: /search from map center|search/i });
-    if (searchButton) {
-      await userEvent.click(searchButton);
-      await waitFor(() => {}, { timeout: 1000 });
-    }
-
-    // Look for clear button (X button to close panel)
-    const clearButton = screen.queryByRole('button', { name: /close/i }) ||
-                       document.querySelector('button[aria-label*="close" i]') ||
-                       Array.from(document.querySelectorAll('button')).find(btn =>
-                         btn.querySelector('svg') && btn.textContent === ''
-                       );
-    if (clearButton) {
-      await userEvent.click(clearButton as HTMLButtonElement);
-    }
-    // Test passes if we can interact with the nearby search panel
-    expect(true).toBe(true);
+  test('keeps the public map and its view controls usable', async () => {
+    const mapContainer = document.querySelector('.leaflet-container');
+    expect(mapContainer).toBeTruthy();
+    expect(
+      document.querySelectorAll('button[title*="View"], button[title*="Chế độ"], button[title*="Bản đồ"]').length,
+    ).toBeGreaterThan(0);
   });
 });
