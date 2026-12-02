@@ -38,9 +38,14 @@
 
 ### Demo
 
-![SynapseCity closed-loop citizen report and command center demo](docs/demos/synapsecity.gif)
+![SynapseCity closed-loop urban operations demo](docs/demos/synapsecity.gif)
 
-End-to-end screen recording with real clicks and English captions (~25s): Da Nang public asset map → open live asset lifecycle detail → submit a geo-tagged citizen field report and receive a `#INC-…` tracking reference → switch to the SynapseDX City Command Center workspace for live triage and operational metrics → generate a grounded ops summary with the AI Assistant (`Summarize this page`; temporary demo report deleted afterwards via Tier-2 API).
+End-to-end screen recording with real clicks and English captions (~35s):
+1. **Citizen Portal (`synapsecity.sbs/map`)** — Inspect a live Da Nang infrastructure asset on the public GIS map and open its lifecycle detail view.
+2. **Field Incident Submission (`synapsecity.sbs/public/report`)** — Submit a geo-tagged Vietnamese field report and receive a PII-safe `#INC-2026-…` tracking code.
+3. **City Command Center (`synapsedx.sbs/workspace?product=city`)** — Open **Incident desk** to locate that exact `#INC-2026-…` report synced live into Tier-2, then switch to **Maintenance workshop** for work order dispatch (`Create a work order`).
+4. **Urban Telemetry & AI Assistant (`Overview`)** — Review live KPIs, VietMap GIS, and context-aware AI Assistant prompts (`Summarize this page` + `What should I do next?`; temporary demo incident deleted afterwards via Tier-2 API).
+
 Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4) · Poster: [synapsecity-poster.png](docs/demos/synapsecity-poster.png). Recorded 2026-12-02 against the live deployment.
 
 ## Key Features
