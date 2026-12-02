@@ -100,7 +100,10 @@ function LocationPickerMap({
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.CircleMarker | null>(null)
   const onPickRef = useRef(onPick)
-  onPickRef.current = onPick
+
+  useEffect(() => {
+    onPickRef.current = onPick
+  }, [onPick])
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
