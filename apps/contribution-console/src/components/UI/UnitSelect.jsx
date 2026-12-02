@@ -6,7 +6,7 @@ import { UNIT_OPTIONS } from '../../constants/units';
 export function UnitLogo({ value, size = 22, rounded = 6 }) {
   const opt = UNIT_OPTIONS.find((o) => o.value === value);
   if (!opt || !opt.logo) {
-    const short = (value || 'Khác').slice(0, 2).toUpperCase();
+    const short = (opt && opt.value !== 'Khác' ? opt.short || opt.value : (value || 'Khác')).slice(0, 3).toUpperCase();
     return (
       <span
         aria-hidden="true"

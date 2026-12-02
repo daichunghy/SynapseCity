@@ -6,6 +6,8 @@
 //   (Wikimedia Commons, logo thương hiệu FPT Software)
 // - VIC: logo tự thiết kế cho CLB Lập trình VIC (chưa có logo công bố chính thức),
 //   phong cách </> trên nền tối.
+// - Đại học Duy Tân: https://duytan.edu.vn/truyen-thong/bieu-tuong-sd6 (trang biểu tượng chính thức)
+// - mgm technology partners: https://www.mgm-tp.com/images/mgm-Logo-2016-CYMK-schwarz.svg
 export const UNIT_OPTIONS = [
   {
     value: 'VKU',
@@ -16,11 +18,27 @@ export const UNIT_OPTIONS = [
     wide: true,
   },
   {
+    value: 'Đại học Duy Tân',
+    label: 'Đại học Duy Tân (DTU)',
+    short: 'DTU',
+    logo: '/logos/duytan.png',
+    color: '#0b5cad',
+    wide: false,
+  },
+  {
     value: 'FPT Software',
     label: 'FPT Software',
     short: 'FPT',
     logo: '/logos/fpt-software.svg',
     color: '#f27226',
+    wide: true,
+  },
+  {
+    value: 'mgm technology partners',
+    label: 'mgm technology partners',
+    short: 'mgm',
+    logo: '/logos/mgm.svg',
+    color: '#0077b3',
     wide: true,
   },
   {
@@ -49,7 +67,9 @@ export function unitMeta(value) {
   const v = String(value || '').trim();
   const found = UNIT_OPTIONS.find((o) => o.value.toLowerCase() === v.toLowerCase());
   if (found) return found;
-  if (!v || v.toLowerCase() === 'khác') return UNIT_OPTIONS[3];
+  if (!v || v.toLowerCase() === 'khác') {
+    return UNIT_OPTIONS.find((o) => o.value === 'Khác') || UNIT_OPTIONS[UNIT_OPTIONS.length - 1];
+  }
   // Custom unit typed by user
   return { value: v, label: v, short: v.slice(0, 8), logo: null, color: '#64748b', custom: true };
 }
