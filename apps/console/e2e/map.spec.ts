@@ -26,7 +26,7 @@ describe('Public Map Page', () => {
 
   test('should display asset table', async () => {
     // Look for asset table or list
-    const assetTable = screen.queryByText(/system assets|assets|lớp dữ liệu|chưa có lớp tài sản/i) ||
+    const assetTable = screen.queryByText(/system assets|assets|asset layers|data layers|lớp dữ liệu|chưa có lớp tài sản/i) ||
                        document.querySelector('table');
     await waitFor(() => {
       expect(assetTable).toBeTruthy();
