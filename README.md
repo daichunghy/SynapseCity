@@ -38,10 +38,10 @@
 
 ### Demo
 
-![SynapseCity citizen report flow](docs/demos/synapsecity.gif)
+![SynapseCity closed-loop citizen report and command center demo](docs/demos/synapsecity.gif)
 
-Short screen recording with real clicks (English captions): public asset map → open an asset → inspect its detail → fill and submit a citizen report → receive a public tracking reference (test report deleted afterwards).
-Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4). Recorded 2026-11-30 against the live demo.
+End-to-end screen recording with real clicks and English captions (~25s): Da Nang public asset map → open live asset lifecycle detail → submit a geo-tagged citizen field report and receive a `#INC-…` tracking reference → switch to the SynapseDX City Command Center workspace for live triage and operational metrics → generate a grounded ops summary with the AI Assistant (`Summarize this page`; temporary demo report deleted afterwards via Tier-2 API).
+Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4) · Poster: [synapsecity-poster.png](docs/demos/synapsecity-poster.png). Recorded 2026-12-02 against the live deployment.
 
 ## Key Features
 
