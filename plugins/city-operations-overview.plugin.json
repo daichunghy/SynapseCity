@@ -275,7 +275,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "b9422fb3fb06715a2b4f5246cef1358e62202c2d74a135ef6825c4009426e117"
+          "checksum": "368408f4790cff099270638f2545398c1834f2d4ca05ba1afa28034cde1a3e75"
         }
       },
       {
@@ -325,7 +325,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-create",
-          "checksum": "39b24d498da1f6793d875f1aa8b155a6808dfa13986a4aa8f11efcf7023dcc13"
+          "checksum": "769342effeacf588f7d2d5725fcf47938690d054e09ca4b3db322a36e403eff8"
         }
       },
       {
@@ -1093,5 +1093,5 @@
     "revision": "2026-11-15.business",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:49f20e7635660a236041b2a1a69d47e3d4e7372ebbae6ccfe330f04a7b5ed747"
+  "checksum": "sha256:2329dda136a9dde26b4715efef4355debdc7ca7f41422689841549a87fb22133"
 }

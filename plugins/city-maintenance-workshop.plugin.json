@@ -160,13 +160,13 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-create",
-          "checksum": "39b24d498da1f6793d875f1aa8b155a6808dfa13986a4aa8f11efcf7023dcc13"
+          "checksum": "769342effeacf588f7d2d5725fcf47938690d054e09ca4b3db322a36e403eff8"
         }
       },
       {
         "id": "maintenance-assign",
         "type": "form",
-        "title": "Assign a work order",
+        "title": "Phân công / Chuyển giao",
         "width": "half",
         "action": "update",
         "fields": [
@@ -174,7 +174,8 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "assigned_to",
@@ -184,14 +185,15 @@
             "optionsResource": "users",
             "optionsAction": "act-maintenance-assign-opt-assigned-to",
             "optionRole": "operator,technician",
-            "optionStatus": "active"
+            "optionStatus": "active",
+            "selectionPath": "assigned_to_id"
           }
         ],
         "onSubmit": "act-maintenance-assign-submit",
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-assign",
-          "checksum": "6a62ad14c1ddbbfd5da2c6fd5f595a5c2679aeebc6cf3322f98d041cdba04361"
+          "checksum": "8e2cb8913b6b7ce14453b09e5dccec54d1d0a5a087383007aee492dea5336f32"
         }
       },
       {
@@ -205,14 +207,15 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           }
         ],
         "onSubmit": "act-maintenance-start-submit",
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-start",
-          "checksum": "dfd35d0edde3fdf572da52145087325551743c5dbae003b985fe0899859107ae"
+          "checksum": "3c994fd30488bbd4d4c9da9d862b89c04cdf6a6244cfecccd4c5fda312648ecb"
         }
       },
       {
@@ -226,7 +229,8 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "work_performed",
@@ -248,7 +252,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-complete",
-          "checksum": "1149ab6bc6f3b2f18d232dbd4cfed884f41db95594d23bfdc406cee9ca810aca"
+          "checksum": "3cbfff1147dccdb3acecb5a32370df7eb62ef765b42f3839f7e979debd8cf4e2"
         }
       },
       {
@@ -262,7 +266,8 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "notes",
@@ -274,7 +279,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-cancel",
-          "checksum": "d7784e36d4d26dc1c85ad5af790b2ce1f7fe73d56238704456eaca3f8726eeda"
+          "checksum": "b8be4b2b17670f07a459ae2d2819dff09ae9f1629c1064da245ce9c584f567a2"
         }
       },
       {
@@ -324,7 +329,8 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Anchor work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "cycle_days",
@@ -352,7 +358,7 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-schedule",
-          "checksum": "568266fb68405e0a93bc993bc057e061daad31714c132af807bf64977de425df"
+          "checksum": "da855e2429985031ddcab70365d174fb020a45e3b8069898f079c4e90f1a9d9b"
         }
       },
       {
@@ -381,6 +387,144 @@
         "workflowRef": {
           "name": "city-maintenance-schedule-check",
           "checksum": "939175b22a692c733dbbe0b452002b41ee5fd2fb5b0507f0a35319d10d5ae1b1"
+        }
+      },
+      {
+        "id": "maintenance-edit",
+        "type": "form",
+        "title": "Sửa thông tin lệnh bảo trì",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "work_order_id",
+            "type": "text",
+            "label": "Mã lệnh bảo trì",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Tiêu đề công việc",
+            "selectionPath": "title"
+          },
+          {
+            "name": "priority",
+            "type": "select",
+            "label": "Độ ưu tiên",
+            "selectionPath": "priority",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "urgent"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "select",
+            "label": "Trạng thái",
+            "selectionPath": "status",
+            "options": [
+              "scheduled",
+              "assigned",
+              "in_progress",
+              "on_hold",
+              "waiting_approval",
+              "completed",
+              "cancelled"
+            ]
+          },
+          {
+            "name": "assigned_to",
+            "type": "select",
+            "label": "Kỹ thuật viên phụ trách",
+            "selectionPath": "assigned_to_id",
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-maintenance-edit-opt-assigned-to",
+            "optionsResource": "users"
+          },
+          {
+            "name": "scheduled_date",
+            "type": "text",
+            "label": "Ngày dự kiến (YYYY-MM-DD)",
+            "selectionPath": "scheduled_date"
+          },
+          {
+            "name": "estimated_cost",
+            "type": "number",
+            "label": "Chi phí dự kiến",
+            "selectionPath": "estimated_cost"
+          },
+          {
+            "name": "actual_cost",
+            "type": "number",
+            "label": "Chi phí thực tế",
+            "selectionPath": "actual_cost"
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "label": "Mô tả công việc",
+            "selectionPath": "description"
+          },
+          {
+            "name": "work_performed",
+            "type": "textarea",
+            "label": "Kết quả thi công",
+            "selectionPath": "work_performed"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Ghi chú thay đổi"
+          }
+        ],
+        "onSubmit": "act-maintenance-edit-submit",
+        "resource": "maintenance",
+        "workflowRef": {
+          "name": "city-maintenance-edit",
+          "checksum": "9743609c84fc5ec83e317734a4f5bb06d7503da38a0e492e2bec3d8faa9def3b"
+        }
+      },
+      {
+        "id": "maintenance-note",
+        "type": "form",
+        "title": "Thêm bình luận / nhật ký hiện trường",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "work_order_id",
+            "type": "text",
+            "label": "Mã lệnh bảo trì",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "comment",
+            "type": "textarea",
+            "label": "Nội dung ghi chú",
+            "required": true
+          },
+          {
+            "name": "is_internal",
+            "type": "select",
+            "label": "Phạm vi",
+            "options": [
+              "false",
+              "true"
+            ]
+          }
+        ],
+        "onSubmit": "act-maintenance-note-submit",
+        "resource": "maintenance",
+        "workflowRef": {
+          "name": "city-maintenance-comment",
+          "checksum": "0f9e1767fcf0af01b1c1e3af6fbf17e30a33bbe84e88e6e0e2dd921402482cbc"
         }
       },
       {
@@ -1040,6 +1184,158 @@
           "inputs": [],
           "actions": []
         }
+      },
+      {
+        "id": "act-maintenance-edit-submit",
+        "type": "action",
+        "title": "Submit Sửa thông tin lệnh bảo trì",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "maintenance-edit",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "work_order_id",
+              "value": "values.work_order_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "title",
+              "value": "values.title",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "priority",
+              "value": "values.priority",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "status",
+              "value": "values.status",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "assigned_to",
+              "value": "values.assigned_to",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "scheduled_date",
+              "value": "values.scheduled_date",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "estimated_cost",
+              "value": "values.estimated_cost",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "actual_cost",
+              "value": "values.actual_cost",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "description",
+              "value": "values.description",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "work_performed",
+              "value": "values.work_performed",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-edit-open",
+        "type": "action",
+        "title": "Open Sửa thông tin lệnh bảo trì",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "maintenance-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-edit-opt-assigned-to",
+        "type": "action",
+        "title": "Options Edit maintenance · assigned_to",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "maintenance-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-note-submit",
+        "type": "action",
+        "title": "Submit Thêm bình luận / nhật ký hiện trường",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "maintenance-note",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "work_order_id",
+              "value": "values.work_order_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "comment",
+              "value": "values.comment",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "is_internal",
+              "value": "values.is_internal",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-note-open",
+        "type": "action",
+        "title": "Open Thêm bình luận / nhật ký hiện trường",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "maintenance-note",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
       }
     ]
   },
@@ -1048,5 +1344,5 @@
     "revision": "2026-11-15.business",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:08c5a531a61b6abe33c82e715720820d4157fd1a35cacd9543be5a0be9eeb269"
+  "checksum": "sha256:85a23ebec67e8bac9bc457390d79a8c5872ab3d0b40ce4f1a19ff3bb9b883322"
 }

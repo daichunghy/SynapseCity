@@ -167,6 +167,11 @@ test('a technician is scoped to their own work orders and cannot approve or mana
   assert.deepEqual(ids, ['maint-own'], 'a technician must only see their own work orders');
   assert.equal((await request('/v1/maintenance/maint-other', json('GET', undefined, technician))).status, 404);
 
+  assert.ok(auth.permissionsForRole('technician').includes('incidents:write'), 'technician should have incidents:write');
+  assert.ok(auth.permissionsForRole('technician').includes('ai:use'), 'technician should have ai:use');
+  const createdIncident = await request('/v1/incidents', json('POST', { title: 'Tech field report', category: 'damage' }, technician));
+  assert.equal(createdIncident.status, 201, 'technician can report/create operational incident');
+
   for (const probe of [
     { method: 'POST', path: '/v1/assets', body: { name: 'technician asset' } },
     { method: 'POST', path: '/v1/budgets/b-1/approve', body: {} },

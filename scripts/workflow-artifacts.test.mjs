@@ -229,6 +229,7 @@ test('incident workflows route private fields to the sidecar and redact actual p
     const cases = [
         ['city-incident-comment', { incident_id: 'inc-1', comment: 'Private crew note', is_internal: true }],
         ['city-incident-assign', { incident_id: 'inc-1', assigned_to: 'operator-2' }],
+        ['city-incident-edit', { incident_id: 'inc-1', title: 'Updated pump', severity: 'critical', assigned_to: 'operator-3', notes: 'Flexible edit' }],
         ['city-incident-resolve', { incident_id: 'inc-1', resolution_notes: 'Fixed privately', resolution_type: 'fixed' }],
         ['city-incident-close', { incident_id: 'inc-1', notes: 'Closed privately' }],
         ['city-incident-reject', { incident_id: 'inc-1', reason: 'Not an issue privately' }],
@@ -295,12 +296,49 @@ test('incident workflows route private fields to the sidecar and redact actual p
         const existing = runCode(workflow.nodes.find((node) => node.id === 'prepare-sidecar').parameters.code, {
             statusCode: 200,
             input: plan,
-            body: { items: [{ id: 'internal-inc-1', version: 7, data: { contact_info: { phone_number: '0900' }, internal_notes: 'keep me' } }] },
+            body: { items: [{ id: 'internal-inc-1', version: 7, data: { contact_info: { phone_number: '0900' }, internal_notes: 'keep me', internal_comments: [{ id: 'sidecar-keep-1', comment: 'Earlier history', is_internal: true }] } }] },
         });
         assert.equal(existing.sidecar.exists, true);
         assert.equal(existing.sidecar.body.ifVersion, 7);
         assert.equal(existing.sidecar.body.data.internal_notes, 'keep me');
+        assert.ok(existing.sidecar.body.data.internal_comments.some((entry) => entry.id === 'sidecar-keep-1'), `${name}: must preserve existing sidecar internal_comments`);
     }
+
+    // Flexible lifecycle assertions: close resolved incident, verify rework/close, re-assign while investigating, reopen via edit
+    const runIncidentStep = (name, fields, currentData, sidecarData = {}) => {
+        const wf = readWorkflow(`plugins/workflows/${name}.workflow.json`);
+        const action = runCode(wf.nodes.find((n) => n.id === 'validate-envelope').parameters.code, {
+            pluginId: 'plugin-test', widgetId: 'widget-test', product: 'city', resource: 'incidents',
+            submittedBy: 'tech-user', submittedAt: '2026-11-26T12:00:00.000Z', fields,
+        });
+        const plan = runCode(wf.nodes.find((n) => n.id === 'merge-record').parameters.code, {
+            statusCode: 200, input: action, body: { version: 5, data: currentData },
+        });
+        return runCode(wf.nodes.find((n) => n.id === 'prepare-sidecar').parameters.code, {
+            statusCode: 200, input: plan, body: { items: [{ id: 'internal-' + currentData.id, version: 2, data: sidecarData }] },
+        });
+    };
+
+    const closedResolved = runIncidentStep('city-incident-close', { incident_id: 'inc-2', notes: 'Nghiệm thu ok' }, { id: 'inc-2', title: 'Flood', status: 'resolved' });
+    assert.equal(closedResolved.body.data.status, 'closed');
+    assert.ok(closedResolved.sidecar.body.data.internal_comments.some((c) => c.action === 'incidents.close' && c.immutable === true));
+
+    const verifyRework = runIncidentStep('city-incident-verify', { incident_id: 'inc-2', verdict: 'rework', notes: 'Cần sơn lại' }, { id: 'inc-2', title: 'Flood', status: 'resolved' });
+    assert.equal(verifyRework.body.data.status, 'investigating');
+    assert.equal(verifyRework.body.data.ai_verification_status, 'rework_requested');
+
+    const verifyPassClose = runIncidentStep('city-incident-verify', { incident_id: 'inc-2', verdict: 'pass_and_close' }, { id: 'inc-2', title: 'Flood', status: 'resolved' });
+    assert.equal(verifyPassClose.body.data.status, 'closed');
+    assert.equal(verifyPassClose.body.data.ai_verification_status, 'verified');
+
+    const reassignInvestigating = runIncidentStep('city-incident-assign', { incident_id: 'inc-2', assigned_to: 'tech-2', notes: 'Bàn giao ca' }, { id: 'inc-2', title: 'Flood', status: 'investigating' }, { assigned_to: 'tech-1' });
+    assert.equal(reassignInvestigating.body.data.status, 'investigating');
+    assert.equal(reassignInvestigating.sidecar.body.data.assigned_to, 'tech-2');
+    assert.ok(reassignInvestigating.sidecar.body.data.internal_comments.some((c) => c.changes?.some((ch) => ch.field === 'assigned_to' && ch.from === 'tech-1' && ch.to === 'tech-2')));
+
+    const reopened = runIncidentStep('city-incident-edit', { incident_id: 'inc-2', status: 'acknowledged', severity: 'critical', notes: 'Reopen' }, { id: 'inc-2', title: 'Flood', status: 'closed', severity: 'medium' });
+    assert.equal(reopened.body.data.status, 'acknowledged');
+    assert.equal(reopened.body.data.severity, 'critical');
 
     const merge = readWorkflow('plugins/workflows/city-incident-merge.workflow.json');
     const mergeAction = runCode(merge.nodes.find((node) => node.id === 'validate-envelope').parameters.code, {

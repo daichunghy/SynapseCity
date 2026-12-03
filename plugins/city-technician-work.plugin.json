@@ -125,11 +125,14 @@
         "width": "full",
         "columns": [
           "id",
+          "incident_number",
           "title",
           "category",
           "severity",
           "status",
-          "asset_id"
+          "ai_verification_status",
+          "assigned_to",
+          "reported_at"
         ],
         "resource": "incidents",
         "onLoad": "act-incidents-table-load",
@@ -153,13 +156,14 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           }
         ],
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-start",
-          "checksum": "dfd35d0edde3fdf572da52145087325551743c5dbae003b985fe0899859107ae"
+          "checksum": "3c994fd30488bbd4d4c9da9d862b89c04cdf6a6244cfecccd4c5fda312648ecb"
         },
         "onSubmit": "act-maintenance-start-submit"
       },
@@ -174,7 +178,8 @@
             "name": "work_order_id",
             "type": "text",
             "label": "Work order id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "work_performed",
@@ -195,63 +200,550 @@
         "resource": "maintenance",
         "workflowRef": {
           "name": "city-maintenance-complete",
-          "checksum": "1149ab6bc6f3b2f18d232dbd4cfed884f41db95594d23bfdc406cee9ca810aca"
+          "checksum": "3cbfff1147dccdb3acecb5a32370df7eb62ef765b42f3839f7e979debd8cf4e2"
         },
         "onSubmit": "act-maintenance-complete-submit"
       },
       {
         "id": "maintenance-note",
         "type": "form",
-        "title": "Add a work note",
+        "title": "Thêm bình luận / nhật ký hiện trường",
         "width": "half",
         "action": "update",
         "fields": [
           {
-            "name": "record_id",
+            "name": "work_order_id",
             "type": "text",
-            "label": "Work order id",
+            "label": "Mã lệnh bảo trì",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "comment",
+            "type": "textarea",
+            "label": "Nội dung ghi chú",
             "required": true
           },
           {
-            "name": "notes",
-            "type": "textarea",
-            "label": "Note",
-            "required": true
+            "name": "is_internal",
+            "type": "select",
+            "label": "Phạm vi",
+            "options": [
+              "false",
+              "true"
+            ]
           }
         ],
+        "onSubmit": "act-maintenance-note-submit",
         "resource": "maintenance",
         "workflowRef": {
-          "name": "city-workspace-actions",
-          "checksum": "6727cac2bb79d33a9b1327c4deba49a0321389b7ae910e946a227a20b66321aa"
-        },
-        "onSubmit": "act-maintenance-note-submit"
+          "name": "city-maintenance-comment",
+          "checksum": "0f9e1767fcf0af01b1c1e3af6fbf17e30a33bbe84e88e6e0e2dd921402482cbc"
+        }
       },
       {
         "id": "incident-note",
         "type": "form",
-        "title": "Add an incident note",
+        "title": "Thêm bình luận sự cố",
         "width": "half",
-        "action": "execute",
+        "action": "update",
         "fields": [
           {
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "comment",
             "type": "textarea",
             "label": "Comment",
             "required": true
+          },
+          {
+            "name": "is_internal",
+            "type": "select",
+            "label": "Phạm vi",
+            "options": [
+              "false",
+              "true"
+            ]
           }
         ],
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-comment",
-          "checksum": "b7aaf9f86bdc26c04b1aed01638890909a106333155c0f249577b5a8897dc58f"
+          "checksum": "ced5ebffcf681b209bd56826c0e32af826a348489e26469b42438bf864c2b61f"
         },
         "onSubmit": "act-incident-note-submit"
+      },
+      {
+        "id": "incident-create",
+        "type": "form",
+        "title": "Tạo báo cáo sự cố hiện trường",
+        "width": "half",
+        "action": "create",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Tiêu đề sự cố",
+            "required": true
+          },
+          {
+            "name": "category",
+            "type": "select",
+            "label": "Phân loại",
+            "required": true,
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
+          },
+          {
+            "name": "severity",
+            "type": "select",
+            "label": "Mức độ",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "label": "Mô tả hiện trạng"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản",
+            "optionsAction": "act-incident-create-opt-asset-id",
+            "optionsResource": "assets"
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "label": "Địa chỉ"
+          }
+        ],
+        "onSubmit": "act-incident-create-submit",
+        "resource": "incidents",
+        "workflowRef": {
+          "name": "city-incident-create",
+          "checksum": "368408f4790cff099270638f2545398c1834f2d4ca05ba1afa28034cde1a3e75"
+        }
+      },
+      {
+        "id": "incident-acknowledge",
+        "type": "form",
+        "title": "Tiếp nhận sự cố",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "text",
+            "label": "Mã sự cố",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Ghi chú tiếp nhận"
+          }
+        ],
+        "onSubmit": "act-incident-acknowledge-submit",
+        "resource": "incidents",
+        "workflowRef": {
+          "name": "city-incident-acknowledge",
+          "checksum": "950432f1527e2523a887d1fe6aa0fd95d4143827c558c6fba32d7454998a46d1"
+        }
+      },
+      {
+        "id": "incident-assign",
+        "type": "form",
+        "title": "Nhận việc / Chuyển giao sự cố",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "text",
+            "label": "Mã sự cố",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "assigned_to",
+            "type": "select",
+            "label": "Phân công / Chuyển giao cho",
+            "required": true,
+            "selectionPath": "assigned_to_id",
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-incident-assign-opt-assigned-to",
+            "optionsResource": "users"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Ghi chú nhận việc / bàn giao"
+          }
+        ],
+        "onSubmit": "act-incident-assign-submit",
+        "resource": "incidents",
+        "workflowRef": {
+          "name": "city-incident-assign",
+          "checksum": "46c56cdc1ae562dc5f9fbbcf60f891f8faa573c6ece352c9ed756141331eb878"
+        }
+      },
+      {
+        "id": "incident-edit",
+        "type": "form",
+        "title": "Sửa thông tin sự cố",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "text",
+            "label": "Mã sự cố",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Tiêu đề sự cố",
+            "selectionPath": "title"
+          },
+          {
+            "name": "category",
+            "type": "select",
+            "label": "Phân loại",
+            "selectionPath": "category",
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
+          },
+          {
+            "name": "severity",
+            "type": "select",
+            "label": "Mức độ",
+            "selectionPath": "severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "select",
+            "label": "Trạng thái",
+            "selectionPath": "status",
+            "options": [
+              "reported",
+              "acknowledged",
+              "assigned",
+              "investigating",
+              "in_progress",
+              "waiting_approval",
+              "resolved",
+              "closed",
+              "rejected"
+            ]
+          },
+          {
+            "name": "assigned_to",
+            "type": "select",
+            "label": "Phân công / Chuyển giao cho",
+            "selectionPath": "assigned_to_id",
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-incident-edit-opt-assigned-to",
+            "optionsResource": "users"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản liên quan",
+            "selectionPath": "asset_id",
+            "optionsAction": "act-incident-edit-opt-asset-id",
+            "optionsResource": "assets"
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "label": "Địa chỉ hiện trường",
+            "selectionPath": "location.address"
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "label": "Mô tả chi tiết",
+            "selectionPath": "description"
+          },
+          {
+            "name": "resolution_notes",
+            "type": "textarea",
+            "label": "Ghi chú khắc phục",
+            "selectionPath": "resolution_notes"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Lý do cập nhật"
+          }
+        ],
+        "onSubmit": "act-incident-edit-submit",
+        "resource": "incidents",
+        "workflowRef": {
+          "name": "city-incident-edit",
+          "checksum": "dae75fd92d13eea883b1276b2af066d0b06c140b3344772e29964c8b4a31f9f8"
+        }
+      },
+      {
+        "id": "incident-resolve",
+        "type": "form",
+        "title": "Hoàn tất khắc phục sự cố",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "text",
+            "label": "Mã sự cố",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "resolution_type",
+            "type": "select",
+            "label": "Kết quả xử lý",
+            "options": [
+              "fixed",
+              "duplicate",
+              "not_an_issue",
+              "transferred"
+            ]
+          },
+          {
+            "name": "resolution_notes",
+            "type": "textarea",
+            "label": "Biên bản xử lý hiện trường"
+          }
+        ],
+        "onSubmit": "act-incident-resolve-submit",
+        "resource": "incidents",
+        "workflowRef": {
+          "name": "city-incident-resolve",
+          "checksum": "7f2a5c58fb7048735c034ed11ea7113d8e0bb881f088bbff4af2999466a4f8e2"
+        }
+      },
+      {
+        "id": "maintenance-create",
+        "type": "form",
+        "title": "Tạo lệnh bảo trì",
+        "width": "half",
+        "action": "create",
+        "fields": [
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản",
+            "required": true,
+            "selectionPath": "asset_id",
+            "optionsAction": "act-maintenance-create-opt-asset-id",
+            "optionsResource": "assets"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Tiêu đề lệnh bảo trì",
+            "required": true
+          },
+          {
+            "name": "priority",
+            "type": "select",
+            "label": "Độ ưu tiên",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "urgent"
+            ]
+          },
+          {
+            "name": "scheduled_date",
+            "type": "text",
+            "label": "Ngày thực hiện (YYYY-MM-DD)"
+          },
+          {
+            "name": "estimated_cost",
+            "type": "number",
+            "label": "Chi phí dự kiến"
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "label": "Mô tả công việc"
+          }
+        ],
+        "onSubmit": "act-maintenance-create-submit",
+        "resource": "maintenance",
+        "workflowRef": {
+          "name": "city-maintenance-create",
+          "checksum": "769342effeacf588f7d2d5725fcf47938690d054e09ca4b3db322a36e403eff8"
+        }
+      },
+      {
+        "id": "maintenance-assign",
+        "type": "form",
+        "title": "Nhận việc / Chuyển giao bảo trì",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "work_order_id",
+            "type": "text",
+            "label": "Mã lệnh bảo trì",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "assigned_to",
+            "type": "select",
+            "label": "Kỹ thuật viên phụ trách",
+            "required": true,
+            "selectionPath": "assigned_to_id",
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-maintenance-assign-opt-assigned-to",
+            "optionsResource": "users"
+          }
+        ],
+        "onSubmit": "act-maintenance-assign-submit",
+        "resource": "maintenance",
+        "workflowRef": {
+          "name": "city-maintenance-assign",
+          "checksum": "8e2cb8913b6b7ce14453b09e5dccec54d1d0a5a087383007aee492dea5336f32"
+        }
+      },
+      {
+        "id": "maintenance-edit",
+        "type": "form",
+        "title": "Sửa thông tin lệnh bảo trì",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "work_order_id",
+            "type": "text",
+            "label": "Mã lệnh bảo trì",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Tiêu đề công việc",
+            "selectionPath": "title"
+          },
+          {
+            "name": "priority",
+            "type": "select",
+            "label": "Độ ưu tiên",
+            "selectionPath": "priority",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical",
+              "urgent"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "select",
+            "label": "Trạng thái",
+            "selectionPath": "status",
+            "options": [
+              "scheduled",
+              "assigned",
+              "in_progress",
+              "on_hold",
+              "waiting_approval",
+              "completed",
+              "cancelled"
+            ]
+          },
+          {
+            "name": "assigned_to",
+            "type": "select",
+            "label": "Kỹ thuật viên phụ trách",
+            "selectionPath": "assigned_to_id",
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-maintenance-edit-opt-assigned-to",
+            "optionsResource": "users"
+          },
+          {
+            "name": "scheduled_date",
+            "type": "text",
+            "label": "Ngày dự kiến (YYYY-MM-DD)",
+            "selectionPath": "scheduled_date"
+          },
+          {
+            "name": "estimated_cost",
+            "type": "number",
+            "label": "Chi phí dự kiến",
+            "selectionPath": "estimated_cost"
+          },
+          {
+            "name": "actual_cost",
+            "type": "number",
+            "label": "Chi phí thực tế",
+            "selectionPath": "actual_cost"
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "label": "Mô tả công việc",
+            "selectionPath": "description"
+          },
+          {
+            "name": "work_performed",
+            "type": "textarea",
+            "label": "Kết quả thi công",
+            "selectionPath": "work_performed"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Ghi chú thay đổi"
+          }
+        ],
+        "onSubmit": "act-maintenance-edit-submit",
+        "resource": "maintenance",
+        "workflowRef": {
+          "name": "city-maintenance-edit",
+          "checksum": "9743609c84fc5ec83e317734a4f5bb06d7503da38a0e492e2bec3d8faa9def3b"
+        }
       },
       {
         "id": "act-workspace-navigation-link1",
@@ -663,40 +1155,46 @@
       {
         "id": "act-maintenance-note-submit",
         "type": "action",
-        "title": "Submit Add a work note",
+        "title": "Submit Thêm bình luận / nhật ký hiện trường",
         "operation": {
           "kind": "update",
+          "inputs": [],
           "target": "maintenance-note",
+          "actions": [],
           "mappings": [
             {
-              "field": "record_id",
+              "field": "work_order_id",
+              "value": "values.work_order_id",
               "source": "event",
-              "value": "values.record_id",
               "required": true
             },
             {
-              "field": "notes",
+              "field": "comment",
+              "value": "values.comment",
               "source": "event",
-              "value": "values.notes",
               "required": true
+            },
+            {
+              "field": "is_internal",
+              "value": "values.is_internal",
+              "source": "event",
+              "required": false
             }
           ],
-          "javascript": "",
-          "inputs": [],
-          "actions": []
+          "javascript": ""
         }
       },
       {
         "id": "act-maintenance-note-open",
         "type": "action",
-        "title": "Open Add a work note",
+        "title": "Open Thêm bình luận / nhật ký hiện trường",
         "operation": {
           "kind": "openForm",
-          "target": "maintenance-note",
-          "mappings": [],
-          "javascript": "",
           "inputs": [],
-          "actions": []
+          "target": "maintenance-note",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
         }
       },
       {
@@ -704,7 +1202,7 @@
         "type": "action",
         "title": "Submit Add an incident note",
         "operation": {
-          "kind": "execute",
+          "kind": "update",
           "target": "incident-note",
           "mappings": [
             {
@@ -718,6 +1216,12 @@
               "source": "event",
               "value": "values.comment",
               "required": true
+            },
+            {
+              "field": "is_internal",
+              "value": "values.is_internal",
+              "source": "event",
+              "required": false
             }
           ],
           "javascript": "",
@@ -737,6 +1241,584 @@
           "inputs": [],
           "actions": []
         }
+      },
+      {
+        "id": "act-incident-create-submit",
+        "type": "action",
+        "title": "Submit Tạo báo cáo sự cố hiện trường",
+        "operation": {
+          "kind": "create",
+          "inputs": [],
+          "target": "incident-create",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "title",
+              "value": "values.title",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "category",
+              "value": "values.category",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "severity",
+              "value": "values.severity",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "description",
+              "value": "values.description",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "address",
+              "value": "values.address",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-create-open",
+        "type": "action",
+        "title": "Open Tạo báo cáo sự cố hiện trường",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "incident-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create incident · asset_id",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "incident-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-acknowledge-submit",
+        "type": "action",
+        "title": "Submit Tiếp nhận sự cố",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "incident-acknowledge",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "incident_id",
+              "value": "values.incident_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-acknowledge-open",
+        "type": "action",
+        "title": "Open Tiếp nhận sự cố",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "incident-acknowledge",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-assign-submit",
+        "type": "action",
+        "title": "Submit Nhận việc / Chuyển giao sự cố",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "incident-assign",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "incident_id",
+              "value": "values.incident_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "assigned_to",
+              "value": "values.assigned_to",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-assign-open",
+        "type": "action",
+        "title": "Open Nhận việc / Chuyển giao sự cố",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "incident-assign",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-assign-opt-assigned-to",
+        "type": "action",
+        "title": "Options Assign incident · assigned_to",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "incident-assign",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-submit",
+        "type": "action",
+        "title": "Submit Sửa thông tin sự cố",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "incident_id",
+              "value": "values.incident_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "title",
+              "value": "values.title",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "category",
+              "value": "values.category",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "severity",
+              "value": "values.severity",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "status",
+              "value": "values.status",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "assigned_to",
+              "value": "values.assigned_to",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "address",
+              "value": "values.address",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "description",
+              "value": "values.description",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "resolution_notes",
+              "value": "values.resolution_notes",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-open",
+        "type": "action",
+        "title": "Open Sửa thông tin sự cố",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-opt-assigned-to",
+        "type": "action",
+        "title": "Options incident-edit · assigned_to",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-opt-asset-id",
+        "type": "action",
+        "title": "Options incident-edit · asset_id",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-resolve-submit",
+        "type": "action",
+        "title": "Submit Hoàn tất khắc phục sự cố",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "incident-resolve",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "incident_id",
+              "value": "values.incident_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "resolution_type",
+              "value": "values.resolution_type",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "resolution_notes",
+              "value": "values.resolution_notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-resolve-open",
+        "type": "action",
+        "title": "Open Hoàn tất khắc phục sự cố",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "incident-resolve",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-create-submit",
+        "type": "action",
+        "title": "Submit Tạo lệnh bảo trì",
+        "operation": {
+          "kind": "create",
+          "inputs": [],
+          "target": "maintenance-create",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "title",
+              "value": "values.title",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "priority",
+              "value": "values.priority",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "scheduled_date",
+              "value": "values.scheduled_date",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "estimated_cost",
+              "value": "values.estimated_cost",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "description",
+              "value": "values.description",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-create-open",
+        "type": "action",
+        "title": "Open Tạo lệnh bảo trì",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "maintenance-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-create-opt-asset-id",
+        "type": "action",
+        "title": "Options Create maintenance · asset_id",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "maintenance-create",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-assign-submit",
+        "type": "action",
+        "title": "Submit Nhận việc / Chuyển giao bảo trì",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "maintenance-assign",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "work_order_id",
+              "value": "values.work_order_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "assigned_to",
+              "value": "values.assigned_to",
+              "source": "event",
+              "required": true
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-assign-open",
+        "type": "action",
+        "title": "Open Nhận việc / Chuyển giao bảo trì",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "maintenance-assign",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-assign-opt-assigned-to",
+        "type": "action",
+        "title": "Options Assign maintenance · assigned_to",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "maintenance-assign",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-edit-submit",
+        "type": "action",
+        "title": "Submit Sửa thông tin lệnh bảo trì",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "maintenance-edit",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "work_order_id",
+              "value": "values.work_order_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "title",
+              "value": "values.title",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "priority",
+              "value": "values.priority",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "status",
+              "value": "values.status",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "assigned_to",
+              "value": "values.assigned_to",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "scheduled_date",
+              "value": "values.scheduled_date",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "estimated_cost",
+              "value": "values.estimated_cost",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "actual_cost",
+              "value": "values.actual_cost",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "description",
+              "value": "values.description",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "work_performed",
+              "value": "values.work_performed",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-edit-open",
+        "type": "action",
+        "title": "Open Sửa thông tin lệnh bảo trì",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "maintenance-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-maintenance-edit-opt-assigned-to",
+        "type": "action",
+        "title": "Options Edit maintenance · assigned_to",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "maintenance-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
       }
     ]
   },
@@ -745,5 +1827,5 @@
     "path": "plugins/city-technician-work.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:43539838a17677e10c67d30f79078c329f9b01149736cd7099ffb595b01c21e3"
+  "checksum": "sha256:1cb3b3c348f138b526d9a775c7a75461e6432512d4b3d0cec29eddbcafe8722e"
 }

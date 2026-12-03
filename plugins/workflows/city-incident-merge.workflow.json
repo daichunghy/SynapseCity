@@ -43,7 +43,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "includeInput": true,
         "timeoutMs": 15000
@@ -80,7 +83,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.query }}",
         "includeInput": true,
@@ -131,7 +137,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.slots[0].body }}",
         "includeInput": true,
@@ -182,7 +191,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.slots[1].body }}",
         "includeInput": true,
@@ -233,7 +245,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.slots[2].body }}",
         "includeInput": true,
@@ -284,7 +299,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.slots[3].body }}",
         "includeInput": true,
@@ -335,7 +353,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.slots[4].body }}",
         "includeInput": true,
@@ -373,7 +394,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "body": "={{ $json.query }}",
         "includeInput": true,
@@ -411,10 +435,13 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "timeoutMs": 15000,
-        "body": "={{ .sidecarQuery }}",
+        "body": "={{ $json.sidecarQuery }}",
         "includeInput": true
       }
     },
@@ -428,7 +455,7 @@
         300
       ],
       "parameters": {
-        "code": "const response = $input || {};\nconst state = response.input;\nif (response.statusCode !== 200 || !response.body || !Array.isArray(response.body.items)) throw new Error('sidecar_query_failed');\nconst primaryId = state.primary.id;\nconst internalId = 'internal-' + primaryId;\nconst item = response.body.items.find((entry) => String(entry.id) === internalId)\n  || response.body.items.find((entry) => String(entry.id) === primaryId)\n  || null;\nconst exists = Boolean(item && Number.isInteger(item.version));\nconst current = exists ? item.data : {};\nconst sidecarId = exists ? String(item.id) : internalId;\nconst closedIds = state.closedIds || [];\nconst existing = [\n  ...(Array.isArray(current.merged_reporter_ids) ? current.merged_reporter_ids : []),\n  ...(Array.isArray(state.primary.data.merged_reporter_ids) ? state.primary.data.merged_reporter_ids : []),\n].map((entry) => String(entry || '')).filter(Boolean);\nconst merged = [...new Set([...existing, ...closedIds])].sort();\nconst data = {\n  ...current,\n  id: sidecarId,\n  incident_id: primaryId,\n  merged_reporter_ids: merged,\n  merge_notes: state.mergeNotes,\n  updated_at: $now,\n};\nconst body = exists ? { data, ifVersion: item.version, publish: false } : { data, publish: false };\nreturn {\n  primary: state.primary,\n  duplicateIds: state.duplicateIds,\n  mergeNotes: state.mergeNotes,\n  missing: state.missing,\n  closedIds,\n  merged_reporter_ids: merged,\n  audit: state.action.audit,\n  sidecar: {\n    exists,\n    url: 'https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records/' + encodeURIComponent(sidecarId),\n    body,\n  },\n};"
+        "code": "const response = $input || {};\nconst state = response.input;\nif (response.statusCode !== 200 || !response.body || !Array.isArray(response.body.items)) throw new Error('sidecar_query_failed');\nconst primaryId = state.primary.id;\nconst internalId = 'internal-' + primaryId;\nconst item = response.body.items.find((entry) => String(entry.id) === internalId)\n  || response.body.items.find((entry) => String(entry.id) === primaryId)\n  || null;\nconst exists = Boolean(item && Number.isInteger(item.version));\nconst current = exists ? item.data : {};\nconst sidecarId = exists ? String(item.id) : internalId;\nconst closedIds = state.closedIds || [];\nconst existing = [\n  ...(Array.isArray(current.merged_reporter_ids) ? current.merged_reporter_ids : []),\n  ...(Array.isArray(state.primary.data.merged_reporter_ids) ? state.primary.data.merged_reporter_ids : []),\n].map((entry) => String(entry || '')).filter(Boolean);\nconst merged = [...new Set([...existing, ...closedIds])].sort();\nconst existingComments = [\n  ...(Array.isArray(current.internal_comments) ? current.internal_comments : []),\n  ...((Array.isArray(state.primary.data.comments) ? state.primary.data.comments : []).filter((e) => e && e.is_internal === true)),\n];\nif (closedIds.length) {\n  existingComments.push({\n    id: 'hist-merge-' + $now,\n    kind: 'system_change',\n    action: 'incidents.merge',\n    system: true,\n    immutable: true,\n    is_internal: true,\n    user_id: state.action.audit.submittedBy,\n    user_name: state.action.audit.submittedBy,\n    comment: 'Gộp ' + closedIds.length + ' phiếu trùng lặp' + (state.mergeNotes ? ': ' + state.mergeNotes : ''),\n    changes: [{ field: 'merged_reporter_ids', from: existing, to: merged }],\n    posted_at: $now,\n    created_at: $now,\n  });\n}\nconst seenComments = new Set();\nconst internalComments = existingComments.filter((entry) => {\n  if (!entry || typeof entry !== 'object') return false;\n  const key = entry.id ? String(entry.id) : JSON.stringify(entry);\n  if (seenComments.has(key)) return false;\n  seenComments.add(key);\n  return true;\n});\nconst data = {\n  ...current,\n  id: sidecarId,\n  incident_id: primaryId,\n  merged_reporter_ids: merged,\n  merge_notes: state.mergeNotes,\n  ...(internalComments.length ? { internal_comments: internalComments } : {}),\n  updated_at: $now,\n};\nconst body = exists ? { data, ifVersion: item.version, publish: false } : { data, publish: false };\nreturn {\n  primary: state.primary,\n  duplicateIds: state.duplicateIds,\n  mergeNotes: state.mergeNotes,\n  missing: state.missing,\n  closedIds,\n  merged_reporter_ids: merged,\n  audit: state.action.audit,\n  sidecar: {\n    exists,\n    url: 'https://synapsedx.sbs/v1/capabilities/datasets/city-incident-internal/records/' + encodeURIComponent(sidecarId),\n    body,\n  },\n};"
       }
     },
     {
@@ -462,7 +489,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "timeoutMs": 15000,
         "body": "={{ $json.sidecar.body }}",
@@ -487,7 +517,10 @@
         },
         "auth": {
           "credentialRef": "synapsedx-organization",
-          "header": "X-API-Key"
+          "header": "X-API-Key",
+          "allowedOrigins": [
+            "https://synapsedx.sbs"
+          ]
         },
         "timeoutMs": 15000,
         "body": "={{ $json.sidecar.body }}",

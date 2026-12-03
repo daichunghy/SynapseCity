@@ -3122,6 +3122,76 @@ async fn find_public_incident(
     .await
 }
 
+fn compute_record_changes(
+    current: &Map<String, Value>,
+    patch: &Map<String, Value>,
+) -> Vec<Value> {
+    let ignore = [
+        "updated_at",
+        "comments",
+        "internal_comments",
+        "upvotes",
+        "upvoters",
+        "id",
+        "incidentId",
+        "source",
+        "sourceVersion",
+        "acknowledged_at",
+        "assigned_at",
+        "resolved_at",
+        "closed_at",
+        "ai_verified_at",
+        "completed_at",
+    ];
+    let mut changes = Vec::new();
+    for (key, next_val) in patch {
+        if ignore.contains(&key.as_str()) {
+            continue;
+        }
+        let prev_val = current.get(key).cloned().unwrap_or(Value::Null);
+        if &prev_val != next_val {
+            changes.push(json!({
+                "field": key,
+                "from": prev_val,
+                "to": next_val,
+            }));
+        }
+    }
+    changes
+}
+
+fn append_immutable_history_entry(
+    existing_comments: Option<&Value>,
+    principal: Option<&auth::SessionPrincipal>,
+    summary: String,
+    action_name: &str,
+    changes: Vec<Value>,
+    is_internal: bool,
+    now: &str,
+) -> Value {
+    let mut list = existing_comments
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if !changes.is_empty() || !summary.is_empty() {
+        list.push(json!({
+            "id": format!("hist-{}", uuid::Uuid::new_v4()),
+            "kind": "system_change",
+            "action": action_name,
+            "system": true,
+            "immutable": true,
+            "is_internal": is_internal,
+            "user_id": principal.map(|p| p.sub.clone()),
+            "user_name": principal.map(|p| p.full_name.clone()).unwrap_or_else(|| "Hệ thống".into()),
+            "comment": summary,
+            "changes": changes,
+            "posted_at": now,
+            "created_at": now,
+        }));
+    }
+    Value::Array(list)
+}
+
 async fn update_incident(
     ctx: &Ctx<'_>,
     reference: &str,
@@ -3139,13 +3209,70 @@ async fn update_incident(
         .and_then(Value::as_str)
         .unwrap_or(reference)
         .to_string();
+    let now = crate::now_iso();
+    let explicit_comments = patch.contains_key("comments");
+    let changes = if explicit_comments {
+        Vec::new()
+    } else {
+        compute_record_changes(&current, &patch)
+    };
     let mut merged = current.clone();
     for (key, value) in patch {
+        if key == "comments" {
+            // Append-only: never let a caller delete or overwrite prior history.
+            let mut combined = current
+                .get("comments")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let mut seen: HashSet<String> = combined
+                .iter()
+                .filter_map(|e| e.get("id").and_then(Value::as_str).map(str::to_string))
+                .collect();
+            if let Some(incoming) = value.as_array() {
+                for item in incoming {
+                    let cid = item
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    if cid.is_empty() || seen.insert(cid) {
+                        combined.push(item.clone());
+                    }
+                }
+            }
+            merged.insert(key, Value::Array(combined));
+            continue;
+        }
         merged.insert(key, value);
+    }
+    if !explicit_comments && !changes.is_empty() {
+        let summary = changes
+            .iter()
+            .filter_map(|c| {
+                let f = c.get("field").and_then(Value::as_str)?;
+                let to = c.get("to").map(|v| match v {
+                    Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                })?;
+                Some(format!("{f} → {to}"))
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        let next_comments = append_immutable_history_entry(
+            merged.get("comments"),
+            ctx.principal(),
+            format!("Cập nhật ticket: {summary}"),
+            "incidents.update",
+            changes,
+            true,
+            &now,
+        );
+        merged.insert("comments".into(), next_comments);
     }
     merged.insert("id".into(), json!(id));
     merged.insert("source".into(), json!("synapsecity"));
-    merged.insert("updated_at".into(), json!(crate::now_iso()));
+    merged.insert("updated_at".into(), json!(now));
     let published = domain::incidents::to_published_incident(&merged);
     let is_citizen_report = merged.get("source").and_then(Value::as_str)
         == Some("synapsecity-public")
@@ -3447,6 +3574,9 @@ async fn incidents_action(ctx: &Ctx<'_>, id: &str, action: &str) -> ApiResult<Re
             let principal = ctx.principal();
             comments.push(json!({
                 "id": uuid::Uuid::new_v4().to_string(),
+                "kind": if web::bool_field(&body, "is_internal") == Some(true) { "internal_comment" } else { "comment" },
+                "system": false,
+                "immutable": true,
                 "comment": text,
                 "user_id": principal.map(|value| value.sub.clone()),
                 "user_name": principal.map(|value| value.full_name.clone()).unwrap_or_else(|| "anonymous".into()),
@@ -4009,7 +4139,7 @@ async fn maintenance_approval(ctx: &Ctx<'_>, id: &str) -> ApiResult<Response> {
 }
 
 async fn maintenance_action(ctx: &Ctx<'_>, id: &str, action: &str) -> ApiResult<Response> {
-    get_scoped_maintenance(ctx, id).await?;
+    let current = get_scoped_maintenance(ctx, id).await?;
     let body = web::private_input(ctx.body);
     let now = crate::now_iso();
     let mut patch = body;
@@ -4051,6 +4181,19 @@ async fn maintenance_action(ctx: &Ctx<'_>, id: &str, action: &str) -> ApiResult<
             patch.insert("approval_status".into(), json!("rejected"));
         }
         _ => return Err(ApiError::not_found("not_found", "not_found")),
+    }
+    let changes = compute_record_changes(&current, &patch);
+    if !changes.is_empty() {
+        let next_comments = append_immutable_history_entry(
+            current.get("comments"),
+            ctx.principal(),
+            format!("Thực hiện thao tác bảo trì: {action}"),
+            action,
+            changes,
+            false,
+            &now,
+        );
+        patch.insert("comments".into(), next_comments);
     }
     let opts = ctx.opts();
     let version = tier2::requested_version(ctx.headers, Some(ctx.body))?;

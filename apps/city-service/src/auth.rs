@@ -161,6 +161,7 @@ pub fn permissions_for_role(role: &str) -> Vec<String> {
         ROLE_TECHNICIAN => &[
             "assets:read",
             "incidents:read",
+            "incidents:write",
             "maintenance:read",
             "maintenance:write",
             "iot:read",
@@ -169,6 +170,7 @@ pub fn permissions_for_role(role: &str) -> Vec<String> {
             "files:read",
             "files:write",
             "geo:read",
+            "ai:use",
         ],
         ROLE_VOLUNTEER => &[
             "assets:read",

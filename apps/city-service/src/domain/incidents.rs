@@ -91,6 +91,11 @@ fn public_comment(comment: &Value) -> Option<JsonMap> {
         clean.insert("created_at".to_string(), value.clone());
     }
     clean.insert("is_internal".to_string(), Value::Bool(false));
+    for meta in ["kind", "system", "immutable", "action", "changes"] {
+        if let Some(value) = entry.get(meta) {
+            clean.insert(meta.to_string(), value.clone());
+        }
+    }
     if entry.get("user_name").map(js_truthy).unwrap_or(false)
         && matches!(entry.get("public_author"), Some(Value::Bool(true)))
     {

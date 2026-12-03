@@ -168,7 +168,7 @@ engineTest('real Tier-1 engine executes the single-record domain transitions wit
         const result = runHarness(entry.file, entry.dataset, manifest.persistence.credentialRef, 'good');
         assert.equal(result.ok, true, JSON.stringify(result));
         assert.equal(result.status, 'success', `${entry.workflow}: ${result.error}`);
-        const sidecarAware = entry.workflow === 'city-incident-comment' || entry.workflow === 'city-incident-upvote';
+        const sidecarAware = ['city-incident-comment', 'city-incident-upvote', 'city-incident-visibility', 'city-incident-edit'].includes(entry.workflow);
         assert.equal(result.calls.length, sidecarAware ? 4 : 2, `${entry.workflow} must read, plan and write`);
         const read = result.calls[0];
         const patch = result.calls[sidecarAware ? 2 : 1];

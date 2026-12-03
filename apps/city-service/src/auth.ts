@@ -194,13 +194,13 @@ const ROLE_PERMISSIONS: Record<SessionRole, readonly string[]> = {
   ],
   technician: [
     'assets:read',
-    'incidents:read',
+    'incidents:read', 'incidents:write',
     'maintenance:read', 'maintenance:write',
     'iot:read',
     'alerts:read',
     'notifications:read',
     'files:read', 'files:write',
-    'geo:read',
+    'geo:read', 'ai:use',
   ],
   volunteer: [
     'assets:read',

@@ -223,13 +223,13 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-create",
-          "checksum": "b9422fb3fb06715a2b4f5246cef1358e62202c2d74a135ef6825c4009426e117"
+          "checksum": "368408f4790cff099270638f2545398c1834f2d4ca05ba1afa28034cde1a3e75"
         }
       },
       {
         "id": "incident-assign",
         "type": "form",
-        "title": "Assign an incident",
+        "title": "Phân công / Chuyển giao",
         "width": "half",
         "action": "update",
         "fields": [
@@ -283,14 +283,20 @@
             "optionRole": "operator,technician",
             "optionStatus": "active",
             "optionsAction": "act-incident-assign-opt-assigned-to",
-            "optionsResource": "users"
+            "optionsResource": "users",
+            "selectionPath": "assigned_to_id"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Ghi chú phân công / bàn giao"
           }
         ],
         "onSubmit": "act-incident-assign-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-assign",
-          "checksum": "a902c8b4bfd3704104f884195b6edaecd6073d4c0e13b68b9cc7d70bd515f9f1"
+          "checksum": "46c56cdc1ae562dc5f9fbbcf60f891f8faa573c6ece352c9ed756141331eb878"
         }
       },
       {
@@ -304,7 +310,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "notes",
@@ -316,7 +323,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-acknowledge",
-          "checksum": "cc3e1c263350a46cf9722510a188dbcd3864fa337a0d1c829ebad66185291514"
+          "checksum": "950432f1527e2523a887d1fe6aa0fd95d4143827c558c6fba32d7454998a46d1"
         }
       },
       {
@@ -330,7 +337,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "resolution_type",
@@ -347,13 +355,13 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-resolve",
-          "checksum": "e9a4a15f2f1b65f7508e7ce444ea04bcc79e7a01d1ea0b56b0df562816635991"
+          "checksum": "7f2a5c58fb7048735c034ed11ea7113d8e0bb881f088bbff4af2999466a4f8e2"
         }
       },
       {
         "id": "incident-verify",
         "type": "form",
-        "title": "Verify a resolution",
+        "title": "Nghiệm thu kết quả xử lý",
         "width": "half",
         "action": "update",
         "fields": [
@@ -361,7 +369,18 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "verdict",
+            "type": "select",
+            "label": "Kết quả nghiệm thu (pass / pass_and_close / rework)",
+            "options": [
+              "pass",
+              "pass_and_close",
+              "rework"
+            ]
           },
           {
             "name": "notes",
@@ -373,7 +392,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-verify",
-          "checksum": "36df76e0218796ff117481e913bba52375fe335399bdea26bc136eda46e0566a"
+          "checksum": "0a6fdd142cd35e8a3d92e0d48db26db646a7cb5d120c79165a6604e4cad52c69"
         }
       },
       {
@@ -387,7 +406,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "reason",
@@ -399,7 +419,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-reject",
-          "checksum": "deb0ec30e5a007070fbdc3e9ddd8e28ae3549cd372e967d0562b98cf023205ba"
+          "checksum": "2655715b910b7f4a6f8c88e8662e428c9a702f6f1308c0bf177786534dd3661d"
         }
       },
       {
@@ -413,7 +433,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "notes",
@@ -425,7 +446,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-close",
-          "checksum": "7a16b1c77c94fc61492fce18c8749a48f2fb7a21279a91ffc866112b3ceaa4c3"
+          "checksum": "50385d4792a37825d6e5fd7e4e3b43d8232f4664f0c7a1aa3e0899e4b102815b"
         }
       },
       {
@@ -439,7 +460,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "comment",
@@ -457,7 +479,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-comment",
-          "checksum": "b7aaf9f86bdc26c04b1aed01638890909a106333155c0f249577b5a8897dc58f"
+          "checksum": "ced5ebffcf681b209bd56826c0e32af826a348489e26469b42438bf864c2b61f"
         }
       },
       {
@@ -471,7 +493,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "visibility",
@@ -488,7 +511,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-visibility",
-          "checksum": "cfad5b168586901157d2039183f790f0ec2ebf42492c9fba7178b64bbcda14b1"
+          "checksum": "f8ed2fb82c20d76d448543a5891bcd201aeba4a386d4e8cee32d4591efc8eec2"
         }
       },
       {
@@ -502,14 +525,15 @@
             "name": "incident_id",
             "type": "text",
             "label": "Incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           }
         ],
         "onSubmit": "act-incident-upvote-submit",
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-upvote",
-          "checksum": "dbe74ca3e01052bbe93da85c21a87c50a7ff1fe4d39efeccd93b3eb5767bd1f7"
+          "checksum": "4ca39b9b3410440e49ab8f069ae1395923bb57cfd709c007d56823d5fe72320c"
         }
       },
       {
@@ -523,7 +547,8 @@
             "name": "incident_id",
             "type": "text",
             "label": "Primary incident id",
-            "required": true
+            "required": true,
+            "selectionPath": "id"
           },
           {
             "name": "duplicate_ids",
@@ -541,7 +566,118 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-merge",
-          "checksum": "51439caf10db890c62f1ff62e8a98ebe4d229ea4558b18eee7c85932af3a5d19"
+          "checksum": "e70e30eb266d995ac5658257e36e2e9ed40e5f67ba0c9beebf8d10a5b07c0830"
+        }
+      },
+      {
+        "id": "incident-edit",
+        "type": "form",
+        "title": "Sửa thông tin sự cố",
+        "width": "half",
+        "action": "update",
+        "fields": [
+          {
+            "name": "incident_id",
+            "type": "text",
+            "label": "Mã sự cố",
+            "required": true,
+            "selectionPath": "id"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "label": "Tiêu đề sự cố",
+            "selectionPath": "title"
+          },
+          {
+            "name": "category",
+            "type": "select",
+            "label": "Phân loại",
+            "selectionPath": "category",
+            "options": [
+              "damage",
+              "malfunction",
+              "safety_hazard",
+              "vandalism",
+              "other"
+            ]
+          },
+          {
+            "name": "severity",
+            "type": "select",
+            "label": "Mức độ",
+            "selectionPath": "severity",
+            "options": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "select",
+            "label": "Trạng thái",
+            "selectionPath": "status",
+            "options": [
+              "reported",
+              "acknowledged",
+              "assigned",
+              "investigating",
+              "in_progress",
+              "waiting_approval",
+              "resolved",
+              "closed",
+              "rejected"
+            ]
+          },
+          {
+            "name": "assigned_to",
+            "type": "select",
+            "label": "Phân công / Chuyển giao cho",
+            "selectionPath": "assigned_to_id",
+            "optionRole": "operator,technician",
+            "optionStatus": "active",
+            "optionsAction": "act-incident-edit-opt-assigned-to",
+            "optionsResource": "users"
+          },
+          {
+            "name": "asset_id",
+            "type": "select",
+            "label": "Tài sản liên quan",
+            "selectionPath": "asset_id",
+            "optionsAction": "act-incident-edit-opt-asset-id",
+            "optionsResource": "assets"
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "label": "Địa chỉ hiện trường",
+            "selectionPath": "location.address"
+          },
+          {
+            "name": "description",
+            "type": "textarea",
+            "label": "Mô tả chi tiết",
+            "selectionPath": "description"
+          },
+          {
+            "name": "resolution_notes",
+            "type": "textarea",
+            "label": "Ghi chú khắc phục",
+            "selectionPath": "resolution_notes"
+          },
+          {
+            "name": "notes",
+            "type": "textarea",
+            "label": "Lý do cập nhật"
+          }
+        ],
+        "onSubmit": "act-incident-edit-submit",
+        "resource": "incidents",
+        "workflowRef": {
+          "name": "city-incident-edit",
+          "checksum": "dae75fd92d13eea883b1276b2af066d0b06c140b3344772e29964c8b4a31f9f8"
         }
       },
       {
@@ -977,6 +1113,12 @@
               "value": "values.assigned_to",
               "source": "event",
               "required": true
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
             }
           ],
           "javascript": ""
@@ -1112,6 +1254,12 @@
             {
               "field": "notes",
               "value": "values.notes",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "verdict",
+              "value": "values.verdict",
               "source": "event",
               "required": false
             }
@@ -1422,6 +1570,127 @@
           "mappings": [],
           "javascript": ""
         }
+      },
+      {
+        "id": "act-incident-edit-submit",
+        "type": "action",
+        "title": "Submit Sửa thông tin sự cố",
+        "operation": {
+          "kind": "update",
+          "inputs": [],
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [
+            {
+              "field": "incident_id",
+              "value": "values.incident_id",
+              "source": "event",
+              "required": true
+            },
+            {
+              "field": "title",
+              "value": "values.title",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "category",
+              "value": "values.category",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "severity",
+              "value": "values.severity",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "status",
+              "value": "values.status",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "assigned_to",
+              "value": "values.assigned_to",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "asset_id",
+              "value": "values.asset_id",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "address",
+              "value": "values.address",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "description",
+              "value": "values.description",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "resolution_notes",
+              "value": "values.resolution_notes",
+              "source": "event",
+              "required": false
+            },
+            {
+              "field": "notes",
+              "value": "values.notes",
+              "source": "event",
+              "required": false
+            }
+          ],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-open",
+        "type": "action",
+        "title": "Open Sửa thông tin sự cố",
+        "operation": {
+          "kind": "openForm",
+          "inputs": [],
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-opt-assigned-to",
+        "type": "action",
+        "title": "Options incident-edit · assigned_to",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "users",
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
+      },
+      {
+        "id": "act-incident-edit-opt-asset-id",
+        "type": "action",
+        "title": "Options incident-edit · asset_id",
+        "operation": {
+          "kind": "query",
+          "inputs": [],
+          "source": "assets",
+          "target": "incident-edit",
+          "actions": [],
+          "mappings": [],
+          "javascript": ""
+        }
       }
     ]
   },
@@ -1430,5 +1699,5 @@
     "revision": "2026-11-15.business",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:c823245e2e61832035368c0583ec2780980103dc726147f8433d32214e4a97f6"
+  "checksum": "sha256:70f45cc95e8fc0471bb3662d85b3ee80ff808fe93534484137e7bc65f742a22d"
 }

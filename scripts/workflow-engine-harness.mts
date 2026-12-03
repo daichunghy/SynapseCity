@@ -57,7 +57,7 @@ const record = (() => {
     if (subject === 'incident') {
         return {
             id: recordId,
-            data: { id: recordId, type: 'Incident', title: 'Existing incident', description: 'keep me', category: 'damage', severity: 'high', status: terminal ? 'resolved' : 'reported', assigned_to: 'old-operator', unrelated: { keep: true } },
+            data: { id: recordId, type: 'Incident', title: 'Existing incident', description: 'keep me', category: 'damage', severity: 'high', status: terminal ? 'closed' : 'reported', assigned_to: 'old-operator', unrelated: { keep: true } },
             version: 3,
         };
     }
@@ -176,9 +176,13 @@ const transitionFields: Record<string, string> = subject === 'incident'
     : subject === 'maintenance'
         ? (workflowPath.includes('assign')
             ? { work_order_id: recordId, assigned_to: 'tech-2' }
-            : workflowPath.includes('schedule')
-                ? { work_order_id: recordId, cycle_days: 30, warning_days: 7, responsible_team: 'Roads team' }
-                : { work_order_id: recordId })
+            : workflowPath.includes('edit')
+                ? { work_order_id: recordId, priority: 'high', notes: 'Updated spec' }
+                : workflowPath.includes('comment')
+                    ? { work_order_id: recordId, comment: 'Maintenance crew update', is_internal: false }
+                    : workflowPath.includes('schedule')
+                        ? { work_order_id: recordId, cycle_days: 30, warning_days: 7, responsible_team: 'Roads team' }
+                        : { work_order_id: recordId })
         : subject === 'dispatch'
             ? { order_id: recordId }
             : { event_id: recordId, resolution_note: 'Event closed after final sweep' };
