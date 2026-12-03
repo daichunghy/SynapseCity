@@ -274,6 +274,7 @@ test('incident workflows route private fields to the sidecar and redact actual p
             }
         }
         assert.equal(prepared.body.publish, false, `${name}: public write must stay unpublished`);
+        assert.equal(prepared.sidecar.body.id, 'internal-inc-1', `${name}: new sidecar must pin top-level id`);
         assert.equal(prepared.sidecar.body.publish, false, `${name}: sidecar write must stay private`);
         assert.equal(prepared.body.data.comments.some((entry) => entry.is_internal === true), false);
         assert.equal(prepared.body.data.comments.some((entry) => entry.user_id !== undefined), false);

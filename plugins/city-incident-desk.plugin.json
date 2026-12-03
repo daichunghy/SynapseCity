@@ -296,7 +296,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-assign",
-          "checksum": "46c56cdc1ae562dc5f9fbbcf60f891f8faa573c6ece352c9ed756141331eb878"
+          "checksum": "8c2fa6f0e286b61c5fe12868bfd0d0461837d3aa9a19846c8c5172cbb45e0bfc"
         }
       },
       {
@@ -323,7 +323,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-acknowledge",
-          "checksum": "950432f1527e2523a887d1fe6aa0fd95d4143827c558c6fba32d7454998a46d1"
+          "checksum": "38154a1533a21ed6980693ec06384fdaeaff1586633edc6303efc96e61693a5f"
         }
       },
       {
@@ -355,7 +355,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-resolve",
-          "checksum": "7f2a5c58fb7048735c034ed11ea7113d8e0bb881f088bbff4af2999466a4f8e2"
+          "checksum": "76f52e2816f8920e197629d8abd02f92a309aa9d28e3d48b16bcb60b79ef724e"
         }
       },
       {
@@ -392,7 +392,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-verify",
-          "checksum": "0a6fdd142cd35e8a3d92e0d48db26db646a7cb5d120c79165a6604e4cad52c69"
+          "checksum": "25fc07089117eac11e2a8aef39e61747670f9432d0246056b5c621ed4a9d5fb4"
         }
       },
       {
@@ -419,7 +419,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-reject",
-          "checksum": "2655715b910b7f4a6f8c88e8662e428c9a702f6f1308c0bf177786534dd3661d"
+          "checksum": "3d4bd42b65db5df3c96f35a882c0ff82ded0dbf96e71c29ee4296b5e21f7b5e8"
         }
       },
       {
@@ -446,7 +446,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-close",
-          "checksum": "50385d4792a37825d6e5fd7e4e3b43d8232f4664f0c7a1aa3e0899e4b102815b"
+          "checksum": "c5b8dde8bcdb8491eea36df2d62e451ccf0521e569f3d0b5aa2315c2d1c72f20"
         }
       },
       {
@@ -479,7 +479,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-comment",
-          "checksum": "ced5ebffcf681b209bd56826c0e32af826a348489e26469b42438bf864c2b61f"
+          "checksum": "12a3d5109a99f302fab32e58873f518da47e62f17fbfb74d44e465853ecc7ba8"
         }
       },
       {
@@ -511,7 +511,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-visibility",
-          "checksum": "f8ed2fb82c20d76d448543a5891bcd201aeba4a386d4e8cee32d4591efc8eec2"
+          "checksum": "f839145abe19ca83e7935f3b3c92af78cf6952a80bc788397d95c4c05b16d20b"
         }
       },
       {
@@ -533,7 +533,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-upvote",
-          "checksum": "4ca39b9b3410440e49ab8f069ae1395923bb57cfd709c007d56823d5fe72320c"
+          "checksum": "1218d99e53746df34e5d70bfd8b8b2d40be128fedb503ae4def7f1ff61012992"
         }
       },
       {
@@ -566,7 +566,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-merge",
-          "checksum": "e70e30eb266d995ac5658257e36e2e9ed40e5f67ba0c9beebf8d10a5b07c0830"
+          "checksum": "bf31f491fafcd19a3e8605be00e8a2cef72d2b0e4db076224e814dc979f8116c"
         }
       },
       {
@@ -677,7 +677,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-edit",
-          "checksum": "dae75fd92d13eea883b1276b2af066d0b06c140b3344772e29964c8b4a31f9f8"
+          "checksum": "0430f05b01251210093d004da89f49fc150a5921a0aeb174d59e680439dcea39"
         }
       },
       {
@@ -1699,5 +1699,5 @@
     "revision": "2026-11-15.business",
     "repository": "https://github.com/vku-open-source-2026/SynapseCity"
   },
-  "checksum": "sha256:70f45cc95e8fc0471bb3662d85b3ee80ff808fe93534484137e7bc65f742a22d"
+  "checksum": "sha256:6a36c8af69c2658e30dd3acaa7539ba0392b3167de16f10820b4d74004053edf"
 }

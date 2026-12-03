@@ -274,7 +274,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-comment",
-          "checksum": "ced5ebffcf681b209bd56826c0e32af826a348489e26469b42438bf864c2b61f"
+          "checksum": "12a3d5109a99f302fab32e58873f518da47e62f17fbfb74d44e465853ecc7ba8"
         },
         "onSubmit": "act-incident-note-submit"
       },
@@ -364,7 +364,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-acknowledge",
-          "checksum": "950432f1527e2523a887d1fe6aa0fd95d4143827c558c6fba32d7454998a46d1"
+          "checksum": "38154a1533a21ed6980693ec06384fdaeaff1586633edc6303efc96e61693a5f"
         }
       },
       {
@@ -402,7 +402,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-assign",
-          "checksum": "46c56cdc1ae562dc5f9fbbcf60f891f8faa573c6ece352c9ed756141331eb878"
+          "checksum": "8c2fa6f0e286b61c5fe12868bfd0d0461837d3aa9a19846c8c5172cbb45e0bfc"
         }
       },
       {
@@ -513,7 +513,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-edit",
-          "checksum": "dae75fd92d13eea883b1276b2af066d0b06c140b3344772e29964c8b4a31f9f8"
+          "checksum": "0430f05b01251210093d004da89f49fc150a5921a0aeb174d59e680439dcea39"
         }
       },
       {
@@ -551,7 +551,7 @@
         "resource": "incidents",
         "workflowRef": {
           "name": "city-incident-resolve",
-          "checksum": "7f2a5c58fb7048735c034ed11ea7113d8e0bb881f088bbff4af2999466a4f8e2"
+          "checksum": "76f52e2816f8920e197629d8abd02f92a309aa9d28e3d48b16bcb60b79ef724e"
         }
       },
       {
@@ -1827,5 +1827,5 @@
     "path": "plugins/city-technician-work.plugin.json",
     "revision": "2026-11-15.business"
   },
-  "checksum": "sha256:1cb3b3c348f138b526d9a775c7a75461e6432512d4b3d0cec29eddbcafe8722e"
+  "checksum": "sha256:26371ceebf99e85c03c248573545373ef08e2feed1983a0d7ca5b4112c27e91d"
 }
