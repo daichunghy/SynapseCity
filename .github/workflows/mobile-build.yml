@@ -100,14 +100,7 @@ jobs:
           CODE="$(node -p "require('./app.json').expo.android.versionCode")"
           mkdir -p dist
           APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          test -f "$APK"
-          unzip -l "$APK" | grep -q 'assets/THIRD-PARTY-NOTICES.txt'
-          unzip -l "$APK" | grep -q 'assets/licenses/MPL-2.0.txt'
-          unzip -p "$APK" assets/SOURCE-OFFER.txt | grep -q "github.com/vku-open-source-2026/SynapseCity/tree/${GITHUB_SHA}"
-          if unzip -p "$APK" assets/SOURCE-OFFER.txt | grep -q 'SOURCE_COMMIT'; then
-            echo "APK source offer contains an unrendered commit placeholder" >&2
-            exit 1
-          fi
+          python3 ../scripts/check-apk-notices.py "$APK" "$GITHUB_SHA"
           cp "$APK" "dist/SynapseCity-${VERSION}-unsigned.apk"
           sha256sum "dist/SynapseCity-${VERSION}-unsigned.apk" > "dist/SHA256SUMS.txt"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
