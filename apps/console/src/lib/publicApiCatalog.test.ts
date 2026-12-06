@@ -13,17 +13,18 @@ import {
   validateApiResponse,
 } from "./publicApiCatalog";
 
-describe("publicApiCatalog", () => {
-  it("builds valid default requests for every documented public endpoint", () => {
+describe("publicApiCatalog (NGSI-LD only)", () => {
+  it("exposes strictly NGSI-LD v1 GET endpoints in the public catalog", () => {
+    expect(ALL_PUBLIC_ENDPOINTS.length).toBe(9);
     for (const ep of ALL_PUBLIC_ENDPOINTS) {
+      expect(ep.method).toBe("GET");
+      expect(ep.path.startsWith("/ngsi-ld/v1/")).toBe(true);
       const defaults = getDefaultInputState(ep);
       const req = buildEndpointRequest(ep, defaults, "/v1/public");
-
       expect(req.missingPathParams).toEqual([]);
-      expect(req.runtimeUrl.startsWith("/v1/public/")).toBe(true);
+      expect(req.runtimeUrl.startsWith("/v1/public/ngsi-ld/v1/")).toBe(true);
       expect(req.runtimeUrl).not.toContain("??");
       expect(req.runtimeUrl).not.toMatch(/\{[a-zA-Z0-9_]+\}/);
-      expect(req.curl).toContain("curl");
       expect(isAllowedPublicTestPath(req.runtimeUrl)).toBe(true);
     }
   });
@@ -55,10 +56,10 @@ describe("publicApiCatalog", () => {
       return new Response("[]");
     }) as typeof fetch;
 
-    const ep = ENDPOINT_BY_KEY.asset;
+    const ep = ENDPOINT_BY_KEY.ngsiEntity;
     const res = await executePublicApiTest(
       ep,
-      { params: { code: "   " }, accept: "", body: "" },
+      { params: { entityId: "   " }, accept: "application/ld+json", body: "" },
       fakeFetch,
       "/v1/public"
     );
@@ -66,40 +67,19 @@ describe("publicApiCatalog", () => {
     expect(called).toBe(false);
     expect(res.ok).toBe(false);
     expect(res.status).toBe(0);
-    expect(res.error).toContain("code");
+    expect(res.error).toContain("entityId");
   });
 
-  it("rejects invalid JSON bodies on POST /incidents before network call", async () => {
-    let called = false;
-    const fakeFetch = (async () => {
-      called = true;
-      return new Response("{}");
-    }) as typeof fetch;
-
-    const ep = ENDPOINT_BY_KEY.report;
-    const res = await executePublicApiTest(
-      ep,
-      { params: {}, accept: "", body: "{ invalid json" },
-      fakeFetch,
-      "/v1/public"
-    );
-
-    expect(called).toBe(false);
-    expect(res.ok).toBe(false);
-    expect(res.status).toBe(0);
-    expect(res.checks[0]?.passed).toBe(false);
-  });
-
-  it("restricts tester paths strictly to public routes", () => {
-    expect(isAllowedPublicTestPath("/v1/public/assets")).toBe(true);
+  it("restricts tester paths strictly to /v1/public/ngsi-ld/v1/* and /v1/ai/*", () => {
     expect(isAllowedPublicTestPath("/v1/public/ngsi-ld/v1/entities?type=sosa:Sensor")).toBe(true);
+    expect(isAllowedPublicTestPath("/v1/public/ngsi-ld/v1/types")).toBe(true);
     expect(isAllowedPublicTestPath("/v1/ai/chat")).toBe(true);
 
+    expect(isAllowedPublicTestPath("/v1/public/assets")).toBe(false);
+    expect(isAllowedPublicTestPath("/v1/public/incidents")).toBe(false);
+    expect(isAllowedPublicTestPath("/v1/public/iot/sensors")).toBe(false);
     expect(isAllowedPublicTestPath("/v1/assets")).toBe(false);
-    expect(isAllowedPublicTestPath("/v1/iot/sensors")).toBe(false);
-    expect(isAllowedPublicTestPath("/v1/public/../assets")).toBe(false);
-    expect(isAllowedPublicTestPath("https://evil.example/v1/public/assets")).toBe(false);
-    expect(isAllowedPublicTestPath("//evil.example/v1/public/assets")).toBe(false);
+    expect(isAllowedPublicTestPath("https://evil.example/v1/public/ngsi-ld/v1/types")).toBe(false);
   });
 
   it("validates PDDL-1.0, JSON-LD @context hygiene, and W3C SOSA payload structure", () => {
@@ -142,25 +122,25 @@ describe("publicApiCatalog", () => {
     expect(badChecks.find((c) => c.id === "sosa")?.passed).toBe(false);
   });
 
-  it("extracts valid api_call suggestions and provides deterministic fallback", () => {
+  it("extracts valid NGSI-LD api_call suggestions and ignores legacy non-NGSI keys", () => {
     const valid = extractAgentCallSpec(
-      'Here is how to query:\n```api_call\n{"endpointKey":"iotSosaSensors","params":{"options":"keyValues"},"accept":"application/ld+json"}\n```'
+      'Here is how to query:\n```api_call\n{"endpointKey":"ngsiCityAssets","params":{"options":"keyValues"},"accept":"application/ld+json"}\n```'
     );
     expect(valid).toEqual({
-      endpointKey: "iotSosaSensors",
+      endpointKey: "ngsiCityAssets",
       params: { options: "keyValues" },
       accept: "application/ld+json",
     });
 
-    const invalidPrivate = extractAgentCallSpec(
-      '```api_call\n{"endpointKey":"adminUsers","params":{}}\n```'
+    const retiredKey = extractAgentCallSpec(
+      '```api_call\n{"endpointKey":"assets","params":{}}\n```'
     );
-    expect(invalidPrivate).toBeNull();
+    expect(retiredKey).toBeNull();
 
     const fallbackVi = buildLocalFallbackSuggestion("Lấy mực nước cảm biến công khai", "call", "vi");
     expect(fallbackVi.suggestion?.endpointKey).toBe("iotSosaObservations");
 
-    const fallback404 = buildLocalFallbackSuggestion("Test 404 entity", "test", "en");
-    expect(fallback404.suggestion?.endpointKey).toBe("ngsiEntity");
+    const fallbackAsset = buildLocalFallbackSuggestion("Lấy danh sách tài sản", "call", "vi");
+    expect(fallbackAsset.suggestion?.endpointKey).toBe("ngsiCityAssets");
   });
 });

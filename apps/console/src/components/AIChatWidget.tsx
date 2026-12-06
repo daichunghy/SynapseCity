@@ -64,10 +64,9 @@ const getFeatureCount = (value: unknown): number | null => {
   return Array.isArray(maybeFeatures) ? maybeFeatures.length : null;
 };
 
-// Public-only API definitions for interactive testing. The widget runs on the
-// public map without operator credentials, so it must never document or call a
-// private operator namespace (e.g. /v1/assets, /v1/iot, /v1/incidents). Only
-// the anonymous assistant route and the public projections below are listed.
+// Public-only API definitions for interactive testing. All open-data reads on
+// Tier-3 use ETSI NGSI-LD v1 exclusively (plus the anonymous assistant and map
+// tile endpoints).
 const API_DEFINITIONS: Record<string, ApiCardData> = {
   '/v1/ai/chat': {
     endpoint: '/v1/ai/chat',
@@ -77,39 +76,32 @@ const API_DEFINITIONS: Record<string, ApiCardData> = {
       { name: 'message', type: 'string', description: 'Câu hỏi cho trợ lý AI', default: '', required: true },
     ]
   },
-  '/v1/public/assets': {
-    endpoint: '/v1/public/assets',
+  '/v1/public/ngsi-ld/v1/entities': {
+    endpoint: '/v1/public/ngsi-ld/v1/entities',
     method: 'GET',
-    description: 'Lấy danh sách tài sản công khai',
+    description: 'Truy vấn thực thể công khai ETSI NGSI-LD v1 (CityAsset, CityIncident, sosa:Sensor, sosa:Observation)',
     params: [
-      { name: 'limit', type: 'number', description: 'Số bản ghi tối đa', default: 50, required: false },
-      { name: 'offset', type: 'number', description: 'Số bản ghi bỏ qua', default: 0, required: false },
-      { name: 'feature_type', type: 'string', description: 'Lọc theo loại', default: '', required: false },
+      { name: 'type', type: 'string', description: 'CityAsset | CityIncident | sosa:Sensor | sosa:Observation', default: 'CityAsset', required: false },
+      { name: 'options', type: 'string', description: 'keyValues để nhận dạng rút gọn', default: 'keyValues', required: false },
+      { name: 'limit', type: 'number', description: 'Số thực thể tối đa', default: 20, required: false },
+      { name: 'offset', type: 'number', description: 'Số thực thể bỏ qua', default: 0, required: false },
     ]
   },
-  '/v1/public/incidents': {
-    endpoint: '/v1/public/incidents',
+  '/v1/public/ngsi-ld/v1/types': {
+    endpoint: '/v1/public/ngsi-ld/v1/types',
     method: 'GET',
-    description: 'Lấy danh sách sự cố công khai',
-    params: [
-      { name: 'limit', type: 'number', description: 'Số bản ghi tối đa', default: 50, required: false },
-      { name: 'offset', type: 'number', description: 'Số bản ghi bỏ qua', default: 0, required: false },
-      { name: 'status', type: 'string', description: 'Trạng thái (reported/resolved)', default: '', required: false },
-      { name: 'severity', type: 'string', description: 'Mức độ (low/medium/high/critical)', default: '', required: false },
-    ]
+    description: 'Danh mục kiểu thực thể NGSI-LD (EntityTypeList)',
+    params: []
   },
 };
 
-// Allow-list for interactive cards: public projections, the public map config
-// and the anonymous assistant route only. Anything else is refused so the
-// widget can never render a "try it" card for a private operator namespace.
+// Allow-list for interactive cards: ETSI NGSI-LD v1 public open data, public
+// map tiles and the anonymous assistant route only.
 const isPublicApiEndpoint = (endpoint: string): boolean => {
   const path = endpoint.split('?')[0];
   return path === '/v1/ai/chat'
     || path === '/v1/ai/status'
-    || path.startsWith('/v1/public/')
-    || path === '/v1/public/assets'
-    || path === '/v1/public/incidents'
+    || path.startsWith('/v1/public/ngsi-ld/')
     || path.startsWith('/v1/map/');
 };
 
@@ -153,7 +145,7 @@ function ApiCard({ apiData, onClose, initialResult }: {
     // Public-only tester: refuse private operator namespaces even if the
     // assistant returns one in an api_card block.
     if (!isPublicApiEndpoint(apiData.endpoint)) {
-      setError('Chỉ hỗ trợ thử nghiệm các API công khai (/v1/public/*, /v1/ai/chat).');
+      setError('Chỉ hỗ trợ thử nghiệm API công khai chuẩn NGSI-LD (/v1/public/ngsi-ld/*, /v1/ai/chat).');
       return;
     }
     setIsLoading(true);

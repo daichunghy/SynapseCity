@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 VKU.VIC
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle,
   Bot,
   Check,
   CheckCircle2,
@@ -23,15 +22,14 @@ import { useI18n } from "../lib/i18n-context";
 import { LINKS } from "../lib/site";
 import {
   ALL_PUBLIC_ENDPOINTS,
-  ASSET_ENDPOINTS,
   buildEndpointRequest,
   ENDPOINT_BY_KEY,
   executePublicApiTest,
   getDefaultInputState,
-  INCIDENT_ENDPOINTS,
-  NGSI_LD_ENDPOINTS,
+  NGSI_CITY_ENDPOINTS,
+  NGSI_CORE_ENDPOINTS,
+  NGSI_SENSOR_ENDPOINTS,
   PUBLIC_API_BASE_URL,
-  SENSOR_ENDPOINTS,
   type AgentCallSuggestion,
   type ApiTestExecutionResult,
   type EndpointKey,
@@ -40,11 +38,7 @@ import {
 } from "../lib/publicApiCatalog";
 
 /**
- * Public City API documentation.
- *
- * SynapseCity publishes a stable JSON/NGSI-LD/SOSA open-data projection plus
- * anonymous citizen incident reporting. Operator/auth/admin endpoints are
- * intentionally not documented here.
+ * Public City API documentation — 100% ETSI NGSI-LD v1 + W3C SOSA + PDDL 1.0.
  */
 
 const PDDL_HEADERS_SAMPLE = `HTTP/1.1 200 OK
@@ -68,20 +62,24 @@ print("License:", r.headers.get("X-Data-License"))  # PDDL-1.0
 sensors = [Entity.from_dict(e) for e in r.json()]
 expanded = jsonld.expand(r.json()[0])  # http://www.w3.org/ns/sosa/Sensor`;
 
-const QUICK_REQUEST = `curl "${PUBLIC_API_BASE_URL}/assets?limit=2"`;
+const QUICK_REQUEST = `curl -H "Accept: application/ld+json" "${PUBLIC_API_BASE_URL}/ngsi-ld/v1/entities?type=CityAsset&options=keyValues&limit=2"`;
 const QUICK_RESPONSE = `[
   {
-    "id": "a1f3…",
-    "asset_code": "TRA-A65B10",
+    "@context": [
+      "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.9.jsonld"
+    ],
+    "id": "urn:ngsi-ld:CityAsset:TRA-A65B10",
+    "type": "CityAsset",
+    "assetCode": "TRA-A65B10",
     "name": "Trạm biến áp Mân Thái",
-    "feature_type": "power_station",
+    "featureType": "power_station",
     "category": "utility",
     "status": "active",
+    "qrCode": "https://synapsecity.sbs/asset/TRA-A65B10",
     "location": {
-      "address": "289 Lý Thường Kiệt, Mân Thái, Sơn Trà",
-      "coordinates": { "longitude": 108.2551, "latitude": 15.9733 }
-    },
-    "public_url": "https://synapsecity.sbs/asset/TRA-A65B10"
+      "type": "Point",
+      "coordinates": [108.2551, 15.9733]
+    }
   }
 ]`;
 
@@ -129,13 +127,7 @@ function CodeBlock({ code, label }: { code: string; label?: string }) {
 
 function MethodBadge({ method }: { method: "GET" | "POST" }) {
   return (
-    <span
-      className={`rounded-md px-2 py-0.5 font-mono text-xs font-bold ${
-        method === "POST"
-          ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-          : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-      }`}
-    >
+    <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-mono text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
       {method}
     </span>
   );
@@ -172,17 +164,7 @@ function EndpointCard({
   const info = d.endpoints[endpoint.key];
 
   const built = useMemo(() => buildEndpointRequest(endpoint, input), [endpoint, input]);
-  const canOpen = endpoint.method === "GET" && built.missingPathParams.length === 0;
-
-  const jsonError = useMemo(() => {
-    if (endpoint.method !== "POST") return null;
-    try {
-      JSON.parse(input.body || "{}");
-      return null;
-    } catch (err) {
-      return err instanceof Error ? err.message : t.invalidJson;
-    }
-  }, [endpoint.method, input.body, t.invalidJson]);
+  const canOpen = built.missingPathParams.length === 0;
 
   const updateParam = (name: string, value: string) => {
     onInputChange({
@@ -268,7 +250,7 @@ function EndpointCard({
               <button
                 type="button"
                 onClick={onRunTest}
-                disabled={isLoading || built.missingPathParams.length > 0 || Boolean(jsonError)}
+                disabled={isLoading || built.missingPathParams.length > 0}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
@@ -277,14 +259,6 @@ function EndpointCard({
             </div>
           </div>
 
-          {endpoint.writeWarning && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
-              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-              <span>{t.writeWarning}</span>
-            </div>
-          )}
-
-          {/* Editable Params */}
           {endpoint.params && endpoint.params.length > 0 && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {endpoint.params.map((p) => (
@@ -329,7 +303,6 @@ function EndpointCard({
             </div>
           )}
 
-          {/* Editable Accept Header */}
           {endpoint.supportsAccept && (
             <div className="mt-3">
               <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -354,29 +327,12 @@ function EndpointCard({
             </div>
           )}
 
-          {/* Editable POST JSON Body */}
-          {endpoint.method === "POST" && (
-            <div className="mt-3">
-              <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">{t.bodyLabel}</label>
-                {jsonError && <span className="text-xs font-medium text-rose-600 dark:text-rose-400">{jsonError}</span>}
-              </div>
-              <textarea
-                rows={9}
-                value={input.body}
-                onChange={(e) => onInputChange({ ...input, body: e.target.value })}
-                className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs leading-relaxed text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-              />
-            </div>
-          )}
-
           {built.missingPathParams.length > 0 && (
             <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
               {t.missingPath} {built.missingPathParams.join(", ")}
             </p>
           )}
 
-          {/* Request URL preview */}
           <div className="mt-3 rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
             <span className="mr-2 text-[11px] font-semibold text-slate-400 uppercase">{t.previewUrl}:</span>
             <code className="font-mono text-xs break-all text-slate-800 dark:text-slate-200">
@@ -384,7 +340,6 @@ function EndpointCard({
             </code>
           </div>
 
-          {/* Live Response Panel */}
           {result && (
             <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950">
@@ -411,7 +366,6 @@ function EndpointCard({
                 </button>
               </div>
 
-              {/* Compliance checks */}
               {result.checks.length > 0 && (
                 <div className="flex flex-wrap gap-2 border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
                   {result.checks.map((chk) => (
@@ -431,7 +385,6 @@ function EndpointCard({
                 </div>
               )}
 
-              {/* Headers */}
               <div className="border-b border-slate-200 px-4 py-2.5 dark:border-slate-800">
                 <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">{t.headersTitle}</p>
                 {Object.keys(result.headers).length === 0 ? (
@@ -448,7 +401,6 @@ function EndpointCard({
                 )}
               </div>
 
-              {/* Body */}
               {result.error && !result.rawBody ? (
                 <div className="p-4 text-xs font-medium text-rose-600 dark:text-rose-400">{result.error}</div>
               ) : (
@@ -467,9 +419,7 @@ function EndpointCard({
         </div>
       )}
 
-      {/* Dynamic request curl + sample body */}
       <div className="mt-4 space-y-3">
-        {!isOpen && endpoint.body && <CodeBlock code={input.body} label={d.body} />}
         <CodeBlock code={built.curl} />
       </div>
     </article>
@@ -523,12 +473,11 @@ const ApiDocsPage = () => {
     const merged: EndpointTestInput = {
       params: { ...defaults.params, ...(suggestion.params ?? {}) },
       accept: suggestion.accept ?? defaults.accept,
-      body: suggestion.body ?? defaults.body,
+      body: defaults.body,
     };
 
     setInputByKey((prev) => ({ ...prev, [ep.key]: merged }));
     setOpenTesters((prev) => ({ ...prev, [ep.key]: true }));
-
     document.getElementById(`ep-${ep.key}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
     if (autoRun) {
@@ -541,8 +490,8 @@ const ApiDocsPage = () => {
     setAgentMode("test");
     const prompt =
       lang === "vi"
-        ? `Hãy kiểm tra và phân tích kết quả Test API gần nhất (${result.method} ${result.endpointKey}, HTTP ${result.status}).`
-        : `Please inspect and analyze my latest Test API run (${result.method} ${result.endpointKey}, HTTP ${result.status}).`;
+        ? `Hãy kiểm tra và phân tích kết quả Test API NGSI-LD gần nhất (${result.method} ${result.endpointKey}, HTTP ${result.status}).`
+        : `Please inspect and analyze my latest NGSI-LD Test API run (${result.method} ${result.endpointKey}, HTTP ${result.status}).`;
     setPendingPrompt({ id: Date.now(), mode: "test", text: prompt });
     document.getElementById("api-agent")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -570,10 +519,9 @@ const ApiDocsPage = () => {
   const toc = [
     { id: "api-agent", label: d.agentToc },
     { id: "quick-start", label: d.quickTitle },
-    { id: "group-ngsi-ld", label: d.groups.ngsiLd },
-    { id: "group-sensors", label: d.groups.sensors },
-    { id: "group-assets", label: d.groups.assets },
-    { id: "group-incidents", label: d.groups.incidents },
+    { id: "group-ngsi-core", label: d.groups.ngsiCore },
+    { id: "group-ngsi-city", label: d.groups.ngsiCity },
+    { id: "group-ngsi-sensors", label: d.groups.ngsiSensors },
     { id: "group-pddl", label: d.groups.license },
     { id: "scope", label: d.scopeTitle },
   ];
@@ -590,7 +538,7 @@ const ApiDocsPage = () => {
             {d.badge}
           </span>
           <h1 className="mt-4 text-3xl font-bold text-balance text-slate-900 md:text-5xl dark:text-white">
-            SynapseCity <span className="bg-linear-to-r from-sky-500 to-cyan-400 bg-clip-text text-transparent">Open API</span>
+            SynapseCity <span className="bg-linear-to-r from-sky-500 to-cyan-400 bg-clip-text text-transparent">NGSI-LD API</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-balance text-slate-600 dark:text-slate-300">{d.lead}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -609,9 +557,9 @@ const ApiDocsPage = () => {
               {d.baseUrl}
             </span>
             <code className="min-w-0 flex-1 truncate font-mono text-sm text-slate-900 dark:text-slate-100">
-              {PUBLIC_API_BASE_URL}
+              {PUBLIC_API_BASE_URL}/ngsi-ld/v1
             </code>
-            <CopyButton text={PUBLIC_API_BASE_URL} light />
+            <CopyButton text={`${PUBLIC_API_BASE_URL}/ngsi-ld/v1`} light />
           </div>
         </div>
       </section>
@@ -637,7 +585,6 @@ const ApiDocsPage = () => {
         </nav>
 
         <main className="min-w-0 space-y-14">
-          {/* Interactive AI Agent for calling & testing APIs */}
           <ApiDocsAgent
             activeMode={agentMode}
             onModeChange={setAgentMode}
@@ -647,7 +594,6 @@ const ApiDocsPage = () => {
             pendingPrompt={pendingPrompt}
           />
 
-          {/* Quick start */}
           <section id="quick-start" className="scroll-mt-28">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.quickTitle}</h2>
             <p className="mt-2 text-pretty text-slate-600 dark:text-slate-300">{d.quickText}</p>
@@ -658,24 +604,19 @@ const ApiDocsPage = () => {
             <p className="mt-3 text-sm text-pretty text-slate-500 dark:text-slate-400">{d.quickPaging}</p>
           </section>
 
-          <section id="group-ngsi-ld" className="scroll-mt-28">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.ngsiLd}</h2>
-            {renderEndpointList(NGSI_LD_ENDPOINTS)}
+          <section id="group-ngsi-core" className="scroll-mt-28">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.ngsiCore}</h2>
+            {renderEndpointList(NGSI_CORE_ENDPOINTS)}
           </section>
 
-          <section id="group-sensors" className="scroll-mt-28">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.sensors}</h2>
-            {renderEndpointList(SENSOR_ENDPOINTS)}
+          <section id="group-ngsi-city" className="scroll-mt-28">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.ngsiCity}</h2>
+            {renderEndpointList(NGSI_CITY_ENDPOINTS)}
           </section>
 
-          <section id="group-assets" className="scroll-mt-28">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.assets}</h2>
-            {renderEndpointList(ASSET_ENDPOINTS)}
-          </section>
-
-          <section id="group-incidents" className="scroll-mt-28">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.incidents}</h2>
-            {renderEndpointList(INCIDENT_ENDPOINTS)}
+          <section id="group-ngsi-sensors" className="scroll-mt-28">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.ngsiSensors}</h2>
+            {renderEndpointList(NGSI_SENSOR_ENDPOINTS)}
           </section>
 
           <section id="group-pddl" className="scroll-mt-28 space-y-4">

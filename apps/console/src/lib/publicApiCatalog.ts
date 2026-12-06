@@ -17,7 +17,7 @@ export function getRuntimePublicApiBase(): string {
 
 export type EndpointKey = keyof Messages["docs"]["endpoints"];
 export type ParamKey = keyof Messages["docs"]["paramDocs"];
-export type EndpointGroup = "ngsiLd" | "sensors" | "assets" | "incidents";
+export type EndpointGroup = "ngsiCore" | "ngsiCity" | "ngsiSensors";
 
 export interface EndpointParamDef {
   name: string;
@@ -81,22 +81,10 @@ export interface AgentCallSuggestion {
   summary?: string;
 }
 
-const DEFAULT_REPORT_BODY = `{
-  "title": "Đèn đường không sáng",
-  "description": "Đèn trước số 12 Lê Duẩn tắt từ tối qua.",
-  "category": "malfunction",
-  "severity": "medium",
-  "location": {
-    "address": "12 Lê Duẩn, Hải Châu, Đà Nẵng",
-    "geometry": { "type": "Point", "coordinates": [108.2208, 16.0717] }
-  },
-  "contact_info": { "name": "Nguyễn Văn A", "phone_number": "0905000000" }
-}`;
-
-export const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
+export const NGSI_CORE_ENDPOINTS: PublicEndpoint[] = [
   {
     key: "ngsiEntities",
-    group: "ngsiLd",
+    group: "ngsiCore",
     method: "GET",
     path: "/ngsi-ld/v1/entities",
     params: [
@@ -118,6 +106,14 @@ export const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
       },
       { name: "limit", doc: "limit", where: "query", defaultValue: "5", presets: ["2", "5", "10"] },
       { name: "offset", doc: "offset", where: "query", defaultValue: "0" },
+      {
+        name: "include_inactive",
+        doc: "includeInactive",
+        where: "query",
+        defaultValue: "",
+        presets: ["", "true"],
+        placeholder: "false",
+      },
     ],
     defaultAccept: "application/ld+json",
     supportsAccept: true,
@@ -126,7 +122,7 @@ export const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
   },
   {
     key: "ngsiEntity",
-    group: "ngsiLd",
+    group: "ngsiCore",
     method: "GET",
     path: "/ngsi-ld/v1/entities/{entityId}",
     params: [
@@ -134,9 +130,13 @@ export const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
         name: "entityId",
         doc: "entityId",
         where: "path",
-        defaultValue: "urn:ngsi-ld:Sensor:cong-nc-001-wl",
-        presets: ["urn:ngsi-ld:Sensor:cong-nc-001-wl", "urn:ngsi-ld:CityAsset:TRA-A65B10"],
-        placeholder: "urn:ngsi-ld:Sensor:cong-nc-001-wl",
+        defaultValue: "urn:ngsi-ld:CityAsset:TRA-A65B10",
+        presets: [
+          "urn:ngsi-ld:CityAsset:TRA-A65B10",
+          "urn:ngsi-ld:CityIncident:INC-2026-81C580",
+          "urn:ngsi-ld:Sensor:cong-nc-001-wl",
+        ],
+        placeholder: "urn:ngsi-ld:CityAsset:TRA-A65B10",
       },
       {
         name: "options",
@@ -149,12 +149,12 @@ export const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
     ],
     defaultAccept: "application/ld+json",
     supportsAccept: true,
-    example: "/ngsi-ld/v1/entities/urn:ngsi-ld:Sensor:cong-nc-001-wl",
+    example: "/ngsi-ld/v1/entities/urn:ngsi-ld:CityAsset:TRA-A65B10",
     headers: { Accept: "application/ld+json" },
   },
   {
     key: "ngsiTypes",
-    group: "ngsiLd",
+    group: "ngsiCore",
     method: "GET",
     path: "/ngsi-ld/v1/types",
     defaultAccept: "application/ld+json",
@@ -162,12 +162,91 @@ export const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
     example: "/ngsi-ld/v1/types",
     headers: { Accept: "application/ld+json" },
   },
+  {
+    key: "ngsiAttributes",
+    group: "ngsiCore",
+    method: "GET",
+    path: "/ngsi-ld/v1/attributes",
+    defaultAccept: "application/ld+json",
+    supportsAccept: true,
+    example: "/ngsi-ld/v1/attributes",
+    headers: { Accept: "application/ld+json" },
+  },
+  {
+    key: "ngsiSosaContext",
+    group: "ngsiCore",
+    method: "GET",
+    path: "/ngsi-ld/v1/sosa-context.jsonld",
+    defaultAccept: "application/ld+json",
+    supportsAccept: false,
+    example: "/ngsi-ld/v1/sosa-context.jsonld",
+    headers: { Accept: "application/ld+json" },
+  },
 ];
 
-export const SENSOR_ENDPOINTS: PublicEndpoint[] = [
+export const NGSI_CITY_ENDPOINTS: PublicEndpoint[] = [
+  {
+    key: "ngsiCityAssets",
+    group: "ngsiCity",
+    method: "GET",
+    path: "/ngsi-ld/v1/entities",
+    displayPath: "/ngsi-ld/v1/entities?type=CityAsset",
+    fixedQuery: { type: "CityAsset" },
+    params: [
+      {
+        name: "options",
+        doc: "options",
+        where: "query",
+        defaultValue: "keyValues",
+        presets: ["", "keyValues"],
+        placeholder: "keyValues",
+      },
+      { name: "limit", doc: "limit", where: "query", defaultValue: "5", presets: ["2", "5", "10"] },
+      { name: "offset", doc: "offset", where: "query", defaultValue: "0" },
+      {
+        name: "include_inactive",
+        doc: "includeInactive",
+        where: "query",
+        defaultValue: "",
+        presets: ["", "true"],
+        placeholder: "false",
+      },
+    ],
+    defaultAccept: "application/ld+json",
+    supportsAccept: true,
+    example: "/ngsi-ld/v1/entities?type=CityAsset&options=keyValues&limit=5",
+    headers: { Accept: "application/ld+json" },
+  },
+  {
+    key: "ngsiCityIncidents",
+    group: "ngsiCity",
+    method: "GET",
+    path: "/ngsi-ld/v1/entities",
+    displayPath: "/ngsi-ld/v1/entities?type=CityIncident",
+    fixedQuery: { type: "CityIncident" },
+    params: [
+      {
+        name: "options",
+        doc: "options",
+        where: "query",
+        defaultValue: "keyValues",
+        presets: ["", "keyValues"],
+        placeholder: "keyValues",
+      },
+      { name: "limit", doc: "limit", where: "query", defaultValue: "5", presets: ["2", "5", "10"] },
+      { name: "offset", doc: "offset", where: "query", defaultValue: "0" },
+    ],
+    defaultAccept: "application/ld+json",
+    supportsAccept: true,
+    example: "/ngsi-ld/v1/entities?type=CityIncident&options=keyValues&limit=5",
+    headers: { Accept: "application/ld+json" },
+  },
+];
+
+export const NGSI_SENSOR_ENDPOINTS: PublicEndpoint[] = [
   {
     key: "iotSosaSensors",
-    group: "sensors",
+    group: "ngsiSensors",
     method: "GET",
     path: "/ngsi-ld/v1/entities",
     displayPath: "/ngsi-ld/v1/entities?type=sosa:Sensor",
@@ -189,7 +268,7 @@ export const SENSOR_ENDPOINTS: PublicEndpoint[] = [
   },
   {
     key: "iotSosaObservations",
-    group: "sensors",
+    group: "ngsiSensors",
     method: "GET",
     path: "/ngsi-ld/v1/entities",
     displayPath: "/ngsi-ld/v1/entities?type=sosa:Observation",
@@ -218,150 +297,12 @@ export const SENSOR_ENDPOINTS: PublicEndpoint[] = [
     example: "/ngsi-ld/v1/entities?type=sosa:Observation&sensor_id=cong-nc-001-wl&hours=24&limit=5",
     headers: { Accept: "application/ld+json" },
   },
-  {
-    key: "iotSensors",
-    group: "sensors",
-    method: "GET",
-    path: "/iot/sensors",
-    params: [
-      {
-        name: "format",
-        doc: "format",
-        where: "query",
-        defaultValue: "sosa",
-        presets: ["", "json", "sosa", "ngsi-ld"],
-        placeholder: "sosa",
-      },
-    ],
-    defaultAccept: "application/json",
-    supportsAccept: true,
-    example: "/iot/sensors?format=sosa",
-  },
-  {
-    key: "iotReadings",
-    group: "sensors",
-    method: "GET",
-    path: "/iot/readings",
-    params: [
-      {
-        name: "sensor_id",
-        doc: "sensorId",
-        where: "query",
-        defaultValue: "cong-nc-001-wl",
-        placeholder: "cong-nc-001-wl",
-      },
-      { name: "hours", doc: "hours", where: "query", defaultValue: "24", presets: ["24", "72", "720"] },
-      { name: "limit", doc: "limit", where: "query", defaultValue: "5", presets: ["2", "5", "10"] },
-      {
-        name: "format",
-        doc: "format",
-        where: "query",
-        defaultValue: "sosa",
-        presets: ["", "json", "sosa", "ngsi-ld"],
-        placeholder: "sosa",
-      },
-    ],
-    defaultAccept: "application/json",
-    supportsAccept: true,
-    example: "/iot/readings?sensor_id=cong-nc-001-wl&hours=24&limit=5&format=sosa",
-  },
-  {
-    key: "iotCatalog",
-    group: "sensors",
-    method: "GET",
-    path: "/iot/catalog",
-    example: "/iot/catalog",
-  },
-];
-
-export const ASSET_ENDPOINTS: PublicEndpoint[] = [
-  {
-    key: "assets",
-    group: "assets",
-    method: "GET",
-    path: "/assets",
-    params: [
-      { name: "limit", doc: "limit", where: "query", defaultValue: "5", presets: ["2", "5", "10"] },
-      { name: "offset", doc: "offset", where: "query", defaultValue: "0" },
-    ],
-    example: "/assets?limit=5",
-  },
-  {
-    key: "asset",
-    group: "assets",
-    method: "GET",
-    path: "/assets/{code}",
-    params: [
-      { name: "code", doc: "code", where: "path", defaultValue: "TRA-A65B10", placeholder: "TRA-A65B10" },
-    ],
-    example: "/assets/TRA-A65B10",
-  },
-  {
-    key: "qr",
-    group: "assets",
-    method: "GET",
-    path: "/assets/{code}/qr-code",
-    params: [
-      { name: "code", doc: "code", where: "path", defaultValue: "TRA-A65B10", placeholder: "TRA-A65B10" },
-    ],
-    example: "/assets/TRA-A65B10/qr-code",
-  },
-  {
-    key: "maintenance",
-    group: "assets",
-    method: "GET",
-    path: "/assets/{code}/maintenance-summary",
-    params: [
-      { name: "code", doc: "code", where: "path", defaultValue: "TRA-A65B10", placeholder: "TRA-A65B10" },
-    ],
-    example: "/assets/TRA-A65B10/maintenance-summary",
-  },
-];
-
-export const INCIDENT_ENDPOINTS: PublicEndpoint[] = [
-  {
-    key: "incidents",
-    group: "incidents",
-    method: "GET",
-    path: "/incidents",
-    params: [
-      { name: "limit", doc: "limit", where: "query", defaultValue: "5", presets: ["2", "5", "10"] },
-      { name: "offset", doc: "offset", where: "query", defaultValue: "0" },
-    ],
-    example: "/incidents?limit=5",
-  },
-  {
-    key: "incident",
-    group: "incidents",
-    method: "GET",
-    path: "/incidents/{incidentId}",
-    params: [
-      {
-        name: "incidentId",
-        doc: "incidentId",
-        where: "path",
-        defaultValue: "INC-2026-81C580",
-        placeholder: "INC-2026-81C580",
-      },
-    ],
-    example: "/incidents/INC-2026-81C580",
-  },
-  {
-    key: "report",
-    group: "incidents",
-    method: "POST",
-    path: "/incidents",
-    example: "/incidents",
-    body: DEFAULT_REPORT_BODY,
-    writeWarning: true,
-  },
 ];
 
 export const ALL_PUBLIC_ENDPOINTS: PublicEndpoint[] = [
-  ...NGSI_LD_ENDPOINTS,
-  ...SENSOR_ENDPOINTS,
-  ...ASSET_ENDPOINTS,
-  ...INCIDENT_ENDPOINTS,
+  ...NGSI_CORE_ENDPOINTS,
+  ...NGSI_CITY_ENDPOINTS,
+  ...NGSI_SENSOR_ENDPOINTS,
 ];
 
 export const ENDPOINT_BY_KEY: Record<EndpointKey, PublicEndpoint> = Object.fromEntries(
@@ -375,7 +316,7 @@ export function getDefaultInputState(endpoint: PublicEndpoint): EndpointTestInpu
   }
   return {
     params,
-    accept: endpoint.defaultAccept ?? endpoint.headers?.Accept ?? "",
+    accept: endpoint.defaultAccept ?? endpoint.headers?.Accept ?? "application/ld+json",
     body: endpoint.body ?? "",
   };
 }
@@ -385,8 +326,9 @@ export function encodePathSegment(value: string): string {
 }
 
 /**
- * Only allows public API routes under `/v1/public/` (plus anonymous `/v1/ai/status` and `/v1/ai/chat`).
- * Rejects traversal, protocol-relative URLs, external origins, and internal operator endpoints.
+ * Only allows ETSI NGSI-LD v1 open-data routes under `/v1/public/ngsi-ld/v1/`
+ * (plus anonymous `/v1/ai/status` and `/v1/ai/chat`).
+ * Rejects non-NGSI-LD legacy paths, traversal, and external URLs.
  */
 export function isAllowedPublicTestPath(path: string): boolean {
   const trimmed = path.trim();
@@ -397,8 +339,7 @@ export function isAllowedPublicTestPath(path: string): boolean {
   if (trimmed.includes("..")) return false;
   const pathOnly = trimmed.split("?")[0].split("#")[0];
   return (
-    pathOnly === "/v1/public" ||
-    pathOnly.startsWith("/v1/public/") ||
+    pathOnly.startsWith("/v1/public/ngsi-ld/v1/") ||
     pathOnly === "/v1/ai/status" ||
     pathOnly === "/v1/ai/chat"
   );
@@ -462,33 +403,17 @@ export function buildEndpointRequest(
   if (input.accept.trim()) {
     headers.Accept = input.accept.trim();
   }
-  if (endpoint.method === "POST") {
-    headers["Content-Type"] = "application/json";
-  }
 
   const headerFlags = Object.entries(headers)
     .map(([k, v]) => ` -H "${k}: ${v}"`)
     .join("");
-
-  let curl: string;
-  if (endpoint.method === "GET") {
-    curl = `curl${headerFlags} "${displayUrl}"`;
-  } else {
-    const trimmedBody = input.body.trim();
-    if (trimmedBody) {
-      const compactSingleLine = trimmedBody.replace(/\s+/g, " ").replace(/'/g, `'\\''`);
-      curl = `curl -X POST${headerFlags} "${displayUrl}" \\\n  -d '${compactSingleLine}'`;
-    } else {
-      curl = `curl -X POST${headerFlags} "${displayUrl}" \\\n  -d @report.json`;
-    }
-  }
+  const curl = `curl${headerFlags} "${displayUrl}"`;
 
   return {
     runtimeUrl,
     displayUrl,
-    method: endpoint.method,
+    method: "GET",
     headers,
-    body: endpoint.method === "POST" ? input.body : undefined,
     curl,
     missingPathParams,
   };
@@ -530,18 +455,11 @@ export function validateApiResponse(
 
   if (status >= 200 && status < 300) {
     checks.push({ id: "http", passed: true, detail: `HTTP ${status} OK` });
-  } else if (endpoint.key === "report" && status === 403) {
-    checks.push({
-      id: "http",
-      passed: false,
-      detail: "HTTP 403 (Turnstile protection active on POST /incidents)",
-    });
   } else {
     checks.push({ id: "http", passed: false, detail: `HTTP ${status || "ERROR"}` });
   }
 
-  // PDDL-1.0 compliance check applies on 2xx GET open-data responses
-  if (endpoint.method === "GET" && status >= 200 && status < 300) {
+  if (status >= 200 && status < 300) {
     const xData = getHeaderCI(headers, "x-data-license");
     const xLds = getHeaderCI(headers, "x-lds-license");
     const link = getHeaderCI(headers, "link");
@@ -555,22 +473,10 @@ export function validateApiResponse(
       passed: hasLicenseHeader && hasLinkLicense,
       detail:
         hasLicenseHeader && hasLinkLicense
-          ? "PDDL-1.0 headers + Link rel=\"license\" OK"
+          ? 'PDDL-1.0 headers + Link rel="license" OK'
           : `Missing PDDL-1.0 header or Link rel="license" (X-Data-License=${xData || "none"})`,
     });
-  }
 
-  const formatParam = input?.params?.format?.trim().toLowerCase() ?? "";
-  const contentType = getHeaderCI(headers, "content-type").toLowerCase();
-  const expectsNgsiLd =
-    endpoint.group === "ngsiLd" ||
-    endpoint.key === "iotSosaSensors" ||
-    endpoint.key === "iotSosaObservations" ||
-    formatParam === "sosa" ||
-    formatParam === "ngsi-ld" ||
-    contentType.includes("ld+json");
-
-  if (expectsNgsiLd && status >= 200 && status < 300) {
     const contextUrls = findContextUrls(parsedBody);
     const hasHtmlLicenseInContext = contextUrls.some(
       (u) => u.includes("creativecommons.org") || u.includes("opendatacommons.org")
@@ -583,6 +489,18 @@ export function validateApiResponse(
         typeof parsedBody === "object" &&
         !Array.isArray(parsedBody) &&
         (parsedBody as Record<string, unknown>).type === "EntityTypeList";
+    } else if (endpoint.key === "ngsiAttributes") {
+      shapeOk =
+        Boolean(parsedBody) &&
+        typeof parsedBody === "object" &&
+        !Array.isArray(parsedBody) &&
+        (parsedBody as Record<string, unknown>).type === "AttributeList";
+    } else if (endpoint.key === "ngsiSosaContext") {
+      shapeOk =
+        Boolean(parsedBody) &&
+        typeof parsedBody === "object" &&
+        !Array.isArray(parsedBody) &&
+        Boolean((parsedBody as Record<string, unknown>)["@context"]);
     } else if (Array.isArray(parsedBody)) {
       shapeOk =
         parsedBody.length === 0 ||
@@ -612,18 +530,15 @@ export function validateApiResponse(
   const expectsSosa =
     endpoint.key === "iotSosaSensors" ||
     endpoint.key === "iotSosaObservations" ||
-    formatParam === "sosa" ||
     input?.params?.type === "sosa:Sensor" ||
     input?.params?.type === "sosa:Observation";
 
   if (expectsSosa && status >= 200 && status < 300) {
     const items = Array.isArray(parsedBody)
       ? parsedBody
-      : parsedBody && typeof parsedBody === "object" && Array.isArray((parsedBody as { items?: unknown[] }).items)
-        ? ((parsedBody as { items: unknown[] }).items)
-        : parsedBody && typeof parsedBody === "object"
-          ? [parsedBody]
-          : [];
+      : parsedBody && typeof parsedBody === "object"
+        ? [parsedBody]
+        : [];
 
     if (items.length === 0) {
       checks.push({ id: "sosa", passed: true, detail: "SOSA query OK (0 items in window)" });
@@ -685,29 +600,6 @@ export async function executePublicApiTest(
     };
   }
 
-  if (built.method === "POST") {
-    try {
-      JSON.parse(input.body || "{}");
-    } catch (err) {
-      return {
-        endpointKey: endpoint.key,
-        method: built.method,
-        requestUrl: built.runtimeUrl,
-        displayUrl: built.displayUrl,
-        status: 0,
-        statusText: "Invalid JSON",
-        ok: false,
-        durationMs: 0,
-        headers: {},
-        rawBody: "",
-        parsedBody: null,
-        error: err instanceof Error ? err.message : "Invalid JSON body",
-        checks: [{ id: "http", passed: false, detail: "Invalid JSON request body" }],
-        timestamp,
-      };
-    }
-  }
-
   const requestPathForAllowCheck = built.runtimeUrl.startsWith("http")
     ? new URL(built.runtimeUrl).pathname
     : built.runtimeUrl;
@@ -724,7 +616,7 @@ export async function executePublicApiTest(
       headers: {},
       rawBody: "",
       parsedBody: null,
-      error: "Only /v1/public/* endpoints are allowed in the API Docs tester.",
+      error: "Only /v1/public/ngsi-ld/v1/* endpoints are allowed in the API Docs tester.",
       checks: [{ id: "http", passed: false, detail: "Disallowed endpoint scope" }],
       timestamp,
     };
@@ -735,7 +627,6 @@ export async function executePublicApiTest(
     const response = await fetchImpl(built.runtimeUrl, {
       method: built.method,
       headers: built.headers,
-      body: built.body,
     });
     const end = typeof performance !== "undefined" ? performance.now() : Date.now();
     const durationMs = Math.max(1, Math.round(end - start));
@@ -804,15 +695,15 @@ export interface SmokeTestCase {
 
 export const SMOKE_TEST_CASES: SmokeTestCase[] = [
   { endpointKey: "ngsiTypes", accept: "application/ld+json" },
-  { endpointKey: "ngsiEntities", params: { type: "CityAsset", limit: "2" }, accept: "application/ld+json" },
+  { endpointKey: "ngsiAttributes", accept: "application/ld+json" },
+  { endpointKey: "ngsiCityAssets", params: { options: "keyValues", limit: "2" }, accept: "application/ld+json" },
+  { endpointKey: "ngsiCityIncidents", params: { options: "keyValues", limit: "2" }, accept: "application/ld+json" },
   { endpointKey: "iotSosaSensors", accept: "application/ld+json" },
   {
     endpointKey: "iotSosaObservations",
     params: { sensor_id: "cong-nc-001-wl", hours: "24", limit: "2" },
     accept: "application/ld+json",
   },
-  { endpointKey: "iotSensors", params: { format: "sosa" }, accept: "application/json" },
-  { endpointKey: "assets", params: { limit: "2", offset: "0" } },
 ];
 
 export function sanitizeSuggestion(raw: unknown): AgentCallSuggestion | null {
@@ -839,12 +730,6 @@ export function sanitizeSuggestion(raw: unknown): AgentCallSuggestion | null {
     suggestion.accept = obj.accept;
   }
 
-  if (typeof obj.body === "string") {
-    suggestion.body = obj.body;
-  } else if (obj.body && typeof obj.body === "object") {
-    suggestion.body = JSON.stringify(obj.body, null, 2);
-  }
-
   if (typeof obj.summary === "string") {
     suggestion.summary = obj.summary;
   }
@@ -865,11 +750,23 @@ export function extractAgentCallSpec(text: string): AgentCallSuggestion | null {
   }
 
   const lower = text.toLowerCase();
-  if (lower.includes("type=sosa:observation") || lower.includes("/ngsi-ld/v1/entities?type=sosa:observation")) {
+  if (lower.includes("type=sosa:observation")) {
     return { endpointKey: "iotSosaObservations" };
   }
-  if (lower.includes("type=sosa:sensor") || lower.includes("/ngsi-ld/v1/entities?type=sosa:sensor")) {
+  if (lower.includes("type=sosa:sensor")) {
     return { endpointKey: "iotSosaSensors" };
+  }
+  if (lower.includes("type=cityincident")) {
+    return { endpointKey: "ngsiCityIncidents" };
+  }
+  if (lower.includes("type=cityasset")) {
+    return { endpointKey: "ngsiCityAssets" };
+  }
+  if (lower.includes("/ngsi-ld/v1/sosa-context.jsonld")) {
+    return { endpointKey: "ngsiSosaContext" };
+  }
+  if (lower.includes("/ngsi-ld/v1/attributes")) {
+    return { endpointKey: "ngsiAttributes" };
   }
   if (lower.includes("/ngsi-ld/v1/types")) {
     return { endpointKey: "ngsiTypes" };
@@ -879,33 +776,6 @@ export function extractAgentCallSpec(text: string): AgentCallSuggestion | null {
   }
   if (lower.includes("/ngsi-ld/v1/entities")) {
     return { endpointKey: "ngsiEntities" };
-  }
-  if (lower.includes("/iot/readings")) {
-    return { endpointKey: "iotReadings" };
-  }
-  if (lower.includes("/iot/sensors")) {
-    return { endpointKey: "iotSensors" };
-  }
-  if (lower.includes("/iot/catalog")) {
-    return { endpointKey: "iotCatalog" };
-  }
-  if (lower.includes("maintenance-summary")) {
-    return { endpointKey: "maintenance" };
-  }
-  if (lower.includes("qr-code")) {
-    return { endpointKey: "qr" };
-  }
-  if (lower.includes("/assets/")) {
-    return { endpointKey: "asset" };
-  }
-  if (lower.includes("/assets")) {
-    return { endpointKey: "assets" };
-  }
-  if (lower.includes("/incidents/") && !lower.includes("post /v1/public/incidents")) {
-    return { endpointKey: "incident" };
-  }
-  if (lower.includes("/incidents")) {
-    return { endpointKey: "incidents" };
   }
 
   return null;
@@ -924,24 +794,35 @@ export function buildLocalFallbackSuggestion(
   const lower = prompt.toLowerCase();
   const isVi = locale === "vi";
 
-  if (mode === "test" && lastRun && (lower.includes("phân tích") || lower.includes("analyze") || lower.includes("kiểm tra") || lower.includes("check") || lower.includes("vừa chạy") || lower.includes("latest"))) {
+  if (
+    mode === "test" &&
+    lastRun &&
+    (lower.includes("phân tích") ||
+      lower.includes("analyze") ||
+      lower.includes("kiểm tra") ||
+      lower.includes("check") ||
+      lower.includes("vừa chạy") ||
+      lower.includes("latest"))
+  ) {
     const failed = lastRun.checks.filter((c) => !c.passed);
-    const checkSummary = lastRun.checks.map((c) => `${c.passed ? "✅" : "❌"} ${c.id.toUpperCase()}: ${c.detail}`).join("\n");
+    const checkSummary = lastRun.checks
+      .map((c) => `${c.passed ? "✅" : "❌"} ${c.id.toUpperCase()}: ${c.detail}`)
+      .join("\n");
     const followUp: AgentCallSuggestion =
       lastRun.status === 404
-        ? { endpointKey: "ngsiEntities", params: { type: "CityAsset", limit: "5" }, accept: "application/ld+json" }
+        ? { endpointKey: "ngsiCityAssets", params: { options: "keyValues", limit: "5" }, accept: "application/ld+json" }
         : { endpointKey: lastRun.endpointKey, params: { options: "keyValues" }, accept: "application/ld+json" };
 
     return {
       text: isVi
         ? `Kết quả lần chạy gần nhất (${lastRun.method} ${lastRun.displayUrl}): HTTP ${lastRun.status} trong ${lastRun.durationMs} ms.\n\n${checkSummary}\n\n${
             failed.length === 0
-              ? "Tất cả kiểm tra chính đều đạt. Bạn có thể thử thêm biến thể options=keyValues hoặc kiểm tra trường hợp 404."
+              ? "Tất cả kiểm tra NGSI-LD / PDDL đều đạt. Bạn có thể thử thêm biến thể options=keyValues hoặc kiểm tra trường hợp 404."
               : "Có mục chưa đạt ở trên; hãy kiểm tra lại tham số đầu vào hoặc thử endpoint gợi ý bên dưới."
           }`
         : `Latest test result (${lastRun.method} ${lastRun.displayUrl}): HTTP ${lastRun.status} in ${lastRun.durationMs} ms.\n\n${checkSummary}\n\n${
             failed.length === 0
-              ? "All compliance checks passed. You can try options=keyValues or an invalid-ID 404 edge case next."
+              ? "All NGSI-LD / PDDL compliance checks passed. You can try options=keyValues or an invalid-ID 404 edge case next."
               : "One or more checks failed above; review the input parameters or run the suggested check below."
           }`,
       suggestion: followUp,
@@ -949,110 +830,103 @@ export function buildLocalFallbackSuggestion(
   }
 
   if (lower.includes("404") || lower.includes("invalid") || lower.includes("không tồn tại") || lower.includes("lỗi")) {
-    const suggestion: AgentCallSuggestion = {
-      endpointKey: "ngsiEntity",
-      params: { entityId: "urn:ngsi-ld:Sensor:khong-ton-tai-404" },
-      accept: "application/ld+json",
-    };
     return {
       text: isVi
         ? "Để kiểm thử xử lý lỗi 404 RFC 7807 (application/problem+json), hãy gọi GET /ngsi-ld/v1/entities/{entityId} với một URN không tồn tại."
         : "To test RFC 7807 404 error handling (application/problem+json), call GET /ngsi-ld/v1/entities/{entityId} with a non-existent URN.",
-      suggestion,
+      suggestion: {
+        endpointKey: "ngsiEntity",
+        params: { entityId: "urn:ngsi-ld:Sensor:khong-ton-tai-404" },
+        accept: "application/ld+json",
+      },
     };
   }
 
-  if (lower.includes("observation") || lower.includes("reading") || lower.includes("số đo") || lower.includes("quan trắc") || lower.includes("mực nước") || lower.includes("water")) {
-    const suggestion: AgentCallSuggestion = {
-      endpointKey: "iotSosaObservations",
-      params: { sensor_id: "cong-nc-001-wl", hours: "24", limit: "5", options: "" },
-      accept: "application/ld+json",
-    };
+  if (
+    lower.includes("observation") ||
+    lower.includes("reading") ||
+    lower.includes("số đo") ||
+    lower.includes("quan trắc") ||
+    lower.includes("mực nước") ||
+    lower.includes("water")
+  ) {
     return {
       text: isVi
-        ? "Dùng endpoint W3C SOSA Observation qua NGSI-LD để lấy chuỗi số đo mới nhất của cảm biến cong-nc-001-wl (trả sosa:hasSimpleResult và sosa:resultTime kèm PDDL-1.0)."
-        : "Use the NGSI-LD W3C SOSA Observation endpoint to retrieve the latest readings for sensor cong-nc-001-wl (includes sosa:hasSimpleResult, sosa:resultTime, and PDDL-1.0 headers).",
-      suggestion,
+        ? "Dùng endpoint W3C SOSA Observation qua NGSI-LD để lấy chuỗi số đo mới nhất của cảm biến cong-nc-001-wl (sosa:hasSimpleResult, sosa:resultTime, PDDL-1.0)."
+        : "Use the NGSI-LD W3C SOSA Observation endpoint to retrieve the latest readings for sensor cong-nc-001-wl (sosa:hasSimpleResult, sosa:resultTime, PDDL-1.0).",
+      suggestion: {
+        endpointKey: "iotSosaObservations",
+        params: { sensor_id: "cong-nc-001-wl", hours: "24", limit: "5", options: "" },
+        accept: "application/ld+json",
+      },
     };
   }
 
   if (lower.includes("sosa") || lower.includes("sensor") || lower.includes("cảm biến")) {
-    const suggestion: AgentCallSuggestion = {
-      endpointKey: "iotSosaSensors",
-      params: { options: "" },
-      accept: "application/ld+json",
-    };
     return {
       text: isVi
-        ? "Bạn có thể lấy danh sách thực thể sosa:Sensor chuẩn ETSI NGSI-LD v1 tại /v1/public/ngsi-ld/v1/entities?type=sosa:Sensor kèm header Accept: application/ld+json."
+        ? "Truy vấn danh sách thực thể sosa:Sensor chuẩn ETSI NGSI-LD v1 tại /v1/public/ngsi-ld/v1/entities?type=sosa:Sensor kèm header Accept: application/ld+json."
         : "Fetch W3C sosa:Sensor entities via ETSI NGSI-LD v1 at /v1/public/ngsi-ld/v1/entities?type=sosa:Sensor with Accept: application/ld+json.",
-      suggestion,
-    };
-  }
-
-  if (lower.includes("keyvalues") || lower.includes("ngsi") || lower.includes("ld+json") || lower.includes("pddl")) {
-    const suggestion: AgentCallSuggestion = {
-      endpointKey: "ngsiEntities",
-      params: { type: "CityAsset", options: "keyValues", limit: "5", offset: "0" },
-      accept: "application/ld+json",
-    };
-    return {
-      text: isVi
-        ? "Dùng GET /ngsi-ld/v1/entities với type=CityAsset, options=keyValues và limit=5 để nhận biểu diễn NGSI-LD rút gọn kèm header X-Data-License: PDDL-1.0."
-        : "Use GET /ngsi-ld/v1/entities with type=CityAsset, options=keyValues, and limit=5 for compact NGSI-LD entities with X-Data-License: PDDL-1.0.",
-      suggestion,
-    };
-  }
-
-  if (lower.includes("type") && !lower.includes("feature_type")) {
-    return {
-      text: isVi
-        ? "Endpoint GET /ngsi-ld/v1/types trả về EntityTypeList liệt kê CityAsset, CityIncident, sosa:Sensor và sosa:Observation."
-        : "GET /ngsi-ld/v1/types returns the EntityTypeList covering CityAsset, CityIncident, sosa:Sensor, and sosa:Observation.",
-      suggestion: { endpointKey: "ngsiTypes", accept: "application/ld+json" },
-    };
-  }
-
-  if (lower.includes("post") || lower.includes("báo cáo") || lower.includes("report") || lower.includes("gửi")) {
-    return {
-      text: isVi
-        ? "Dùng POST /incidents để gửi báo cáo sự cố ẩn danh với title, description, category, severity và location. Lưu ý production có thể yêu cầu Turnstile token."
-        : "Use POST /incidents to submit an anonymous incident report with title, description, category, severity, and location. Production may require a Turnstile token.",
-      suggestion: { endpointKey: "report" },
+      suggestion: {
+        endpointKey: "iotSosaSensors",
+        params: { options: "" },
+        accept: "application/ld+json",
+      },
     };
   }
 
   if (lower.includes("incident") || lower.includes("sự cố")) {
     return {
       text: isVi
-        ? "Dùng GET /incidents?limit=5 để xem danh sách sự cố đã công khai (không có thông tin liên hệ cá nhân)."
-        : "Use GET /incidents?limit=5 to list published incidents (with all contact details stripped).",
-      suggestion: { endpointKey: "incidents", params: { limit: "5", offset: "0" } },
+        ? "Dùng GET /ngsi-ld/v1/entities?type=CityIncident&options=keyValues&limit=5 để lấy danh sách sự cố công khai chuẩn NGSI-LD (không chứa thông tin cá nhân)."
+        : "Use GET /ngsi-ld/v1/entities?type=CityIncident&options=keyValues&limit=5 to retrieve public CityIncident entities in NGSI-LD.",
+      suggestion: {
+        endpointKey: "ngsiCityIncidents",
+        params: { options: "keyValues", limit: "5", offset: "0" },
+        accept: "application/ld+json",
+      },
     };
   }
 
-  if (lower.includes("catalog") || lower.includes("phần cứng")) {
+  if (lower.includes("tra-a65b10") || lower.includes("chi tiết") || lower.includes("bảo trì") || lower.includes("maintenance") || lower.includes("qr")) {
     return {
       text: isVi
-        ? "Dùng GET /iot/catalog để xem danh mục bo mạch MCU và cấu hình cảm biến hỗ trợ."
-        : "Use GET /iot/catalog to inspect supported MCU boards and sensor presets.",
-      suggestion: { endpointKey: "iotCatalog" },
+        ? "Dùng GET /ngsi-ld/v1/entities/urn:ngsi-ld:CityAsset:TRA-A65B10 để lấy chi tiết tài sản NGSI-LD kèm qrCode, publicUrl và maintenanceSummary."
+        : "Use GET /ngsi-ld/v1/entities/urn:ngsi-ld:CityAsset:TRA-A65B10 to fetch full CityAsset details including qrCode, publicUrl, and maintenanceSummary.",
+      suggestion: {
+        endpointKey: "ngsiEntity",
+        params: { entityId: "urn:ngsi-ld:CityAsset:TRA-A65B10", options: "keyValues" },
+        accept: "application/ld+json",
+      },
     };
   }
 
-  if (lower.includes("maintenance") || lower.includes("bảo trì")) {
+  if (lower.includes("attribute") || lower.includes("thuộc tính")) {
     return {
       text: isVi
-        ? "Dùng GET /assets/{code}/maintenance-summary (ví dụ mã TRA-A65B10) để xem tóm tắt bảo trì công khai."
-        : "Use GET /assets/{code}/maintenance-summary (e.g. TRA-A65B10) to inspect the public maintenance summary.",
-      suggestion: { endpointKey: "maintenance", params: { code: "TRA-A65B10" } },
+        ? "Dùng GET /ngsi-ld/v1/attributes để liệt kê các thuộc tính NGSI-LD & W3C SOSA đang xuất công khai."
+        : "Use GET /ngsi-ld/v1/attributes to inspect the published AttributeList.",
+      suggestion: { endpointKey: "ngsiAttributes", accept: "application/ld+json" },
+    };
+  }
+
+  if (lower.includes("type")) {
+    return {
+      text: isVi
+        ? "Endpoint GET /ngsi-ld/v1/types trả về EntityTypeList gồm CityAsset, CityIncident, sosa:Sensor và sosa:Observation."
+        : "GET /ngsi-ld/v1/types returns EntityTypeList covering CityAsset, CityIncident, sosa:Sensor, and sosa:Observation.",
+      suggestion: { endpointKey: "ngsiTypes", accept: "application/ld+json" },
     };
   }
 
   return {
     text: isVi
-      ? "Bạn có thể bắt đầu với GET /assets?limit=5 hoặc GET /ngsi-ld/v1/entities?type=CityAsset&limit=5. Nhấn 'Điền input vào form' hoặc 'Chạy test ngay' bên dưới để thử."
-      : "Try starting with GET /assets?limit=5 or GET /ngsi-ld/v1/entities?type=CityAsset&limit=5. Click 'Fill into form' or 'Run test now' below.",
-    suggestion: { endpointKey: "assets", params: { limit: "5", offset: "0" } },
+      ? "Toàn bộ API đọc dữ liệu mở hiện dùng ETSI NGSI-LD v1. Hãy thử GET /ngsi-ld/v1/entities?type=CityAsset&options=keyValues&limit=5 bên dưới."
+      : "All open-data reads use ETSI NGSI-LD v1. Try GET /ngsi-ld/v1/entities?type=CityAsset&options=keyValues&limit=5 below.",
+    suggestion: {
+      endpointKey: "ngsiCityAssets",
+      params: { options: "keyValues", limit: "5", offset: "0" },
+      accept: "application/ld+json",
+    },
   };
 }
