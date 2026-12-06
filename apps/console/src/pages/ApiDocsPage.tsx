@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import ApiDocsAgent from "../components/ApiDocsAgent";
+import { ApiCallAgent, ApiTestChatbotPopup } from "../components/ApiDocsAgent";
 import { useI18n } from "../lib/i18n-context";
 import { LINKS } from "../lib/site";
 import {
@@ -441,8 +441,8 @@ const ApiDocsPage = () => {
   const [resultByKey, setResultByKey] = useState<Partial<Record<EndpointKey, ApiTestExecutionResult>>>({});
   const [loadingByKey, setLoadingByKey] = useState<Partial<Record<EndpointKey, boolean>>>({});
   const [lastTestRun, setLastTestRun] = useState<ApiTestExecutionResult | null>(null);
-  const [agentMode, setAgentMode] = useState<"call" | "test">("call");
-  const [pendingPrompt, setPendingPrompt] = useState<{ id: number; mode: "call" | "test"; text: string } | null>(null);
+  const [testPopupOpen, setTestPopupOpen] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState<{ id: number; text: string } | null>(null);
 
   const toggleTester = (key: EndpointKey) => {
     setOpenTesters((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -487,13 +487,12 @@ const ApiDocsPage = () => {
 
   const handleAskTestAgent = (result: ApiTestExecutionResult) => {
     setLastTestRun(result);
-    setAgentMode("test");
+    setTestPopupOpen(true);
     const prompt =
       lang === "vi"
         ? `Hãy kiểm tra và phân tích kết quả Test API NGSI-LD gần nhất (${result.method} ${result.endpointKey}, HTTP ${result.status}).`
         : `Please inspect and analyze my latest NGSI-LD Test API run (${result.method} ${result.endpointKey}, HTTP ${result.status}).`;
-    setPendingPrompt({ id: Date.now(), mode: "test", text: prompt });
-    document.getElementById("api-agent")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setPendingPrompt({ id: Date.now(), text: prompt });
   };
 
   const renderEndpointList = (endpoints: PublicEndpoint[]) => (
@@ -585,13 +584,9 @@ const ApiDocsPage = () => {
         </nav>
 
         <main className="min-w-0 space-y-14">
-          <ApiDocsAgent
-            activeMode={agentMode}
-            onModeChange={setAgentMode}
-            lastTestRun={lastTestRun}
-            onClearLastTestRun={() => setLastTestRun(null)}
+          <ApiCallAgent
             onApplySuggestion={handleApplySuggestion}
-            pendingPrompt={pendingPrompt}
+            onOpenTestPopup={() => setTestPopupOpen(true)}
           />
 
           <section id="quick-start" className="scroll-mt-28">
@@ -676,6 +671,15 @@ const ApiDocsPage = () => {
       </div>
 
       <Footer />
+
+      <ApiTestChatbotPopup
+        isOpen={testPopupOpen}
+        onOpenChange={setTestPopupOpen}
+        lastTestRun={lastTestRun}
+        onClearLastTestRun={() => setLastTestRun(null)}
+        onApplySuggestion={handleApplySuggestion}
+        pendingPrompt={pendingPrompt}
+      />
     </div>
   );
 };

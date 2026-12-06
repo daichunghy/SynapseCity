@@ -256,6 +256,13 @@ export const en: Messages = {
             badge: "NGSI-LD Open API AI Agent",
             title: "AI Agent for Calling & Testing NGSI-LD APIs",
             subtitle: "Ask how to query NGSI-LD / W3C SOSA entities in plain language, auto-fill editable test inputs, or run live compliance checks in your browser.",
+            callTitle: "NGSI-LD Call API Agent",
+            callSubtitle: "Ask how to query assets, incidents, or W3C SOSA sensors in plain language and auto-fill the interactive tester.",
+            testLauncher: "API Test Agent",
+            testPopupTitle: "API Test Agent",
+            testPopupSubtitle: "NGSI-LD & PDDL 1.0 test assistant",
+            openTestPopup: "Open Test API Chatbot",
+            closePopup: "Minimize",
             tabs: {
                 call: "API Call Agent",
                 test: "API Test Agent",

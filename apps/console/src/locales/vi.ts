@@ -254,6 +254,13 @@ export const vi = {
             badge: "AI Agent cho NGSI-LD Open API",
             title: "Trợ lý AI hỗ trợ gọi & kiểm thử API NGSI-LD",
             subtitle: "Hỏi cách truy vấn thực thể NGSI-LD / W3C SOSA bằng ngôn ngữ tự nhiên, tự điền input vào form Test, hoặc chạy bộ kiểm thử chuẩn hóa trực tiếp trên trình duyệt.",
+            callTitle: "Agent hỗ trợ Call API (NGSI-LD)",
+            callSubtitle: "Hỏi cách truy vấn tài sản, sự cố hoặc cảm biến W3C SOSA bằng ngôn ngữ tự nhiên và tự điền input vào form Test.",
+            testLauncher: "Agent Test API",
+            testPopupTitle: "Agent hỗ trợ Test API",
+            testPopupSubtitle: "Chatbot kiểm thử NGSI-LD & PDDL 1.0",
+            openTestPopup: "Mở chatbot Test API",
+            closePopup: "Thu gọn",
             tabs: {
                 call: "Agent hỗ trợ Call API",
                 test: "Agent hỗ trợ Test API",
