@@ -48,6 +48,7 @@ const OWNED_V1_PREFIXES: &[&str] = &[
     "/v1/public/incidents",
     "/v1/public/files",
     "/v1/public/iot",
+    "/v1/public/ngsi-ld",
 ];
 
 const PUBLIC_V1_PREFIXES: &[&str] = &[
@@ -58,14 +59,18 @@ const PUBLIC_V1_PREFIXES: &[&str] = &[
     "/v1/public/incidents",
     "/v1/public/files",
     "/v1/public/iot",
+    "/v1/public/ngsi-ld",
 ];
 
 const PUBLIC_AI_PATHS: &[&str] = &["/v1/ai/status", "/v1/ai/chat"];
 
 const FORWARDED_REQUEST_HEADERS: &[&str] = &[
+    "accept",
     "authorization",
     "x-api-key",
     "x-correlation-id",
+    "ngsild-tenant",
+    "link",
     "x-file-name",
     "x-filename",
     "x-checksum-sha256",
@@ -81,6 +86,13 @@ const FORWARDED_REQUEST_HEADERS: &[&str] = &[
 const FORWARDED_RESPONSE_HEADERS: &[&str] = &[
     "content-type",
     "cache-control",
+    "link",
+    "x-data-license",
+    "x-lds-license",
+    "x-lds-context",
+    "x-lds-datasource",
+    "ngsild-results-count",
+    "access-control-expose-headers",
     "x-total-count",
     "x-scan-truncated",
     "etag",
@@ -257,7 +269,11 @@ async fn cors_and_headers_middleware(
         }
         headers.insert(
             "access-control-allow-headers",
-            HeaderValue::from_static("authorization,content-type,x-api-key,x-correlation-id,cf-turnstile-response,x-report-id,x-report-edit-token"),
+            HeaderValue::from_static("accept,authorization,content-type,ngsild-tenant,x-api-key,x-correlation-id,cf-turnstile-response,x-report-id,x-report-edit-token"),
+        );
+        headers.insert(
+            "access-control-expose-headers",
+            HeaderValue::from_static("link,x-data-license,x-lds-license,x-lds-context,x-lds-datasource,ngsild-results-count,x-total-count,x-scan-truncated,etag"),
         );
         headers.insert(
             "access-control-allow-methods",
@@ -286,7 +302,11 @@ async fn cors_and_headers_middleware(
     }
     headers.insert(
         "access-control-allow-headers",
-        HeaderValue::from_static("authorization,content-type,x-api-key,x-correlation-id,cf-turnstile-response,x-report-id,x-report-edit-token"),
+        HeaderValue::from_static("accept,authorization,content-type,ngsild-tenant,x-api-key,x-correlation-id,cf-turnstile-response,x-report-id,x-report-edit-token"),
+    );
+    headers.insert(
+        "access-control-expose-headers",
+        HeaderValue::from_static("link,x-data-license,x-lds-license,x-lds-context,x-lds-datasource,ngsild-results-count,x-total-count,x-scan-truncated,etag"),
     );
     headers.insert(
         "access-control-allow-methods",
@@ -1038,6 +1058,48 @@ mod tests {
         );
         assert!(!response.headers().contains_key("set-cookie"));
         assert_eq!(response.text().await.unwrap(), body);
+        gateway.abort();
+    }
+
+    #[tokio::test]
+    async fn public_ngsi_ld_and_iot_stay_anonymous_and_forward_pddl_metadata() {
+        assert!(is_owned_v1_path("/v1/public/ngsi-ld/v1/entities"));
+        assert!(is_public_v1_path("/v1/public/ngsi-ld/v1/entities"));
+        assert!(is_owned_v1_path("/v1/public/iot/sensors"));
+        assert!(is_public_v1_path("/v1/public/iot/sensors"));
+
+        let body = r#"[{"id":"urn:ngsi-ld:Sensor:s1","type":"sosa:Sensor"}]"#;
+        let response = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/ld+json; charset=utf-8\r\nLink: <https://opendatacommons.org/licenses/pddl/1.0/>; rel=\"license\"\r\nX-Data-License: PDDL-1.0\r\nX-LDS-License: PDDL-1.0\r\nNGSILD-Results-Count: 1\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .into_bytes();
+        let (city_url, upstream) = spawn_raw_upstream(response, 1).await;
+        let (gateway_url, gateway) =
+            spawn_gateway(test_state(city_url, "http://127.0.0.1:9".into())).await;
+
+        let res = reqwest::Client::new()
+            .get(format!("{gateway_url}/v1/public/ngsi-ld/v1/entities?type=sosa:Sensor"))
+            .header("accept", "application/ld+json")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(res.status(), reqwest::StatusCode::OK);
+        assert_eq!(res.headers().get("x-data-license").unwrap(), "PDDL-1.0");
+        assert_eq!(res.headers().get("x-lds-license").unwrap(), "PDDL-1.0");
+        assert_eq!(res.headers().get("ngsild-results-count").unwrap(), "1");
+        assert!(res
+            .headers()
+            .get("link")
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .contains("opendatacommons.org/licenses/pddl/1.0/"));
+        let requests = upstream.await.unwrap();
+        assert_eq!(
+            request_header(&requests[0], "accept"),
+            Some("application/ld+json")
+        );
         gateway.abort();
     }
 }

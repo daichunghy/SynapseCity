@@ -45,6 +45,8 @@ const OWNED_V1_PREFIXES: readonly string[] = [
   '/v1/public/assets',
   '/v1/public/incidents',
   '/v1/public/files',
+  '/v1/public/iot',
+  '/v1/public/ngsi-ld',
 ];
 const NOT_FOUND_BODY = { error: 'not_found', product: BOUNDARY_PRODUCT } as const;
 
@@ -109,6 +111,8 @@ const PUBLIC_V1_PREFIXES: readonly string[] = [
   '/v1/public/assets',
   '/v1/public/incidents',
   '/v1/public/files',
+  '/v1/public/iot',
+  '/v1/public/ngsi-ld',
 ];
 const PUBLIC_AI_PATHS = new Set(['/v1/ai/status', '/v1/ai/chat']);
 
@@ -144,7 +148,8 @@ app.use(express.json({ limit: '10mb' }));
 const CORRELATION_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 app.use((req, res, next) => {
   res.setHeader('access-control-allow-origin', process.env.CORS_ORIGIN || 'https://synapsecity.sbs');
-  res.setHeader('access-control-allow-headers', 'authorization,content-type,x-api-key,x-correlation-id,cf-turnstile-response,x-report-id,x-report-edit-token');
+  res.setHeader('access-control-allow-headers', 'accept,authorization,content-type,ngsild-tenant,x-api-key,x-correlation-id,cf-turnstile-response,x-report-id,x-report-edit-token');
+  res.setHeader('access-control-expose-headers', 'link,x-data-license,x-lds-license,x-lds-context,x-lds-datasource,ngsild-results-count,x-total-count,x-scan-truncated,etag');
   res.setHeader('access-control-allow-methods', 'GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS');
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('referrer-policy', 'no-referrer');
@@ -165,7 +170,7 @@ async function proxy(req: Request, res: Response): Promise<void> {
     'x-correlation-id': res.getHeader('x-correlation-id')?.toString() || randomUUID(),
   };
   for (const name of [
-    'authorization', 'x-api-key', 'x-correlation-id',
+    'accept', 'authorization', 'x-api-key', 'x-correlation-id', 'ngsild-tenant', 'link',
     'x-file-name', 'x-filename', 'x-checksum-sha256', 'x-file-visibility',
     'x-entity-type', 'x-entity-id', 'x-request-id',
     'cf-turnstile-response', 'x-report-id', 'x-report-edit-token',
@@ -191,7 +196,7 @@ async function proxy(req: Request, res: Response): Promise<void> {
   if (type) res.setHeader('content-type', type);
   // Pagination, checksum and download metadata are part of the City contract.
   // Forward the upstream headers instead of dropping them at the public edge.
-  for (const name of ['cache-control', 'x-total-count', 'x-scan-truncated', 'etag', 'x-dataset-version', 'content-disposition', 'x-checksum-sha256', 'x-content-sha256']) {
+  for (const name of ['cache-control', 'link', 'x-data-license', 'x-lds-license', 'x-lds-context', 'x-lds-datasource', 'ngsild-results-count', 'x-total-count', 'x-scan-truncated', 'etag', 'x-dataset-version', 'content-disposition', 'x-checksum-sha256', 'x-content-sha256']) {
     const value = response.headers.get(name);
     if (value) res.setHeader(name, value);
   }

@@ -27,6 +27,7 @@ interface PublicEndpoint {
   params?: Array<{ name: string; doc: ParamKey; where: "path" | "query" }>;
   /** Example used for the curl line and the "open" link. */
   example: string;
+  headers?: Record<string, string>;
   body?: string;
 }
 
@@ -59,6 +60,110 @@ const INCIDENT_ENDPOINTS: PublicEndpoint[] = [
   },
 ];
 
+const NGSI_LD_ENDPOINTS: PublicEndpoint[] = [
+  {
+    key: "ngsiEntities",
+    method: "GET",
+    path: "/ngsi-ld/v1/entities",
+    params: [
+      { name: "type", doc: "type", where: "query" },
+      { name: "options", doc: "options", where: "query" },
+      { name: "limit", doc: "limit", where: "query" },
+      { name: "offset", doc: "offset", where: "query" },
+    ],
+    example: "/ngsi-ld/v1/entities?type=CityAsset&limit=10",
+    headers: { Accept: "application/ld+json" },
+  },
+  {
+    key: "ngsiEntity",
+    method: "GET",
+    path: "/ngsi-ld/v1/entities/{entityId}",
+    params: [
+      { name: "entityId", doc: "entityId", where: "path" },
+      { name: "options", doc: "options", where: "query" },
+    ],
+    example: "/ngsi-ld/v1/entities/urn:ngsi-ld:Sensor:cong-nc-001-wl",
+    headers: { Accept: "application/ld+json" },
+  },
+  {
+    key: "ngsiTypes",
+    method: "GET",
+    path: "/ngsi-ld/v1/types",
+    example: "/ngsi-ld/v1/types",
+    headers: { Accept: "application/ld+json" },
+  },
+];
+
+const SENSOR_ENDPOINTS: PublicEndpoint[] = [
+  {
+    key: "iotSosaSensors",
+    method: "GET",
+    path: "/ngsi-ld/v1/entities?type=sosa:Sensor",
+    params: [{ name: "options", doc: "options", where: "query" }],
+    example: "/ngsi-ld/v1/entities?type=sosa:Sensor",
+    headers: { Accept: "application/ld+json" },
+  },
+  {
+    key: "iotSosaObservations",
+    method: "GET",
+    path: "/ngsi-ld/v1/entities?type=sosa:Observation",
+    params: [
+      { name: "sensor_id", doc: "sensorId", where: "query" },
+      { name: "hours", doc: "hours", where: "query" },
+      { name: "limit", doc: "limit", where: "query" },
+      { name: "options", doc: "options", where: "query" },
+    ],
+    example: "/ngsi-ld/v1/entities?type=sosa:Observation&sensor_id=cong-nc-001-wl&limit=10",
+    headers: { Accept: "application/ld+json" },
+  },
+  {
+    key: "iotSensors",
+    method: "GET",
+    path: "/iot/sensors",
+    params: [{ name: "format", doc: "format", where: "query" }],
+    example: "/iot/sensors?format=sosa",
+  },
+  {
+    key: "iotReadings",
+    method: "GET",
+    path: "/iot/readings",
+    params: [
+      { name: "sensor_id", doc: "sensorId", where: "query" },
+      { name: "hours", doc: "hours", where: "query" },
+      { name: "limit", doc: "limit", where: "query" },
+      { name: "format", doc: "format", where: "query" },
+    ],
+    example: "/iot/readings?sensor_id=cong-nc-001-wl&limit=10&format=sosa",
+  },
+  {
+    key: "iotCatalog",
+    method: "GET",
+    path: "/iot/catalog",
+    example: "/iot/catalog",
+  },
+];
+
+const PDDL_HEADERS_SAMPLE = `HTTP/1.1 200 OK
+Content-Type: application/ld+json; charset=utf-8
+X-Data-License: PDDL-1.0
+X-LDS-License: PDDL-1.0
+Link: <https://opendatacommons.org/licenses/pddl/1.0/>; rel="license", <https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.9.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"
+NGSILD-Results-Count: 1`;
+
+const SOSA_PYTHON_SAMPLE = `import requests
+from ngsildclient import Entity
+from pyld import jsonld
+
+r = requests.get(
+    "${PUBLIC_API_BASE_URL}/ngsi-ld/v1/entities",
+    params={"type": "sosa:Sensor"},
+    headers={"Accept": "application/ld+json"},
+    timeout=10,
+)
+print("License:", r.headers.get("X-Data-License"))  # PDDL-1.0
+sensors = [Entity.from_dict(e) for e in r.json()]
+expanded = jsonld.expand(r.json()[0])  # http://www.w3.org/ns/sosa/Sensor`;
+
 const QUICK_REQUEST = `curl "${PUBLIC_API_BASE_URL}/assets?limit=2"`;
 const QUICK_RESPONSE = `[
   {
@@ -77,8 +182,11 @@ const QUICK_RESPONSE = `[
 ]`;
 
 function curlFor(e: PublicEndpoint): string {
-  if (e.method === "GET") return `curl "${PUBLIC_API_BASE_URL}${e.example}"`;
-  return `curl -X POST "${PUBLIC_API_BASE_URL}${e.example}" \\\n  -H "Content-Type: application/json" \\\n  -d @report.json`;
+  const hdrs = e.headers
+    ? Object.entries(e.headers).map(([k, v]) => ` -H "${k}: ${v}"`).join("")
+    : "";
+  if (e.method === "GET") return `curl${hdrs} "${PUBLIC_API_BASE_URL}${e.example}"`;
+  return `curl -X POST${hdrs} "${PUBLIC_API_BASE_URL}${e.example}" \\\n  -H "Content-Type: application/json" \\\n  -d @report.json`;
 }
 
 function CopyButton({ text, light = false }: { text: string; light?: boolean }) {
@@ -196,8 +304,11 @@ const ApiDocsPage = () => {
 
   const toc = [
     { id: "quick-start", label: d.quickTitle },
+    { id: "group-ngsi-ld", label: d.groups.ngsiLd },
+    { id: "group-sensors", label: d.groups.sensors },
     { id: "group-assets", label: d.groups.assets },
     { id: "group-incidents", label: d.groups.incidents },
+    { id: "group-pddl", label: d.groups.license },
     { id: "scope", label: d.scopeTitle },
   ];
 
@@ -261,6 +372,24 @@ const ApiDocsPage = () => {
             <p className="mt-3 text-sm text-pretty text-slate-500 dark:text-slate-400">{d.quickPaging}</p>
           </section>
 
+          <section id="group-ngsi-ld" className="scroll-mt-28">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.ngsiLd}</h2>
+            <div className="mt-5 space-y-5">
+              {NGSI_LD_ENDPOINTS.map((e) => (
+                <EndpointCard key={e.key} endpoint={e} />
+              ))}
+            </div>
+          </section>
+
+          <section id="group-sensors" className="scroll-mt-28">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.sensors}</h2>
+            <div className="mt-5 space-y-5">
+              {SENSOR_ENDPOINTS.map((e) => (
+                <EndpointCard key={e.key} endpoint={e} />
+              ))}
+            </div>
+          </section>
+
           <section id="group-assets" className="scroll-mt-28">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.assets}</h2>
             <div className="mt-5 space-y-5">
@@ -277,6 +406,14 @@ const ApiDocsPage = () => {
                 <EndpointCard key={e.key} endpoint={e} />
               ))}
             </div>
+          </section>
+
+          <section id="group-pddl" className="scroll-mt-28 space-y-4">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{d.groups.license}</h2>
+            <p className="text-pretty text-slate-600 dark:text-slate-300">{d.pddlSection.lead}</p>
+            <CodeBlock code={PDDL_HEADERS_SAMPLE} label={d.pddlSection.headersTitle} />
+            <p className="text-sm text-pretty text-slate-500 dark:text-slate-400">{d.pddlSection.note}</p>
+            <CodeBlock code={SOSA_PYTHON_SAMPLE} label={d.pddlSection.pythonLabel} />
           </section>
 
           <section id="scope" className="grid scroll-mt-28 gap-4 md:grid-cols-2">

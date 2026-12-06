@@ -171,13 +171,13 @@ test('path normalization and ownership checks are shared by the middleware', () 
   assert.equal(exported.normalizeV1Path('/v1/%61ssets/1'), '/v1/assets/1');
   assert.equal(exported.canonicalV1Path('/%76%31/Assets/AbC-1'), '/v1/Assets/AbC-1');
 
-  for (const owned of ['/v1/city', '/v1/auth/login', '/v1/assets', '/v1/assets/1', '/v1/preventive-maintenance', '/v1/hitl/approvals', '/v1/public/assets', '/v1/public/incidents', '/v1/ai', '/v1/ASSETS/']) {
+  for (const owned of ['/v1/city', '/v1/auth/login', '/v1/assets', '/v1/assets/1', '/v1/preventive-maintenance', '/v1/hitl/approvals', '/v1/public/assets', '/v1/public/incidents', '/v1/public/iot/sensors', '/v1/public/ngsi-ld/v1/entities', '/v1/ai', '/v1/ASSETS/']) {
     assert.equal(exported.isOwnedV1Path(owned), true, `${owned} must be owned by SynapseCity`);
   }
   for (const foreign of ['/v1/emergency', '/v1/hazards/recent', '/v1/sos', '/v1/unknown', '/v1/public/unknown']) {
     assert.equal(exported.isOwnedV1Path(foreign), false, `${foreign} must not be owned by SynapseCity`);
   }
-  for (const anonymous of ['/v1/public/assets', '/v1/public/incidents/1', '/v1/auth/login', '/v1/city', '/v1/map/config', '/v1/map/tiles/1/2/3.png', '/v1/ai/status', '/v1/ai/chat']) {
+  for (const anonymous of ['/v1/public/assets', '/v1/public/incidents/1', '/v1/public/iot/sensors', '/v1/public/ngsi-ld/v1/entities', '/v1/auth/login', '/v1/city', '/v1/map/config', '/v1/map/tiles/1/2/3.png', '/v1/ai/status', '/v1/ai/chat']) {
     assert.equal(exported.isPublicV1Path(anonymous), true, `${anonymous} must stay anonymous`);
   }
   for (const operator of ['/v1/assets', '/v1/users', '/v1/hitl/approvals', '/v1/reports/1/download', '/v1/ai/decision']) {

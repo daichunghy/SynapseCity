@@ -134,7 +134,12 @@ pub fn route_label(path: &str) -> String {
                     third.clone()
                 }
                 "ingest" if third == "csv" => third.clone(),
-                "public" if matches!(third.as_str(), "assets" | "files" | "iot" | "incidents") => {
+                "public"
+                    if matches!(
+                        third.as_str(),
+                        "assets" | "files" | "iot" | "incidents" | "ngsi-ld"
+                    ) =>
+                {
                     third.clone()
                 }
                 "map" if matches!(third.as_str(), "config" | "status" | "tiles") => third.clone(),
@@ -712,12 +717,23 @@ pub async fn dispatch(State(state): State<AppState>, req: Request) -> ApiResult<
         ("POST", ["v1", "geo", "coverage"]) => geo_coverage(&ctx).await,
         ("POST", ["v1", "ingest", "csv"]) => ingest_csv(&ctx).await,
         ("GET", ["v1", "public", "files", id, "content"]) => files_content(&ctx, id, true).await,
-        ("GET", ["v1", "public", "iot", "catalog"]) => {
-            Ok(web::json_response(crate::iot_firmware::catalog_json()))
-        }
+        ("GET", ["v1", "public", "iot", "catalog"]) => Ok(web::with_pddl_headers(
+            web::json_response(crate::iot_firmware::catalog_json()),
+            false,
+        )),
         ("POST", ["v1", "public", "iot", "firmware"]) => iot_public_firmware(&ctx).await,
         ("GET", ["v1", "public", "iot", "sensors"]) => public_iot_sensor_list(&ctx).await,
         ("GET", ["v1", "public", "iot", "readings"]) => public_iot_readings(&ctx).await,
+        ("GET", ["v1", "public", "ngsi-ld", "v1", "entities"]) => {
+            public_ngsi_ld_entities(&ctx).await
+        }
+        ("GET", ["v1", "public", "ngsi-ld", "v1", "entities", _]) => {
+            public_ngsi_ld_entity(&ctx, &raw[5]).await
+        }
+        ("GET", ["v1", "public", "ngsi-ld", "v1", "types"]) => public_ngsi_ld_types(&ctx).await,
+        ("GET", ["v1", "public", "ngsi-ld", "v1", "attributes"]) => {
+            public_ngsi_ld_attributes(&ctx).await
+        }
         ("GET", ["v1", "public", "assets"]) => public_assets(&ctx).await,
         ("GET", ["v1", "public", "assets", code, "qr-code"]) => {
             public_asset_aux(&ctx, code, "qr").await
@@ -1199,6 +1215,9 @@ fn city_metadata(ctx: &Ctx<'_>) -> Value {
         "tier": 3,
         "version": "0.1.0",
         "domain": "infrastructure",
+        "dataLicense": web::PDDL_LICENSE_ID,
+        "dataLicenseUrl": web::PDDL_LICENSE_URL,
+        "standards": ["ETSI NGSI-LD v1", "W3C SOSA", "PDDL-1.0"],
         "publicUrl": "https://synapsecity.sbs",
         "features": [
             "assets", "asset-lifecycle", "incidents", "maintenance", "preventive-maintenance",
@@ -4668,21 +4687,404 @@ fn public_iot_sensor_view(row: &Map<String, Value>) -> Value {
     })
 }
 
-/// Public projection limited to `PUBLIC_IOT_SENSORS` (curated open-data feed).
-async fn public_iot_sensor_list(ctx: &Ctx<'_>) -> ApiResult<Response> {
-    let allowed = ctx.config().public_iot_sensors.clone();
-    if allowed.is_empty() {
-        return Ok(web::json_response(json!({"items": [], "total": 0})));
-    }
-    let opts = ctx.opts();
-    let mut items = Vec::new();
-    for sensor_id in &allowed {
-        if let Ok(row) = tier2::get(ctx.client(), &opts, tier2::SENSORS, sensor_id).await {
-            items.push(public_iot_sensor_view(&row));
+fn wants_sosa_ngsi_ld(ctx: &Ctx<'_>) -> bool {
+    if let Some(fmt) = ctx
+        .query
+        .get("format")
+        .map(|s| s.trim().to_ascii_lowercase())
+    {
+        if matches!(fmt.as_str(), "ngsi-ld" | "ngsi_ld" | "sosa" | "jsonld" | "json-ld") {
+            return true;
         }
     }
-    Ok(web::json_response(
-        json!({"items": items, "total": items.len()}),
+    ctx.headers
+        .get("accept")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_ascii_lowercase().contains("application/ld+json"))
+        .unwrap_or(false)
+}
+
+fn key_values_mode(ctx: &Ctx<'_>) -> bool {
+    ctx.query
+        .get("options")
+        .map(|raw| {
+            raw.split(',')
+                .any(|part| part.trim().eq_ignore_ascii_case("keyvalues"))
+        })
+        .unwrap_or(false)
+}
+
+fn sosa_context_value() -> Value {
+    json!([
+        web::NGSI_LD_CORE_CONTEXT,
+        {
+            "sosa": web::SOSA_NAMESPACE,
+            "qudt": web::QUDT_NAMESPACE
+        }
+    ])
+}
+
+fn sensor_to_sosa_ngsi_ld(row: &Map<String, Value>, key_values: bool) -> Value {
+    let id = row
+        .get("id")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .or_else(|| row.get("sensor_code").and_then(Value::as_str))
+        .unwrap_or("unknown");
+    let code = row
+        .get("sensor_code")
+        .and_then(Value::as_str)
+        .unwrap_or(id);
+    let sensor_type = row
+        .get("sensor_type")
+        .and_then(Value::as_str)
+        .unwrap_or("environmental");
+    let status = row
+        .get("status")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown");
+    let unit = row.get("measurement_unit").and_then(Value::as_str);
+    let asset_id = row.get("asset_id").and_then(Value::as_str);
+    let last_reading = row.get("last_reading").filter(|v| !v.is_null());
+    let observed_at = row
+        .get("last_reading_at")
+        .or_else(|| row.get("last_seen"))
+        .and_then(Value::as_str);
+    let coords = coordinates_of(row);
+
+    let mut entity = Map::new();
+    entity.insert("@context".into(), sosa_context_value());
+    entity.insert("id".into(), json!(format!("urn:ngsi-ld:Sensor:{id}")));
+    entity.insert("type".into(), json!("sosa:Sensor"));
+
+    if key_values {
+        entity.insert("sensorCode".into(), json!(code));
+        entity.insert("sosa:observes".into(), json!(sensor_type));
+        entity.insert("status".into(), json!(status));
+        if let Some(u) = unit {
+            entity.insert("measurementUnit".into(), json!(u));
+        }
+        if let Some(a) = asset_id.filter(|s| !s.is_empty()) {
+            entity.insert("sosa:isHostedBy".into(), json!(format!("urn:ngsi-ld:CityAsset:{a}")));
+        }
+        if let Some(val) = last_reading {
+            entity.insert("latestReading".into(), val.clone());
+        }
+        if let Some(ts) = observed_at {
+            entity.insert("observedAt".into(), json!(ts));
+        }
+        if let Some((lng, lat)) = coords {
+            entity.insert(
+                "location".into(),
+                json!({ "type": "Point", "coordinates": [lng, lat] }),
+            );
+        }
+        return Value::Object(entity);
+    }
+
+    entity.insert(
+        "sensorCode".into(),
+        json!({ "type": "Property", "value": code }),
+    );
+    entity.insert(
+        "sosa:observes".into(),
+        json!({ "type": "Property", "value": sensor_type }),
+    );
+    entity.insert(
+        "status".into(),
+        json!({ "type": "Property", "value": status }),
+    );
+    if let Some(u) = unit {
+        entity.insert(
+            "measurementUnit".into(),
+            json!({ "type": "Property", "value": u }),
+        );
+    }
+    if let Some(a) = asset_id.filter(|s| !s.is_empty()) {
+        entity.insert(
+            "sosa:isHostedBy".into(),
+            json!({
+                "type": "Relationship",
+                "object": format!("urn:ngsi-ld:CityAsset:{a}")
+            }),
+        );
+    }
+    if let Some(val) = last_reading {
+        let mut prop = Map::new();
+        prop.insert("type".into(), json!("Property"));
+        prop.insert("value".into(), val.clone());
+        if let Some(u) = unit {
+            prop.insert("unitCode".into(), json!(u));
+        }
+        if let Some(ts) = observed_at {
+            prop.insert("observedAt".into(), json!(ts));
+        }
+        entity.insert("latestReading".into(), Value::Object(prop));
+    }
+    if let Some(thresholds) = row.get("thresholds").filter(|v| !v.is_null()) {
+        entity.insert(
+            "thresholds".into(),
+            json!({ "type": "Property", "value": thresholds }),
+        );
+    }
+    if let Some((lng, lat)) = coords {
+        entity.insert(
+            "location".into(),
+            json!({
+                "type": "GeoProperty",
+                "value": { "type": "Point", "coordinates": [lng, lat] }
+            }),
+        );
+    }
+    Value::Object(entity)
+}
+
+fn observation_to_sosa_ngsi_ld(
+    sensor: Option<&Map<String, Value>>,
+    sensor_id: &str,
+    reading_id: &str,
+    value: Value,
+    timestamp: Option<&str>,
+    source: Option<&str>,
+    key_values: bool,
+) -> Value {
+    let sensor_type = sensor
+        .and_then(|s| s.get("sensor_type"))
+        .and_then(Value::as_str)
+        .unwrap_or("environmental");
+    let unit = sensor
+        .and_then(|s| s.get("measurement_unit"))
+        .and_then(Value::as_str);
+    let asset_id = sensor
+        .and_then(|s| s.get("asset_id"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty());
+    let coords = sensor.and_then(coordinates_of);
+
+    let mut entity = Map::new();
+    entity.insert("@context".into(), sosa_context_value());
+    entity.insert(
+        "id".into(),
+        json!(format!("urn:ngsi-ld:Observation:{sensor_id}:{reading_id}")),
+    );
+    entity.insert("type".into(), json!("sosa:Observation"));
+
+    if key_values {
+        entity.insert(
+            "sosa:madeBySensor".into(),
+            json!(format!("urn:ngsi-ld:Sensor:{sensor_id}")),
+        );
+        entity.insert("sosa:observedProperty".into(), json!(sensor_type));
+        entity.insert("sosa:hasSimpleResult".into(), value);
+        if let Some(ts) = timestamp {
+            entity.insert("sosa:resultTime".into(), json!(ts));
+        }
+        if let Some(u) = unit {
+            entity.insert("unitCode".into(), json!(u));
+        }
+        if let Some(a) = asset_id {
+            entity.insert(
+                "sosa:hasFeatureOfInterest".into(),
+                json!(format!("urn:ngsi-ld:CityAsset:{a}")),
+            );
+        }
+        if let Some((lng, lat)) = coords {
+            entity.insert(
+                "location".into(),
+                json!({ "type": "Point", "coordinates": [lng, lat] }),
+            );
+        }
+        return Value::Object(entity);
+    }
+
+    entity.insert(
+        "sosa:madeBySensor".into(),
+        json!({
+            "type": "Relationship",
+            "object": format!("urn:ngsi-ld:Sensor:{sensor_id}")
+        }),
+    );
+    entity.insert(
+        "sosa:observedProperty".into(),
+        json!({ "type": "Property", "value": sensor_type }),
+    );
+    if let Some(a) = asset_id {
+        entity.insert(
+            "sosa:hasFeatureOfInterest".into(),
+            json!({
+                "type": "Relationship",
+                "object": format!("urn:ngsi-ld:CityAsset:{a}")
+            }),
+        );
+    }
+    let mut result_prop = Map::new();
+    result_prop.insert("type".into(), json!("Property"));
+    result_prop.insert("value".into(), value);
+    if let Some(u) = unit {
+        result_prop.insert("unitCode".into(), json!(u));
+    }
+    if let Some(ts) = timestamp {
+        result_prop.insert("observedAt".into(), json!(ts));
+    }
+    entity.insert("sosa:hasSimpleResult".into(), Value::Object(result_prop));
+    if let Some(ts) = timestamp {
+        entity.insert(
+            "sosa:resultTime".into(),
+            json!({
+                "type": "Property",
+                "value": { "@type": "DateTime", "@value": ts }
+            }),
+        );
+    }
+    if let Some(src) = source.filter(|s| !s.is_empty()) {
+        entity.insert("source".into(), json!({ "type": "Property", "value": src }));
+    }
+    if let Some((lng, lat)) = coords {
+        entity.insert(
+            "location".into(),
+            json!({
+                "type": "GeoProperty",
+                "value": { "type": "Point", "coordinates": [lng, lat] }
+            }),
+        );
+    }
+    Value::Object(entity)
+}
+
+async fn load_allowed_public_sensors(ctx: &Ctx<'_>) -> Vec<Map<String, Value>> {
+    let allowed = ctx.config().public_iot_sensors.clone();
+    if allowed.is_empty() {
+        return Vec::new();
+    }
+    let opts = ctx.opts();
+    let mut rows = Vec::new();
+    for sensor_id in &allowed {
+        if let Ok(row) = tier2::get(ctx.client(), &opts, tier2::SENSORS, sensor_id).await {
+            rows.push(row);
+        }
+    }
+    rows
+}
+
+async fn load_public_sensor_observations(
+    ctx: &Ctx<'_>,
+    sensor_filter: Option<&str>,
+    hours: i64,
+    limit: i64,
+    key_values: bool,
+) -> ApiResult<(Vec<Value>, i64)> {
+    let sensors = load_allowed_public_sensors(ctx).await;
+    let sensor_map: HashMap<String, Map<String, Value>> = sensors
+        .iter()
+        .filter_map(|row| {
+            row.get("id")
+                .and_then(Value::as_str)
+                .map(|id| (id.to_string(), row.clone()))
+        })
+        .collect();
+    let target_ids: Vec<String> = match sensor_filter {
+        Some(requested) => {
+            if !ctx.config().public_iot_sensors.iter().any(|id| id == requested) {
+                return Err(ApiError::not_found(
+                    "sensor_not_public",
+                    "this sensor is not in the public telemetry allowlist",
+                ));
+            }
+            vec![requested.to_string()]
+        }
+        None => ctx.config().public_iot_sensors.clone(),
+    };
+    if target_ids.is_empty() {
+        return Ok((Vec::new(), 0));
+    }
+    let since =
+        (Utc::now() - chrono::Duration::hours(hours)).to_rfc3339_opts(SecondsFormat::Millis, true);
+    let opts = ctx.opts();
+    let mut out = Vec::new();
+    let mut total_count: i64 = 0;
+    for sid in &target_ids {
+        let filter = json!({ "sensor_id": sid, "timestamp": { "gte": since } });
+        let (rows, total) = tier2::query_records(
+            ctx.client(),
+            &opts,
+            tier2::SENSOR_DATA,
+            filter,
+            limit,
+            0,
+            Some("timestamp:desc".into()),
+        )
+        .await?;
+        let sensor_row = sensor_map.get(sid);
+        if rows.is_empty() {
+            // Fall back to the latest snapshot stored on the sensor record if no
+            // time-series row exists within the requested lookback window.
+            if let Some(s) = sensor_row {
+                if let Some(last_val) = s.get("last_reading").filter(|v| !v.is_null()) {
+                    let ts = s
+                        .get("last_reading_at")
+                        .or_else(|| s.get("last_seen"))
+                        .and_then(Value::as_str);
+                    out.push(observation_to_sosa_ngsi_ld(
+                        Some(s),
+                        sid,
+                        "latest",
+                        last_val.clone(),
+                        ts,
+                        Some("snapshot"),
+                        key_values,
+                    ));
+                    total_count += 1;
+                }
+            }
+            continue;
+        }
+        total_count += total;
+        for row in rows {
+            let rid = row
+                .get("id")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("reading");
+            let val = row.get("value").cloned().unwrap_or(Value::Null);
+            let ts = row.get("timestamp").and_then(Value::as_str);
+            let src = row
+                .get("metadata")
+                .and_then(|m| m.get("source"))
+                .and_then(Value::as_str);
+            out.push(observation_to_sosa_ngsi_ld(
+                sensor_row, sid, rid, val, ts, src, key_values,
+            ));
+        }
+    }
+    if out.len() > limit as usize {
+        out.truncate(limit as usize);
+    }
+    let final_total = total_count.max(out.len() as i64);
+    Ok((out, final_total))
+}
+
+/// Public projection limited to `PUBLIC_IOT_SENSORS` (curated open-data feed).
+async fn public_iot_sensor_list(ctx: &Ctx<'_>) -> ApiResult<Response> {
+    let rows = load_allowed_public_sensors(ctx).await;
+    if wants_sosa_ngsi_ld(ctx) {
+        let kv = key_values_mode(ctx);
+        let entities: Vec<Value> = rows
+            .iter()
+            .map(|row| sensor_to_sosa_ngsi_ld(row, kv))
+            .collect();
+        let total = entities.len() as i64;
+        return Ok(web::ngsi_ld_response(
+            Value::Array(entities),
+            ctx.headers.get("accept").and_then(|v| v.to_str().ok()),
+            Some(total),
+            true,
+        ));
+    }
+    let items: Vec<Value> = rows.iter().map(public_iot_sensor_view).collect();
+    let total = items.len();
+    Ok(web::with_pddl_headers(
+        web::json_response(json!({"items": items, "total": total})),
+        false,
     ))
 }
 
@@ -4711,6 +5113,17 @@ async fn public_iot_readings(ctx: &Ctx<'_>) -> ApiResult<Response> {
         .and_then(|value| value.parse::<i64>().ok())
         .unwrap_or(24)
         .clamp(1, 24 * 30);
+    if wants_sosa_ngsi_ld(ctx) {
+        let kv = key_values_mode(ctx);
+        let (entities, total) =
+            load_public_sensor_observations(ctx, Some(&sensor_id), hours, limit, kv).await?;
+        return Ok(web::ngsi_ld_response(
+            Value::Array(entities),
+            ctx.headers.get("accept").and_then(|v| v.to_str().ok()),
+            Some(total),
+            true,
+        ));
+    }
     let since =
         (Utc::now() - chrono::Duration::hours(hours)).to_rfc3339_opts(SecondsFormat::Millis, true);
     let opts = ctx.opts();
@@ -4737,13 +5150,16 @@ async fn public_iot_readings(ctx: &Ctx<'_>) -> ApiResult<Response> {
             })
         })
         .collect();
-    Ok(web::json_response(json!({
-        "sensor_id": sensor_id,
-        "items": readings,
-        "total": total,
-        "hours": hours,
-        "generated_at": Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true),
-    })))
+    Ok(web::with_pddl_headers(
+        web::json_response(json!({
+            "sensor_id": sensor_id,
+            "items": readings,
+            "total": total,
+            "hours": hours,
+            "generated_at": Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true),
+        })),
+        false,
+    ))
 }
 
 async fn iot_mock(ctx: &Ctx<'_>, sensor_id: &str) -> ApiResult<Response> {
@@ -6754,7 +7170,10 @@ async fn public_assets(ctx: &Ctx<'_>) -> ApiResult<Response> {
         .filter(|asset| asset_is_public(asset, include_inactive))
         .map(|asset| public_asset_view(ctx, &asset))
         .collect();
-    Ok(web::send_page_with_total(values, total, false, true))
+    Ok(web::with_pddl_headers(
+        web::send_page_with_total(values, total, false, true),
+        false,
+    ))
 }
 
 async fn public_asset(ctx: &Ctx<'_>, code: &str) -> ApiResult<Response> {
@@ -6769,7 +7188,7 @@ async fn public_asset(ctx: &Ctx<'_>, code: &str) -> ApiResult<Response> {
         "cache-control",
         HeaderValue::from_static("public, max-age=60, stale-while-revalidate=300"),
     );
-    Ok(response)
+    Ok(web::with_pddl_headers(response, false))
 }
 
 async fn public_asset_aux(ctx: &Ctx<'_>, code: &str, kind: &str) -> ApiResult<Response> {
@@ -6781,11 +7200,14 @@ async fn public_asset_aux(ctx: &Ctx<'_>, code: &str, kind: &str) -> ApiResult<Re
     }
     if kind == "qr" {
         let view = public_asset_view(ctx, &asset);
-        return Ok(web::json_response(json!({
-            "asset_code": view.get("asset_code"),
-            "qr_code": view.get("qr_code"),
-            "url": view.get("public_url"),
-        })));
+        return Ok(web::with_pddl_headers(
+            web::json_response(json!({
+                "asset_code": view.get("asset_code"),
+                "qr_code": view.get("qr_code"),
+                "url": view.get("public_url"),
+            })),
+            false,
+        ));
     }
     let opts = ctx.opts();
     let orders = tier2::list_all(ctx.client(), &opts, MAINTENANCE, 5000).await?;
@@ -6832,13 +7254,16 @@ async fn public_asset_aux(ctx: &Ctx<'_>, code: &str, kind: &str) -> ApiResult<Re
             .unwrap_or("");
         right.cmp(left)
     });
-    Ok(web::json_response(json!({
-        "asset_code": asset.get("asset_code").or_else(|| asset.get("id")),
-        "work_order_count": orders.len(),
-        "completed_count": completed.len(),
-        "last_completed_at": completed.first().and_then(|order| order.get("completed_at").or_else(|| order.get("scheduled_date"))),
-        "last_maintenance_type": completed.first().and_then(|order| order.get("type").or_else(|| order.get("maintenance_type"))),
-    })))
+    Ok(web::with_pddl_headers(
+        web::json_response(json!({
+            "asset_code": asset.get("asset_code").or_else(|| asset.get("id")),
+            "work_order_count": orders.len(),
+            "completed_count": completed.len(),
+            "last_completed_at": completed.first().and_then(|order| order.get("completed_at").or_else(|| order.get("scheduled_date"))),
+            "last_maintenance_type": completed.first().and_then(|order| order.get("type").or_else(|| order.get("maintenance_type"))),
+        })),
+        false,
+    ))
 }
 
 async fn public_incidents(ctx: &Ctx<'_>) -> ApiResult<Response> {
@@ -6872,7 +7297,10 @@ async fn public_incidents(ctx: &Ctx<'_>) -> ApiResult<Response> {
         .map(|row| Value::Object(domain::incidents::to_public_incident_view(&row)))
         .collect();
     // x-total-count stays the upstream pre-filter total (see send_page_with_total).
-    Ok(web::send_page_with_total(values, total, false, true))
+    Ok(web::with_pddl_headers(
+        web::send_page_with_total(values, total, false, true),
+        false,
+    ))
 }
 
 async fn public_incident(ctx: &Ctx<'_>, id: &str) -> ApiResult<Response> {
@@ -6895,7 +7323,391 @@ async fn public_incident(ctx: &Ctx<'_>, id: &str) -> ApiResult<Response> {
         "cache-control",
         HeaderValue::from_static("public, max-age=60, stale-while-revalidate=300"),
     );
-    Ok(response)
+    Ok(web::with_pddl_headers(response, false))
+}
+
+fn asset_to_ngsi_ld(ctx: &Ctx<'_>, asset: &Map<String, Value>, key_values: bool) -> Value {
+    let view = public_asset_view(ctx, asset);
+    let code = view
+        .get("asset_code")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .or_else(|| view.get("id").and_then(Value::as_str))
+        .unwrap_or("unknown");
+    let mut entity = Map::new();
+    entity.insert("@context".into(), json!([web::NGSI_LD_CORE_CONTEXT]));
+    entity.insert("id".into(), json!(format!("urn:ngsi-ld:CityAsset:{code}")));
+    entity.insert("type".into(), json!("CityAsset"));
+
+    let prop_or_kv = |target: &mut Map<String, Value>, k: &str, v: Option<&Value>| {
+        if let Some(val) = v.filter(|x| !x.is_null()) {
+            if key_values {
+                target.insert(k.into(), val.clone());
+            } else {
+                target.insert(k.into(), json!({ "type": "Property", "value": val }));
+            }
+        }
+    };
+
+    prop_or_kv(&mut entity, "assetCode", view.get("asset_code"));
+    prop_or_kv(&mut entity, "name", view.get("name"));
+    prop_or_kv(&mut entity, "featureType", view.get("feature_type"));
+    prop_or_kv(&mut entity, "featureCode", view.get("feature_code"));
+    prop_or_kv(&mut entity, "category", view.get("category"));
+    prop_or_kv(&mut entity, "status", view.get("status"));
+    prop_or_kv(&mut entity, "publicUrl", view.get("public_url"));
+    prop_or_kv(
+        &mut entity,
+        "address",
+        view.get("location").and_then(|l| l.get("address")),
+    );
+    if let Some(geom) = view
+        .get("geometry")
+        .or_else(|| view.get("location").and_then(|l| l.get("geometry")))
+        .filter(|v| !v.is_null())
+    {
+        if key_values {
+            entity.insert("location".into(), geom.clone());
+        } else {
+            entity.insert(
+                "location".into(),
+                json!({ "type": "GeoProperty", "value": geom }),
+            );
+        }
+    } else if let Some((lng, lat)) = coordinates_of(asset) {
+        let pt = json!({ "type": "Point", "coordinates": [lng, lat] });
+        if key_values {
+            entity.insert("location".into(), pt);
+        } else {
+            entity.insert(
+                "location".into(),
+                json!({ "type": "GeoProperty", "value": pt }),
+            );
+        }
+    }
+    Value::Object(entity)
+}
+
+fn incident_to_ngsi_ld(incident: &Map<String, Value>, key_values: bool) -> Value {
+    let view = domain::incidents::to_public_incident_view(incident);
+    let code = view
+        .get("incident_number")
+        .or_else(|| view.get("incident_code"))
+        .or_else(|| view.get("id"))
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("unknown");
+    let mut entity = Map::new();
+    entity.insert("@context".into(), json!([web::NGSI_LD_CORE_CONTEXT]));
+    entity.insert(
+        "id".into(),
+        json!(format!("urn:ngsi-ld:CityIncident:{code}")),
+    );
+    entity.insert("type".into(), json!("CityIncident"));
+
+    let prop_or_kv = |target: &mut Map<String, Value>, k: &str, v: Option<&Value>| {
+        if let Some(val) = v.filter(|x| !x.is_null()) {
+            if key_values {
+                target.insert(k.into(), val.clone());
+            } else {
+                target.insert(k.into(), json!({ "type": "Property", "value": val }));
+            }
+        }
+    };
+
+    prop_or_kv(
+        &mut entity,
+        "incidentCode",
+        view.get("incident_number").or_else(|| view.get("incident_code")),
+    );
+    prop_or_kv(&mut entity, "title", view.get("title"));
+    prop_or_kv(&mut entity, "description", view.get("description"));
+    prop_or_kv(&mut entity, "category", view.get("category"));
+    prop_or_kv(&mut entity, "severity", view.get("severity"));
+    prop_or_kv(&mut entity, "status", view.get("status"));
+    prop_or_kv(
+        &mut entity,
+        "reportedAt",
+        view.get("reported_at").or_else(|| view.get("occurredAt")),
+    );
+    if let Some(asset_id) = view.get("asset_id").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+        let rel = format!("urn:ngsi-ld:CityAsset:{asset_id}");
+        if key_values {
+            entity.insert("refAsset".into(), json!(rel));
+        } else {
+            entity.insert(
+                "refAsset".into(),
+                json!({ "type": "Relationship", "object": rel }),
+            );
+        }
+    }
+    if let Some(geom) = view
+        .get("location")
+        .and_then(|l| l.get("geometry"))
+        .or_else(|| view.get("geometry"))
+        .filter(|v| !v.is_null())
+    {
+        if key_values {
+            entity.insert("location".into(), geom.clone());
+        } else {
+            entity.insert(
+                "location".into(),
+                json!({ "type": "GeoProperty", "value": geom }),
+            );
+        }
+    }
+    Value::Object(entity)
+}
+
+async fn public_ngsi_ld_entities(ctx: &Ctx<'_>) -> ApiResult<Response> {
+    let key_values = key_values_mode(ctx);
+    let accept = ctx.headers.get("accept").and_then(|v| v.to_str().ok());
+    let limit = tier2::limit_of(ctx.query, 100);
+    let offset = tier2::offset_of(ctx.query);
+    let raw_type = ctx
+        .query
+        .get("type")
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    let requested: Vec<String> = if raw_type.is_empty() {
+        vec!["cityasset".into(), "cityincident".into(), "sosa:sensor".into()]
+    } else {
+        raw_type
+            .split(',')
+            .map(|s| s.trim().to_ascii_lowercase())
+            .filter(|s| !s.is_empty())
+            .collect()
+    };
+
+    let want_assets = requested.iter().any(|t| matches!(t.as_str(), "cityasset" | "asset"));
+    let want_incidents = requested.iter().any(|t| matches!(t.as_str(), "cityincident" | "incident"));
+    let want_sensors = requested.iter().any(|t| {
+        matches!(
+            t.as_str(),
+            "sensor" | "sosa:sensor" | "iotsensor" | "http://www.w3.org/ns/sosa/sensor"
+        )
+    });
+    let want_observations = requested.iter().any(|t| {
+        matches!(
+            t.as_str(),
+            "observation"
+                | "sosa:observation"
+                | "sensorreading"
+                | "http://www.w3.org/ns/sosa/observation"
+        )
+    });
+
+    if !want_assets && !want_incidents && !want_sensors && !want_observations {
+        return Ok(web::ngsi_ld_response(Value::Array(Vec::new()), accept, Some(0), true));
+    }
+
+    let mut entities: Vec<Value> = Vec::new();
+    let mut total_count: i64 = 0;
+    let opts = ctx.opts();
+    let single_family = (want_assets as u8) + (want_incidents as u8) + (want_sensors as u8) + (want_observations as u8) == 1;
+
+    if want_assets {
+        let filter = public_filter(ctx.query, &["status", "feature_type", "category", "asset_code"], true);
+        let q_limit = if single_family { limit } else { limit.min(50) };
+        let q_offset = if single_family { offset } else { 0 };
+        let (rows, total) =
+            tier2::query_records(ctx.client(), &opts, ASSETS, filter, q_limit, q_offset, None)
+                .await?;
+        total_count += total;
+        for row in rows {
+            let view = asset_view(&row);
+            if asset_is_public(&view, false) {
+                entities.push(asset_to_ngsi_ld(ctx, &view, key_values));
+            }
+        }
+    }
+
+    if want_incidents {
+        let filter = public_filter(ctx.query, &["status", "severity", "category"], true);
+        let q_limit = if single_family { limit } else { limit.min(50) };
+        let q_offset = if single_family { offset } else { 0 };
+        let (rows, total) = tier2::query_records(
+            ctx.client(),
+            &opts,
+            INCIDENTS,
+            filter,
+            q_limit,
+            q_offset,
+            Some("reported_at:desc".into()),
+        )
+        .await?;
+        total_count += total;
+        for row in rows {
+            if domain::incidents::incident_is_publicly_visible(&row) {
+                entities.push(incident_to_ngsi_ld(&row, key_values));
+            }
+        }
+    }
+
+    if want_sensors {
+        let sensors = load_allowed_public_sensors(ctx).await;
+        total_count += sensors.len() as i64;
+        for row in sensors {
+            entities.push(sensor_to_sosa_ngsi_ld(&row, key_values));
+        }
+    }
+
+    if want_observations {
+        let sensor_filter = ctx
+            .query
+            .get("sensor_id")
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty());
+        let hours = ctx
+            .query
+            .get("hours")
+            .and_then(|v| v.parse::<i64>().ok())
+            .unwrap_or(24)
+            .clamp(1, 24 * 30);
+        let (obs, obs_total) = load_public_sensor_observations(
+            ctx,
+            sensor_filter,
+            hours,
+            limit.clamp(1, 200),
+            key_values,
+        )
+        .await?;
+        total_count += obs_total;
+        entities.extend(obs);
+    }
+
+    Ok(web::ngsi_ld_response(
+        Value::Array(entities),
+        accept,
+        Some(total_count),
+        true,
+    ))
+}
+
+async fn public_ngsi_ld_entity(ctx: &Ctx<'_>, entity_id: &str) -> ApiResult<Response> {
+    let key_values = key_values_mode(ctx);
+    let accept = ctx.headers.get("accept").and_then(|v| v.to_str().ok());
+
+    if let Some(sensor_id) = entity_id.strip_prefix("urn:ngsi-ld:Sensor:") {
+        let allowed = ctx.config().public_iot_sensors.contains(&sensor_id.to_string());
+        if allowed {
+            let opts = ctx.opts();
+            if let Ok(row) = tier2::get(ctx.client(), &opts, tier2::SENSORS, sensor_id).await {
+                return Ok(web::ngsi_ld_response(
+                    sensor_to_sosa_ngsi_ld(&row, key_values),
+                    accept,
+                    None,
+                    true,
+                ));
+            }
+        }
+        return Ok(web::ngsi_ld_problem(
+            StatusCode::NOT_FOUND,
+            "ResourceNotFound",
+            "Resource Not Found",
+            &format!("entity '{entity_id}' not found"),
+        ));
+    }
+
+    if let Some(rest) = entity_id.strip_prefix("urn:ngsi-ld:Observation:") {
+        let mut parts = rest.splitn(2, ':');
+        let sensor_id = parts.next().unwrap_or("");
+        let reading_id = parts.next().unwrap_or("");
+        if !sensor_id.is_empty() && !reading_id.is_empty() {
+            let (obs, _) =
+                load_public_sensor_observations(ctx, Some(sensor_id), 24 * 30, 100, key_values)
+                    .await?;
+            if let Some(matched) = obs
+                .into_iter()
+                .find(|item| item.get("id").and_then(Value::as_str) == Some(entity_id))
+            {
+                return Ok(web::ngsi_ld_response(matched, accept, None, true));
+            }
+        }
+        return Ok(web::ngsi_ld_problem(
+            StatusCode::NOT_FOUND,
+            "ResourceNotFound",
+            "Resource Not Found",
+            &format!("entity '{entity_id}' not found"),
+        ));
+    }
+
+    if let Some(inc_key) = entity_id.strip_prefix("urn:ngsi-ld:CityIncident:") {
+        if let Some(incident) = find_public_incident(ctx, inc_key).await? {
+            if domain::incidents::incident_is_publicly_visible(&incident) {
+                return Ok(web::ngsi_ld_response(
+                    incident_to_ngsi_ld(&incident, key_values),
+                    accept,
+                    None,
+                    true,
+                ));
+            }
+        }
+        return Ok(web::ngsi_ld_problem(
+            StatusCode::NOT_FOUND,
+            "ResourceNotFound",
+            "Resource Not Found",
+            &format!("entity '{entity_id}' not found"),
+        ));
+    }
+
+    let asset_key = entity_id
+        .strip_prefix("urn:ngsi-ld:CityAsset:")
+        .unwrap_or(entity_id);
+    if let Some(asset) = find_asset(ctx, asset_key).await? {
+        if asset_is_public(&asset, true) {
+            return Ok(web::ngsi_ld_response(
+                asset_to_ngsi_ld(ctx, &asset, key_values),
+                accept,
+                None,
+                true,
+            ));
+        }
+    }
+
+    Ok(web::ngsi_ld_problem(
+        StatusCode::NOT_FOUND,
+        "ResourceNotFound",
+        "Resource Not Found",
+        &format!("entity '{entity_id}' not found"),
+    ))
+}
+
+async fn public_ngsi_ld_types(ctx: &Ctx<'_>) -> ApiResult<Response> {
+    let accept = ctx.headers.get("accept").and_then(|v| v.to_str().ok());
+    Ok(web::ngsi_ld_response(
+        json!({
+            "@context": sosa_context_value(),
+            "id": "urn:ngsi-ld:EntityTypeList:synapsecity",
+            "type": "EntityTypeList",
+            "typeList": ["CityAsset", "CityIncident", "sosa:Sensor", "sosa:Observation"]
+        }),
+        accept,
+        None,
+        true,
+    ))
+}
+
+async fn public_ngsi_ld_attributes(ctx: &Ctx<'_>) -> ApiResult<Response> {
+    let accept = ctx.headers.get("accept").and_then(|v| v.to_str().ok());
+    Ok(web::ngsi_ld_response(
+        json!({
+            "@context": sosa_context_value(),
+            "id": "urn:ngsi-ld:AttributeList:synapsecity",
+            "type": "AttributeList",
+            "attributeList": [
+                "assetCode", "name", "featureType", "category", "status", "location", "publicUrl",
+                "incidentCode", "title", "description", "severity", "reportedAt", "refAsset",
+                "sensorCode", "measurementUnit", "latestReading", "thresholds",
+                "sosa:observes", "sosa:isHostedBy", "sosa:madeBySensor",
+                "sosa:observedProperty", "sosa:hasFeatureOfInterest",
+                "sosa:hasSimpleResult", "sosa:resultTime"
+            ]
+        }),
+        accept,
+        None,
+        true,
+    ))
 }
 
 fn turnstile_error_code(payload: &Value) -> String {
@@ -8164,6 +8976,153 @@ mod route_tests {
         );
         assert_eq!(body[0]["asset_code"], "A1");
         assert_eq!(body[0]["name"], "Pump station");
+        assert_eq!(headers.get("x-data-license").unwrap(), "PDDL-1.0");
+        assert!(headers
+            .get("link")
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .contains("opendatacommons.org/licenses/pddl/1.0/"));
+    }
+
+    #[tokio::test]
+    async fn public_ngsi_ld_sosa_sensors_observations_and_pddl_work_without_leaking() {
+        let server = MockServer::start().await;
+        mount_dataset(
+            &server,
+            tier2::SENSORS.id,
+            tier2::SENSORS.name,
+            tier2::SENSORS.entity_type,
+            tier2::SENSORS.description,
+            tier2::SENSORS.public,
+        )
+        .await;
+        mount_dataset(
+            &server,
+            tier2::SENSOR_DATA.id,
+            tier2::SENSOR_DATA.name,
+            tier2::SENSOR_DATA.entity_type,
+            tier2::SENSOR_DATA.description,
+            tier2::SENSOR_DATA.public,
+        )
+        .await;
+        Mock::given(method("GET"))
+            .and(path("/v1/capabilities/datasets/city-iot-sensors/records/s-public"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "id": "s-public",
+                "version": 1,
+                "createdAt": "2026-11-01T00:00:00.000Z",
+                "updatedAt": "2026-11-01T00:00:00.000Z",
+                "data": {
+                    "id": "s-public",
+                    "sensor_code": "CONG-01",
+                    "sensor_type": "water_level",
+                    "status": "online",
+                    "measurement_unit": "cm",
+                    "asset_id": "cong-01",
+                    "last_reading": 142.5,
+                    "last_reading_at": "2026-12-06T09:00:00Z",
+                    "geometry": {"type": "Point", "coordinates": [108.15, 16.07]}
+                }
+            })))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/v1/capabilities/datasets/city-iot-readings/records/query"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "items": [{
+                    "id": "obs-1",
+                    "version": 1,
+                    "createdAt": "2026-12-06T09:00:00.000Z",
+                    "updatedAt": "2026-12-06T09:00:00.000Z",
+                    "data": {
+                        "id": "obs-1",
+                        "sensor_id": "s-public",
+                        "value": 142.5,
+                        "timestamp": "2026-12-06T09:00:00Z",
+                        "metadata": {"source": "mqtt"}
+                    }
+                }],
+                "total": 1,
+                "limit": 100,
+                "offset": 0,
+                "nextCursor": null
+            })))
+            .mount(&server)
+            .await;
+
+        let mut cfg = Config::for_test(&server.uri());
+        cfg.public_iot_sensors = vec!["s-public".into()];
+        let test_state = AppState::new(cfg, Client::new(server.uri(), Credentials::none()).unwrap());
+        let app = app(test_state);
+
+        let (status, headers, sensors) = call(
+            app.clone(),
+            Method::GET,
+            "/v1/public/ngsi-ld/v1/entities?type=sosa:Sensor",
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(headers
+            .get("content-type")
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("application/ld+json"));
+        assert_eq!(headers.get("x-data-license").unwrap(), "PDDL-1.0");
+        assert_eq!(headers.get("x-lds-license").unwrap(), "PDDL-1.0");
+        assert_eq!(headers.get("ngsild-results-count").unwrap(), "1");
+        let link = headers.get("link").unwrap().to_str().unwrap();
+        assert!(link.contains("opendatacommons.org/licenses/pddl/1.0/"));
+        assert!(link.contains("http://www.w3.org/ns/json-ld#context"));
+        assert_eq!(sensors[0]["id"], "urn:ngsi-ld:Sensor:s-public");
+        assert_eq!(sensors[0]["type"], "sosa:Sensor");
+        assert_eq!(sensors[0]["@context"][1]["sosa"], "http://www.w3.org/ns/sosa/");
+        assert!(!sensors[0]["@context"]
+            .to_string()
+            .contains("opendatacommons.org"));
+
+        let (status, headers, obs) = call(
+            app.clone(),
+            Method::GET,
+            "/v1/public/ngsi-ld/v1/entities?type=sosa:Observation",
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(headers.get("ngsild-results-count").unwrap(), "1");
+        assert_eq!(obs[0]["id"], "urn:ngsi-ld:Observation:s-public:obs-1");
+        assert_eq!(obs[0]["type"], "sosa:Observation");
+        assert_eq!(
+            obs[0]["sosa:madeBySensor"]["object"],
+            "urn:ngsi-ld:Sensor:s-public"
+        );
+        assert_eq!(obs[0]["sosa:hasSimpleResult"]["value"], 142.5);
+
+        // Private sensor not in PUBLIC_IOT_SENSORS must return 404.
+        let (status, _, _) = call(
+            app.clone(),
+            Method::GET,
+            "/v1/public/ngsi-ld/v1/entities/urn:ngsi-ld:Sensor:s-private",
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let (status, _, types_body) = call(
+            app,
+            Method::GET,
+            "/v1/public/ngsi-ld/v1/types",
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(types_body["type"], "EntityTypeList");
     }
 
     #[tokio::test]

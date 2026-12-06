@@ -192,3 +192,12 @@ This document summarizes all API endpoints that need to be implemented in the ba
 - Report generation should be async (consider using background jobs)
 - All dates should be in ISO 8601 format
 - Pagination should be implemented for list endpoints
+
+## Public Open Data (ETSI NGSI-LD v1, W3C SOSA & ODC PDDL 1.0)
+
+- **GET** `/v1/public/ngsi-ld/v1/entities` — Query `CityAsset`, `CityIncident`, `sosa:Sensor`, and `sosa:Observation` entities (`Accept: application/ld+json` or `application/json`, `options=keyValues`).
+- **GET** `/v1/public/ngsi-ld/v1/entities/{entityId}` — Fetch a single NGSI-LD entity by URN.
+- **GET** `/v1/public/ngsi-ld/v1/types` — Discover `EntityTypeList`.
+- **GET** `/v1/public/ngsi-ld/v1/attributes` — Discover `AttributeList`.
+- **GET** `/v1/public/iot/sensors` and `/v1/public/iot/readings` — Curated public sensor metadata and telemetry (supports `?format=sosa` or `Accept: application/ld+json`).
+- All `/v1/public/*` open-data GET responses carry `X-Data-License: PDDL-1.0`, `X-LDS-License: PDDL-1.0`, and `Link: <https://opendatacommons.org/licenses/pddl/1.0/>; rel="license"`.

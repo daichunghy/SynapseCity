@@ -1952,6 +1952,17 @@ VITE_DEV_API_PROXY=http://localhost:8083
 
 ---
 
+## Public Open Data: ETSI NGSI-LD v1, W3C SOSA & PDDL 1.0
+
+All anonymous open-data endpoints under `/v1/public/*` are dedicated to the public domain under **ODC PDDL 1.0** (`https://opendatacommons.org/licenses/pddl/1.0/`) and expose HTTP headers `X-Data-License: PDDL-1.0`, `X-LDS-License: PDDL-1.0`, and `Link: <https://opendatacommons.org/licenses/pddl/1.0/>; rel="license"`.
+
+- **GET** `/v1/public/ngsi-ld/v1/entities` (`?type=CityAsset|CityIncident|sosa:Sensor|sosa:Observation`, `?options=keyValues`, `?limit=1..500`, `?offset=0`) — JSON-LD (`application/ld+json`) or compact JSON (`Accept: application/json`), with valid `@context` (no HTML license URL in `@context`) and `Link` JSON-LD context header.
+- **GET** `/v1/public/ngsi-ld/v1/entities/{entityId}` — Single NGSI-LD entity (`urn:ngsi-ld:CityAsset:*`, `urn:ngsi-ld:CityIncident:*`, `urn:ngsi-ld:Sensor:*`, `urn:ngsi-ld:Observation:*:*`).
+- **GET** `/v1/public/ngsi-ld/v1/types` and `/v1/public/ngsi-ld/v1/attributes` — NGSI-LD discovery catalogs.
+- **GET** `/v1/public/iot/sensors?format=sosa` and **GET** `/v1/public/iot/readings?sensor_id=...&format=sosa` — W3C SOSA IoT sensor & observation streams (`sosa:Sensor`, `sosa:Observation`).
+
+---
+
 ## API Versioning
 
 Current version: **v1**

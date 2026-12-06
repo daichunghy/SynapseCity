@@ -16,7 +16,7 @@ export const LINKS = {
     contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
     sourceLicense: `${REPO}/blob/main/LICENSE`,
     apacheLicense: "https://www.apache.org/licenses/LICENSE-2.0",
-    dataLicense: "https://opendatacommons.org/licenses/pddl/1-0/",
+    dataLicense: "https://opendatacommons.org/licenses/pddl/1.0/",
     basemap: "https://vietmap.vn/",
     dataContribution: "https://contribution.synapsecity.sbs/",
     sos: "https://sos.synapsecity.sbs/",
