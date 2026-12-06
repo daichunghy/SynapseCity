@@ -724,6 +724,9 @@ pub async fn dispatch(State(state): State<AppState>, req: Request) -> ApiResult<
         ("POST", ["v1", "public", "iot", "firmware"]) => iot_public_firmware(&ctx).await,
         ("GET", ["v1", "public", "iot", "sensors"]) => public_iot_sensor_list(&ctx).await,
         ("GET", ["v1", "public", "iot", "readings"]) => public_iot_readings(&ctx).await,
+        ("GET", ["v1", "public", "ngsi-ld", "v1", "sosa-context.jsonld"]) => {
+            public_ngsi_ld_sosa_context().await
+        }
         ("GET", ["v1", "public", "ngsi-ld", "v1", "entities"]) => {
             public_ngsi_ld_entities(&ctx).await
         }
@@ -4717,10 +4720,7 @@ fn key_values_mode(ctx: &Ctx<'_>) -> bool {
 fn sosa_context_value() -> Value {
     json!([
         web::NGSI_LD_CORE_CONTEXT,
-        {
-            "sosa": web::SOSA_NAMESPACE,
-            "qudt": web::QUDT_NAMESPACE
-        }
+        "https://synapsecity.sbs/v1/public/ngsi-ld/v1/sosa-context.jsonld"
     ])
 }
 
@@ -7673,6 +7673,28 @@ async fn public_ngsi_ld_entity(ctx: &Ctx<'_>, entity_id: &str) -> ApiResult<Resp
     ))
 }
 
+async fn public_ngsi_ld_sosa_context() -> ApiResult<Response> {
+    let body = serde_json::to_vec(&json!({
+        "@context": {
+            "sosa": web::SOSA_NAMESPACE,
+            "qudt": web::QUDT_NAMESPACE
+        }
+    }))
+    .unwrap_or_else(|_| b"{}".to_vec());
+    let mut response = Response::new(axum::body::Body::from(body));
+    *response.status_mut() = StatusCode::OK;
+    let headers = response.headers_mut();
+    headers.insert(
+        axum::http::header::CONTENT_TYPE,
+        HeaderValue::from_static("application/ld+json; charset=utf-8"),
+    );
+    headers.insert(
+        axum::http::header::CACHE_CONTROL,
+        HeaderValue::from_static("public, max-age=3600, stale-while-revalidate=86400"),
+    );
+    Ok(web::with_pddl_headers(response, false))
+}
+
 async fn public_ngsi_ld_types(ctx: &Ctx<'_>) -> ApiResult<Response> {
     let accept = ctx.headers.get("accept").and_then(|v| v.to_str().ok());
     Ok(web::ngsi_ld_response(
@@ -9079,10 +9101,30 @@ mod route_tests {
         assert!(link.contains("http://www.w3.org/ns/json-ld#context"));
         assert_eq!(sensors[0]["id"], "urn:ngsi-ld:Sensor:s-public");
         assert_eq!(sensors[0]["type"], "sosa:Sensor");
-        assert_eq!(sensors[0]["@context"][1]["sosa"], "http://www.w3.org/ns/sosa/");
+        assert!(sensors[0]["@context"][1]
+            .as_str()
+            .unwrap()
+            .ends_with("/v1/public/ngsi-ld/v1/sosa-context.jsonld"));
         assert!(!sensors[0]["@context"]
             .to_string()
             .contains("opendatacommons.org"));
+
+        let (ctx_status, ctx_headers, ctx_body) = call(
+            app.clone(),
+            Method::GET,
+            "/v1/public/ngsi-ld/v1/sosa-context.jsonld",
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(ctx_status, StatusCode::OK);
+        assert!(ctx_headers
+            .get("content-type")
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("application/ld+json"));
+        assert_eq!(ctx_body["@context"]["sosa"], "http://www.w3.org/ns/sosa/");
 
         let (status, headers, obs) = call(
             app.clone(),
