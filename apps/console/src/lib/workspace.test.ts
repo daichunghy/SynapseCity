@@ -59,13 +59,12 @@ describe('workspaceRedirectHref', () => {
     expect(workspaceRedirectHref('/admin/assets')).toBe(WORKSPACE_URL);
     expect(workspaceRedirectHref('/technician/tasks/9')).toBe(WORKSPACE_URL);
     expect(workspaceRedirectHref('/workspace')).toBe(WORKSPACE_URL);
-    expect(WORKSPACE_URL).toBe('https://synapsedx.sbs/workspace');
+    expect(WORKSPACE_URL).toBe('https://synapsedx.sbs/workspace?product=city');
   });
 
   it('never copies query values, credentials or return targets', () => {
     const href = workspaceRedirectHref('/login?redirect=%2Fmap&token=super-secret');
     expect(href).toBe(WORKSPACE_URL);
-    expect(href).not.toContain('?');
     expect(href).not.toContain('super-secret');
     expect(workspaceRedirectHref('/admin?next=%2Fmap')).toBe(WORKSPACE_URL);
   });

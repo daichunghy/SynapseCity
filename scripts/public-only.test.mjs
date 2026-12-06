@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONSOLE = path.join(ROOT, 'apps', 'console');
-const DX = 'https://synapsedx.sbs/workspace';
+const DX = 'https://synapsedx.sbs/workspace?product=city';
 const MOVED = ['/login', '/register', '/admin', '/technician', '/workspace'];
 
 function read(relative) {
@@ -38,8 +38,7 @@ function routeFiles(dir = path.join(CONSOLE, 'src', 'routes')) {
 test('console nginx redirects every retired path to the fixed DX URL', () => {
     const config = read('apps/console/nginx.conf');
     for (const location of ['= /login', '= /register', '= /workspace', '^~ /workspace/', '= /admin', '^~ /admin/', '= /technician', '^~ /technician/']) {
-        const pattern = new RegExp(`location ${location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{ return 308 ${DX}; \\}`);
-        assert.match(config, pattern, `missing redirect for ${location}`);
+        assert.ok(config.includes(`location ${location} { return 308 ${DX}; }`), `missing redirect for ${location}`);
     }
     assert.match(config, /try_files \$uri \/index\.html;/, 'the public SPA fallback must stay');
     assert.ok(!/\?next=/.test(config), 'redirects must not preserve a return target');
@@ -56,8 +55,7 @@ test('public edge redirects every retired path before proxying either console ho
     for (const [index, host] of ['synapsecity.sbs', 'cloud.synapsecity.sbs'].entries()) {
         assert.match(blocks[index], new RegExp(`server_name\\s+${host.replace(/\./g, '\\.')};`));
         for (const location of ['= /login', '= /register', '= /workspace', '^~ /workspace/', '= /admin', '^~ /admin/', '= /technician', '^~ /technician/']) {
-            const pattern = new RegExp(`location ${location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{ return 308 ${DX}; \\}`);
-            assert.match(blocks[index], pattern, `${host} missing redirect for ${location}`);
+            assert.ok(blocks[index].includes(`location ${location} { return 308 ${DX}; }`), `${host} missing redirect for ${location}`);
         }
     }
 });
@@ -77,7 +75,7 @@ test('client root redirects moved paths and keeps public paths mounted', () => {
     assert.match(root, /workspaceRedirectHref\(location\.pathname\)/);
     assert.match(root, /throw redirect\(\{ href \}\)/);
     const helper = fs.readFileSync(path.join(CONSOLE, 'src', 'lib', 'workspace.ts'), 'utf8');
-    assert.match(helper, /export const WORKSPACE_URL = `\$\{WORKSPACE_ORIGIN\}\$\{WORKSPACE_PATH\}`;/);
+    assert.match(helper, /export const WORKSPACE_URL = `\$\{WORKSPACE_ORIGIN\}\$\{WORKSPACE_PATH\}\?product=city`;/);
     assert.match(helper, /WORKSPACE_ORIGIN = "https:\/\/synapsedx\.sbs"/);
     assert.match(helper, /WORKSPACE_PATH = "\/workspace"/);
     assert.ok(!/\?next=|sanitizeReturnPath|redirect=/.test(helper), 'return-target hints are not allowed');

@@ -17,14 +17,14 @@ The operator must update the actual public edge configuration for both
 each `server` block, place these locations **before** `location /`:
 
 ```nginx
-location = /login { return 308 https://synapsedx.sbs/workspace; }
-location = /register { return 308 https://synapsedx.sbs/workspace; }
-location = /workspace { return 308 https://synapsedx.sbs/workspace; }
-location ^~ /workspace/ { return 308 https://synapsedx.sbs/workspace; }
-location = /admin { return 308 https://synapsedx.sbs/workspace; }
-location ^~ /admin/ { return 308 https://synapsedx.sbs/workspace; }
-location = /technician { return 308 https://synapsedx.sbs/workspace; }
-location ^~ /technician/ { return 308 https://synapsedx.sbs/workspace; }
+location = /login { return 308 https://synapsedx.sbs/workspace?product=city; }
+location = /register { return 308 https://synapsedx.sbs/workspace?product=city; }
+location = /workspace { return 308 https://synapsedx.sbs/workspace?product=city; }
+location ^~ /workspace/ { return 308 https://synapsedx.sbs/workspace?product=city; }
+location = /admin { return 308 https://synapsedx.sbs/workspace?product=city; }
+location ^~ /admin/ { return 308 https://synapsedx.sbs/workspace?product=city; }
+location = /technician { return 308 https://synapsedx.sbs/workspace?product=city; }
+location ^~ /technician/ { return 308 https://synapsedx.sbs/workspace?product=city; }
 ```
 
 The current production edge source is the SynapseOne nginx template/config, not
@@ -42,7 +42,7 @@ npm run smoke:retired-routes -- https://cloud.synapsecity.sbs
 ```
 
 Every checked path must return `308` and exactly
-`Location: https://synapsedx.sbs/workspace`. The repository contract test
+`Location: https://synapsedx.sbs/workspace?product=city`. The repository contract test
 `npm run test:public-only` checks both server blocks offline in CI.
 
 ## Trusted client-IP hop (H6)

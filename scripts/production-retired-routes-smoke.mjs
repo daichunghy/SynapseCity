@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict';
 
-const EXPECTED_LOCATION = 'https://synapsedx.sbs/workspace';
+const EXPECTED_LOCATION = 'https://synapsedx.sbs/workspace?product=city';
 const RETIRED_PATHS = [
     '/login',
     '/login?next=%2Fadmin',

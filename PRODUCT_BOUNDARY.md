@@ -182,7 +182,7 @@ city-ingest-jobs            city-files
 
 Tier 3 is public presentation only (2026-11-14 workspace contract). Work,
 login and dashboard surfaces live in the Tier-2 SynapseDX workspace at
-`https://synapsedx.sbs/workspace`.
+`https://synapsedx.sbs/workspace?product=city`.
 
 Served by this console:
 
@@ -197,7 +197,7 @@ Served by this console:
 /public/incidents/$incidentId  public incident lookup
 ```
 
-Redirected to `https://synapsedx.sbs/workspace`:
+Redirected to `https://synapsedx.sbs/workspace?product=city`:
 
 ```text
 /login /register

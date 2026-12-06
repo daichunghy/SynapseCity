@@ -6,7 +6,7 @@
  * As of the 2026-11-14 workspace contract the SynapseCity console is public
  * presentation only. Every work surface (login, registration, operations
  * dashboards, technician portal and `/workspace` itself) lives in the Tier-2
- * SynapseDX workspace at https://synapsedx.sbs/workspace. This module is the
+ * SynapseDX workspace at https://synapsedx.sbs/workspace?product=city. This module is the
  * single client-side source of truth for that redirect:
  *
  * - moved paths redirect to one fixed DX workspace URL;
@@ -18,7 +18,7 @@
 /** Tier-2 workspace that owns all authenticated work interfaces. */
 export const WORKSPACE_ORIGIN = "https://synapsedx.sbs";
 export const WORKSPACE_PATH = "/workspace";
-export const WORKSPACE_URL = `${WORKSPACE_ORIGIN}${WORKSPACE_PATH}`;
+export const WORKSPACE_URL = `${WORKSPACE_ORIGIN}${WORKSPACE_PATH}?product=city`;
 
 /**
  * Path prefixes whose UI moved to the DX workspace. A prefix matches only the
@@ -67,8 +67,8 @@ export function isPublicProductPath(pathname: string): boolean {
  * Resolve the DX workspace redirect for a pathname.
  *
  * Returns `null` when the location is public and must render normally,
- * otherwise the fixed workspace URL. The redirect never carries a query
- * string, fragment or return target.
+ * otherwise the fixed City workspace URL. No part of the incoming query,
+ * fragment or return target is copied.
  */
 export function workspaceRedirectHref(pathname: string): string | null {
     return isMovedWorkspacePath(pathname) ? WORKSPACE_URL : null;

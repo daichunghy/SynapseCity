@@ -138,7 +138,7 @@ Tier 3 is **public presentation only** (2026-11-14 workspace contract). Keep:
 `/`, `/about`, `/docs`, `/map`, `/asset/$id`, `/public/report`,
 `/public/report/$assetId`, `/public/incidents/$incidentId`.
 
-Retired work surfaces redirect to `https://synapsedx.sbs/workspace`:
+Retired work surfaces redirect to `https://synapsedx.sbs/workspace?product=city`:
 `/login`, `/register`, `/workspace/**`, `/admin/**`, `/technician/**`. They
 return `308` from `apps/console/nginx.conf` and `infra/nginx/`, and the root
 route redirects client-side. Retired route modules exist only as redirect
