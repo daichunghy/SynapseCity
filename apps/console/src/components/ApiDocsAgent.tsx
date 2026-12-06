@@ -2,17 +2,12 @@
 // SPDX-FileCopyrightText: 2026 VKU.VIC
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Bot,
+  ArrowUp,
   CheckCircle2,
-  FlaskConical,
+  CornerDownRight,
   Loader2,
-  MessageSquare,
-  Minimize2,
   Play,
-  Send,
-  Sparkles,
   Terminal,
-  Wand2,
   X,
   XCircle,
 } from "lucide-react";
@@ -34,6 +29,7 @@ import {
 } from "../lib/publicApiCatalog";
 
 type AiStatus = "checking" | "ready" | "degraded" | "unavailable";
+type AssistantMode = "test" | "call";
 
 interface AgentMessage {
   id: string;
@@ -87,7 +83,7 @@ function buildCompactCatalogContext() {
 
 async function askCityAiAgent(args: {
   prompt: string;
-  mode: "call" | "test";
+  mode: AssistantMode;
   lang: "vi" | "en";
   lastTestRun?: ApiTestExecutionResult | null;
   suiteResults?: ApiTestExecutionResult[];
@@ -185,7 +181,7 @@ function renderFormattedText(content: string) {
         return (
           <pre
             key={index}
-            className="my-2 overflow-x-auto rounded-lg bg-slate-950 p-2.5 font-mono text-xs leading-relaxed text-slate-100 ring-1 ring-slate-800"
+            className="my-2 overflow-x-auto rounded-md bg-slate-950 p-2 font-mono text-[11px] leading-relaxed text-slate-100 ring-1 ring-slate-800"
           >
             <code>{match[2].trim()}</code>
           </pre>
@@ -193,216 +189,11 @@ function renderFormattedText(content: string) {
       }
     }
     return (
-      <div key={index} className="whitespace-pre-wrap text-sm leading-relaxed">
+      <div key={index} className="whitespace-pre-wrap text-xs leading-relaxed">
         {segment}
       </div>
     );
   });
-}
-
-export interface ApiCallAgentProps {
-  onApplySuggestion: (suggestion: AgentCallSuggestion, autoRun: boolean) => void;
-  onOpenTestPopup: () => void;
-}
-
-export function ApiCallAgent({ onApplySuggestion, onOpenTestPopup }: ApiCallAgentProps) {
-  const { m, lang } = useI18n();
-  const a = m.docs.agent;
-  const aiStatus = useAiStatus();
-
-  const [messages, setMessages] = useState<AgentMessage[]>([]);
-  const [input, setInput] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [messages.length, isSending]);
-
-  const sendPrompt = async (promptText: string) => {
-    const trimmed = promptText.trim();
-    if (!trimmed || isSending) return;
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", content: trimmed }]);
-    setInput("");
-    setIsSending(true);
-
-    const reply = await askCityAiAgent({ prompt: trimmed, mode: "call", lang });
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `a-${Date.now()}`,
-        role: "assistant",
-        content: reply.text,
-        suggestion: reply.suggestion,
-        usedFallback: reply.usedFallback,
-        model: reply.model,
-      },
-    ]);
-    setIsSending(false);
-  };
-
-  const statusColor =
-    aiStatus === "ready"
-      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-      : aiStatus === "degraded"
-        ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-        : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
-
-  return (
-    <section
-      id="api-agent"
-      className="scroll-mt-28 rounded-2xl border border-sky-200 bg-white p-6 shadow-sm dark:border-sky-900/60 dark:bg-slate-900"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
-            <Terminal size={13} />
-            {a.tabs.call}
-          </span>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{a.callTitle}</h2>
-          <p className="mt-1 text-sm text-pretty text-slate-600 dark:text-slate-300">{a.callSubtitle}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${statusColor}`}>
-            <span className="h-2 w-2 rounded-full bg-current" />
-            {a.status[aiStatus]}
-          </span>
-          <button
-            type="button"
-            onClick={onOpenTestPopup}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
-          >
-            <FlaskConical size={13} />
-            {a.openTestPopup}
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {a.callPrompts.map((q) => (
-          <button
-            key={q}
-            type="button"
-            disabled={isSending}
-            onClick={() => void sendPrompt(q)}
-            className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
-          >
-            {q}
-          </button>
-        ))}
-      </div>
-
-      {messages.length > 0 && (
-        <div className="mt-4 max-h-80 space-y-3 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-          {messages.map((msg) => {
-            const ep = msg.suggestion ? ENDPOINT_BY_KEY[msg.suggestion.endpointKey] : undefined;
-            const previewReq =
-              ep && msg.suggestion
-                ? buildEndpointRequest(ep, {
-                    ...getDefaultInputState(ep),
-                    params: { ...getDefaultInputState(ep).params, ...(msg.suggestion.params ?? {}) },
-                    accept: msg.suggestion.accept ?? getDefaultInputState(ep).accept,
-                    body: getDefaultInputState(ep).body,
-                  })
-                : null;
-
-            return (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
-              >
-                <div
-                  className={`max-w-[92%] rounded-2xl px-4 py-3 ${
-                    msg.role === "user"
-                      ? "bg-sky-600 text-white"
-                      : "border border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
-                  }`}
-                >
-                  {msg.role === "assistant" && (
-                    <div className="mb-1.5 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                      <Bot size={13} className="text-sky-500" />
-                      <span className="font-semibold">{a.tabs.call}</span>
-                      {msg.model && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] dark:bg-slate-800">
-                          {msg.model}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  {renderFormattedText(msg.content)}
-                  {msg.usedFallback && (
-                    <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">{a.fallbackNotice}</p>
-                  )}
-                  {msg.suggestion && ep && previewReq && (
-                    <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50/70 p-3 dark:border-sky-900 dark:bg-sky-950/40">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-sky-600 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                          {ep.method}
-                        </span>
-                        <code className="min-w-0 flex-1 truncate font-mono text-xs text-slate-800 dark:text-slate-200">
-                          {previewReq.displayUrl}
-                        </code>
-                      </div>
-                      <div className="mt-2.5 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onApplySuggestion(msg.suggestion!, false)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-50 dark:border-sky-800 dark:bg-slate-900 dark:text-sky-300"
-                        >
-                          <Wand2 size={13} />
-                          {a.fillForm}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onApplySuggestion(msg.suggestion!, true)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
-                        >
-                          <Play size={13} />
-                          {a.runNow}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          {isSending && (
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <Loader2 size={14} className="animate-spin text-sky-500" />
-              <span>{a.sending}</span>
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
-      )}
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void sendPrompt(input);
-        }}
-        className="mt-4 flex flex-col gap-2 sm:flex-row"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={a.callPlaceholder}
-          disabled={isSending}
-          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || isSending}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isSending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-          {a.send}
-        </button>
-      </form>
-    </section>
-  );
 }
 
 export interface ApiTestChatbotPopupProps {
@@ -426,6 +217,7 @@ export function ApiTestChatbotPopup({
   const a = m.docs.agent;
   const aiStatus = useAiStatus();
 
+  const [mode, setMode] = useState<AssistantMode>("test");
   const [messages, setMessages] = useState<AgentMessage[]>([]);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -442,16 +234,17 @@ export function ApiTestChatbotPopup({
   }, [isOpen, messages.length, isSending]);
 
   const sendPrompt = useCallback(
-    async (promptText: string) => {
+    async (promptText: string, overrideMode?: AssistantMode) => {
       const trimmed = promptText.trim();
       if (!trimmed || isSending) return;
+      const activeMode = overrideMode ?? mode;
       setMessages((prev) => [...prev, { id: `tu-${Date.now()}`, role: "user", content: trimmed }]);
       setInput("");
       setIsSending(true);
 
       const reply = await askCityAiAgent({
         prompt: trimmed,
-        mode: "test",
+        mode: activeMode,
         lang,
         lastTestRun,
         suiteResults,
@@ -470,15 +263,16 @@ export function ApiTestChatbotPopup({
       ]);
       setIsSending(false);
     },
-    [isSending, lang, lastTestRun, suiteResults]
+    [isSending, lang, lastTestRun, mode, suiteResults]
   );
 
   useEffect(() => {
     if (!pendingPrompt) return;
     if (handledPromptIdRef.current === pendingPrompt.id) return;
     handledPromptIdRef.current = pendingPrompt.id;
+    setMode("test");
     onOpenChange(true);
-    void sendPrompt(pendingPrompt.text);
+    void sendPrompt(pendingPrompt.text, "test");
   }, [pendingPrompt, onOpenChange, sendPrompt]);
 
   const runSmokeSuite = async () => {
@@ -507,22 +301,17 @@ export function ApiTestChatbotPopup({
         <button
           type="button"
           onClick={() => onOpenChange(true)}
+          title={a.openTestPopup}
           aria-label={a.openTestPopup}
-          className="group flex items-center gap-2.5 rounded-full bg-gradient-to-r from-emerald-600 to-sky-600 px-4 py-3 text-sm font-semibold text-white shadow-xl ring-4 ring-white/80 transition hover:scale-105 hover:shadow-2xl dark:ring-slate-900"
+          className="relative flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-white shadow-lg transition hover:bg-slate-800 focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:outline-none dark:border-slate-600 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
         >
-          <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
-            <FlaskConical size={16} />
+          <Terminal size={19} />
+          {lastTestRun && (
             <span
-              className={`absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-emerald-600 ${
-                aiStatus === "ready" ? "bg-lime-300" : "bg-amber-300"
+              className={`absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-slate-950 ${
+                lastTestRun.ok ? "bg-emerald-500" : "bg-rose-500"
               }`}
             />
-          </span>
-          <span>{a.testLauncher}</span>
-          {lastTestRun && (
-            <span className="rounded-full bg-white/20 px-2 py-0.5 font-mono text-[11px]">
-              {lastTestRun.status || "ERR"}
-            </span>
           )}
         </button>
       </div>
@@ -530,59 +319,92 @@ export function ApiTestChatbotPopup({
   }
 
   const suitePassed = suiteResults.filter((r) => r.checks.every((c) => c.passed)).length;
+  const quickPrompts = mode === "call" ? a.callPrompts : a.testPrompts;
+  const activePlaceholder = mode === "call" ? a.callPlaceholder : a.testPlaceholder;
 
   return (
     <aside
       aria-label={a.testPopupTitle}
-      className="fixed right-5 bottom-5 z-50 flex h-[min(42rem,calc(100vh-5.5rem))] w-[min(27rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      className="fixed right-5 bottom-5 z-50 flex h-[min(38rem,calc(100vh-5rem))] w-[min(25rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950"
     >
-      {/* Popup Header */}
-      <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-600 to-sky-600 px-4 py-3 text-white">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/20">
-            <FlaskConical size={17} />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold">{a.testPopupTitle}</p>
-            <p className="truncate text-[11px] text-emerald-50/90">
-              {a.testPopupSubtitle} · {a.status[aiStatus]}
-            </p>
-          </div>
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex min-w-0 items-center gap-2">
+          <Terminal size={15} className="shrink-0 text-slate-600 dark:text-slate-300" />
+          <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {a.testPopupTitle}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                aiStatus === "ready"
+                  ? "bg-emerald-500"
+                  : aiStatus === "degraded"
+                    ? "bg-amber-500"
+                    : "bg-slate-400"
+              }`}
+            />
+            {a.status[aiStatus]}
+          </span>
         </div>
         <button
           type="button"
           onClick={() => onOpenChange(false)}
           title={a.closePopup}
           aria-label={a.closePopup}
-          className="rounded-lg p-1.5 text-white/90 transition hover:bg-white/20 hover:text-white"
+          className="rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
         >
-          <Minimize2 size={16} />
+          <X size={16} />
         </button>
       </div>
 
-      {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
-        <button
-          type="button"
-          onClick={() => void runSmokeSuite()}
-          disabled={isRunningSuite}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
-        >
-          {isRunningSuite ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
-          {isRunningSuite ? a.runningSuite : a.runSuite}
-        </button>
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800">
+          <button
+            type="button"
+            onClick={() => setMode("test")}
+            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+              mode === "test"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-950 dark:text-white"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+            }`}
+          >
+            {a.tabs.test}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("call")}
+            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+              mode === "call"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-950 dark:text-white"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+            }`}
+          >
+            {a.tabs.call}
+          </button>
+        </div>
+
+        {mode === "test" && (
+          <button
+            type="button"
+            onClick={() => void runSmokeSuite()}
+            disabled={isRunningSuite}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            {isRunningSuite ? <Loader2 size={12} className="animate-spin" /> : <Play size={11} />}
+            {isRunningSuite ? a.runningSuite : a.runSuite}
+          </button>
+        )}
       </div>
 
-      {/* Attached last test run */}
       {lastTestRun && (
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-sky-50/70 px-3 py-1.5 text-xs dark:border-slate-800 dark:bg-sky-950/30">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 font-semibold text-slate-600 dark:text-slate-300">Run:</span>
-            <code className="truncate font-mono text-sky-700 dark:text-sky-300">
+            <span className="shrink-0 font-medium text-slate-500 dark:text-slate-400">Run:</span>
+            <code className="truncate font-mono text-slate-800 dark:text-slate-200">
               {lastTestRun.displayUrl.replace(PUBLIC_API_BASE_URL, "")}
             </code>
             <span
-              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                 lastTestRun.ok
                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                   : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
@@ -602,11 +424,9 @@ export function ApiTestChatbotPopup({
         </div>
       )}
 
-      {/* Scrollable Body */}
-      <div className="flex-1 space-y-3 overflow-y-auto p-3">
-        {/* Smoke Suite compact results */}
-        {suiteResults.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
+        {mode === "test" && suiteResults.length > 0 && (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-slate-800 dark:text-slate-200">
                 {suitePassed}/{suiteResults.length} {a.passed}
@@ -618,41 +438,41 @@ export function ApiTestChatbotPopup({
                     void sendPrompt(
                       lang === "vi"
                         ? `Phân tích kết quả bộ test NGSI-LD tự động (${suitePassed}/${suiteResults.length} đạt).`
-                        : `Analyze the automated NGSI-LD suite results (${suitePassed}/${suiteResults.length} passed).`
+                        : `Analyze the automated NGSI-LD suite results (${suitePassed}/${suiteResults.length} passed).`,
+                      "test"
                     )
                   }
                   disabled={isSending}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-800 dark:bg-sky-600"
+                  className="rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                 >
-                  <Sparkles size={11} />
                   {a.analyzeSuite}
                 </button>
               )}
             </div>
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2 space-y-1">
               {suiteResults.map((res) => {
                 const ok = res.checks.every((c) => c.passed);
                 return (
                   <div
                     key={res.endpointKey + res.timestamp}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-900"
+                    className="flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-white px-2 py-1 dark:border-slate-800 dark:bg-slate-950"
                   >
                     <div className="flex min-w-0 items-center gap-1.5">
                       {ok ? (
-                        <CheckCircle2 size={13} className="shrink-0 text-emerald-500" />
+                        <CheckCircle2 size={12} className="shrink-0 text-emerald-600" />
                       ) : (
-                        <XCircle size={13} className="shrink-0 text-rose-500" />
+                        <XCircle size={12} className="shrink-0 text-rose-600" />
                       )}
                       <span className="truncate font-mono text-[11px] text-slate-800 dark:text-slate-200">
                         {res.displayUrl.replace(PUBLIC_API_BASE_URL, "")}
                       </span>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <span className="font-mono text-[10px] text-slate-500">{res.status}</span>
                       <button
                         type="button"
                         onClick={() => onApplySuggestion({ endpointKey: res.endpointKey }, true)}
-                        className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                        className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         {m.docs.open}
                       </button>
@@ -664,26 +484,19 @@ export function ApiTestChatbotPopup({
           </div>
         )}
 
-        {/* Quick Prompt Chips */}
-        <div className="flex flex-wrap gap-1.5">
-          {a.testPrompts.map((q) => (
-            <button
-              key={q}
-              type="button"
-              disabled={isSending}
-              onClick={() => void sendPrompt(q)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-left text-[11px] font-medium text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-
-        {/* Messages */}
         {messages.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-            <MessageSquare size={20} className="mx-auto mb-1.5 text-emerald-500" />
-            {a.testPlaceholder}
+          <div className="space-y-1.5">
+            {quickPrompts.map((q) => (
+              <button
+                key={q}
+                type="button"
+                disabled={isSending}
+                onClick={() => void sendPrompt(q)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs text-slate-700 transition hover:border-slate-400 hover:text-slate-950 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white"
+              >
+                {q}
+              </button>
+            ))}
           </div>
         ) : (
           messages.map((msg) => {
@@ -703,10 +516,10 @@ export function ApiTestChatbotPopup({
                 className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs ${
+                  className={`max-w-[92%] rounded-lg px-3 py-2 text-xs ${
                     msg.role === "user"
-                      ? "bg-emerald-600 text-white"
-                      : "border border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+                      ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                      : "border border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                   }`}
                 >
                   {renderFormattedText(msg.content)}
@@ -716,7 +529,7 @@ export function ApiTestChatbotPopup({
                     </p>
                   )}
                   {msg.suggestion && ep && previewReq && (
-                    <div className="mt-2.5 rounded-xl border border-emerald-200 bg-white p-2.5 dark:border-emerald-900 dark:bg-slate-900">
+                    <div className="mt-2 rounded-md border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-950">
                       <code className="block truncate font-mono text-[11px] text-slate-700 dark:text-slate-200">
                         {previewReq.displayUrl.replace(PUBLIC_API_BASE_URL, "")}
                       </code>
@@ -724,15 +537,15 @@ export function ApiTestChatbotPopup({
                         <button
                           type="button"
                           onClick={() => onApplySuggestion(msg.suggestion!, false)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                          className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
-                          <Wand2 size={11} />
+                          <CornerDownRight size={11} />
                           {a.fillForm}
                         </button>
                         <button
                           type="button"
                           onClick={() => onApplySuggestion(msg.suggestion!, true)}
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500"
+                          className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                         >
                           <Play size={11} />
                           {a.runNow}
@@ -748,36 +561,35 @@ export function ApiTestChatbotPopup({
 
         {isSending && (
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <Loader2 size={14} className="animate-spin text-emerald-500" />
+            <Loader2 size={13} className="animate-spin" />
             <span>{a.sending}</span>
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Footer Input */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void sendPrompt(input);
         }}
-        className="flex items-center gap-2 border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+        className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-950"
       >
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={a.testPlaceholder}
+          placeholder={activePlaceholder}
           disabled={isSending}
-          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         />
         <button
           type="submit"
           disabled={!input.trim() || isSending}
           aria-label={a.send}
-          className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-600 p-2.5 text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
         >
-          {isSending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+          {isSending ? <Loader2 size={14} className="animate-spin" /> : <ArrowUp size={14} />}
         </button>
       </form>
     </aside>
