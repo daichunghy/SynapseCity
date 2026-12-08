@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { useProductCopy } from "../lib/product-copy";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useI18n } from "../lib/i18n-context";
@@ -31,6 +32,7 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
  * licences.
  */
 const Footer = () => {
+  const uiCopy = useProductCopy();
     const { m } = useI18n();
     const l = m.footer.links;
 
@@ -38,7 +40,7 @@ const Footer = () => {
         <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
             <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)] lg:px-8">
                 <div>
-                    <p className="font-montserrat text-lg font-bold text-[#1D4ED8] dark:text-blue-300">SynapseCity</p>
+                    <p className="font-montserrat text-lg font-bold text-[#1D4ED8] dark:text-blue-300">{uiCopy("SynapseCity")}</p>
                     <p className="mt-2 max-w-xs text-sm text-slate-600 dark:text-slate-400">{m.footer.tagline}</p>
                 </div>
 
@@ -73,7 +75,7 @@ const Footer = () => {
                 <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8 dark:text-slate-500">
                     {m.footer.bottom}{" "}
                     <a href="/THIRD-PARTY-NOTICES.txt" className="hover:text-sky-600 hover:underline dark:hover:text-sky-400">
-                        Font Awesome Free by Fonticons, Inc. and contributors — CC-BY-4.0 and MIT; third-party notices
+                        {uiCopy("Font Awesome Free by Fonticons, Inc. and contributors — CC-BY-4.0 and MIT; third-party notices")}
                     </a>
                 </p>
             </div>

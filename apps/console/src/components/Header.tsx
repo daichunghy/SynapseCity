@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { useProductCopy } from "../lib/product-copy";
 import { Link } from "@tanstack/react-router";
 import { useState, useCallback } from "react";
 import { CircleAlert, LogIn, Menu, Monitor, Moon, Siren, Sun, X } from "lucide-react";
@@ -45,7 +46,8 @@ export function SiteToggles({ className = "" }: { className?: string }) {
 }
 
 const Header: React.FC = () => {
-    const { m } = useI18n();
+  const uiCopy = useProductCopy();
+    const { m, lang } = useI18n();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const toggleMobileMenu = useCallback(() => setIsMobileMenuOpen((prev) => !prev), []);
@@ -57,7 +59,7 @@ const Header: React.FC = () => {
                 <Link to="/" onClick={closeMobileMenu} className="flex shrink-0 items-center gap-2.5">
                     <BrandSymbol className="h-9 w-9 shrink-0" />
                     <span className="flex flex-col leading-tight">
-                        <span className="font-montserrat text-xl font-bold text-[#1D4ED8] dark:text-blue-300">SynapseCity</span>
+                        <span className="font-montserrat text-xl font-bold text-[#1D4ED8] dark:text-blue-300">{uiCopy("SynapseCity")}</span>
                         <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{m.nav.tagline}</span>
                     </span>
                 </Link>
@@ -103,6 +105,13 @@ const Header: React.FC = () => {
                     >
                         <StableLabel pick={(d) => d.nav.docs} />
                     </Link>
+                    <a
+                        href={`https://synapsedx.sbs/wiki/city?lang=${lang}`}
+                        onClick={closeMobileMenu}
+                        className={`${linkBase} text-slate-600 hover:text-sky-600 dark:text-slate-300 dark:hover:text-sky-400`}
+                    >
+                        {lang === "vi" ? uiCopy("Hướng dẫn") : uiCopy("User guide")}
+                    </a>
                     <Link
                         to="/public/report"
                         onClick={closeMobileMenu}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { useProductCopy } from "../lib/product-copy";
 import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Activity, ClipboardList, Code2, Gauge, Map as MapIcon, Wrench } from "lucide-react";
@@ -55,6 +56,7 @@ function Avatar({ member }: { member: TeamMember }) {
 }
 
 const AboutUs: React.FC = () => {
+  const uiCopy = useProductCopy();
     const { m } = useI18n();
     const a = m.about;
     const l = a.license;
@@ -80,7 +82,7 @@ const AboutUs: React.FC = () => {
                 <div className="pointer-events-none absolute top-10 left-1/2 h-72 w-[40rem] max-w-full -translate-x-1/2 rounded-full bg-cyan-200/40 blur-3xl dark:bg-cyan-500/10" />
                 <h1 className="relative text-4xl font-bold text-balance text-slate-900 md:text-5xl dark:text-white">
                     {a.titleStart}{" "}
-                    <span className="bg-linear-to-r from-sky-500 to-cyan-400 bg-clip-text text-transparent">SynapseCity</span>
+                    <span className="bg-linear-to-r from-sky-500 to-cyan-400 bg-clip-text text-transparent">{uiCopy("SynapseCity")}</span>
                 </h1>
                 <p className="relative mx-auto mt-4 max-w-2xl text-lg text-balance text-slate-600 dark:text-slate-300">{a.subtitle}</p>
             </section>

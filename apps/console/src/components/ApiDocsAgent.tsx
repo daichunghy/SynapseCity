@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { useProductCopy } from "../lib/product-copy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
@@ -213,6 +214,7 @@ export function ApiTestChatbotPopup({
   onApplySuggestion,
   pendingPrompt,
 }: ApiTestChatbotPopupProps) {
+  const uiCopy = useProductCopy();
   const { m, lang } = useI18n();
   const a = m.docs.agent;
   const aiStatus = useAiStatus();
@@ -399,7 +401,7 @@ export function ApiTestChatbotPopup({
       {lastTestRun && (
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-900">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 font-medium text-slate-500 dark:text-slate-400">Run:</span>
+            <span className="shrink-0 font-medium text-slate-500 dark:text-slate-400">{uiCopy("Run:")}</span>
             <code className="truncate font-mono text-slate-800 dark:text-slate-200">
               {lastTestRun.displayUrl.replace(PUBLIC_API_BASE_URL, "")}
             </code>

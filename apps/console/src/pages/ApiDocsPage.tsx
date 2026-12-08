@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { useProductCopy } from "../lib/product-copy";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -111,10 +112,11 @@ function CopyButton({ text, light = false }: { text: string; light?: boolean }) 
 }
 
 function CodeBlock({ code, label }: { code: string; label?: string }) {
+  const uiCopy = useProductCopy();
   return (
     <div className="overflow-hidden rounded-xl bg-slate-950 ring-1 ring-slate-800">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
-        <span className="text-xs font-medium text-slate-400">{label ?? "shell"}</span>
+        <span className="text-xs font-medium text-slate-400">{label ?? uiCopy("shell")}</span>
         <CopyButton text={code} />
       </div>
       <pre className="overflow-x-auto p-4 text-xs leading-relaxed text-slate-100">
@@ -157,6 +159,7 @@ function EndpointCard({
   onRunTest,
   onAskTestAgent,
 }: EndpointCardProps) {
+  const uiCopy = useProductCopy();
   const { m } = useI18n();
   const d = m.docs;
   const t = d.tester;
@@ -292,7 +295,7 @@ function EndpointCard({
                               : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-sky-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
                           }`}
                         >
-                          {preset === "" ? "(default)" : preset}
+                          {preset === "" ? uiCopy("(default)") : preset}
                         </button>
                       ))}
                     </div>
@@ -353,7 +356,7 @@ function EndpointCard({
                   >
                     HTTP {result.status || "ERR"} {result.statusText}
                   </span>
-                  <span className="font-mono text-xs text-slate-500">{result.durationMs} ms</span>
+                  <span className="font-mono text-xs text-slate-500">{result.durationMs} {" "}{uiCopy("ms")}</span>
                 </div>
                 <button
                   type="button"
@@ -409,7 +412,7 @@ function EndpointCard({
                     <CopyButton text={result.rawBody} />
                   </div>
                   <pre className="max-h-80 overflow-auto p-4 text-xs leading-relaxed text-slate-100">
-                    <code>{result.rawBody || "(empty body)"}</code>
+                    <code>{result.rawBody || uiCopy("(empty body)")}</code>
                   </pre>
                 </div>
               )}
@@ -426,6 +429,7 @@ function EndpointCard({
 }
 
 const ApiDocsPage = () => {
+  const uiCopy = useProductCopy();
   const { m, lang } = useI18n();
   const d = m.docs;
 
@@ -535,7 +539,7 @@ const ApiDocsPage = () => {
             {d.badge}
           </span>
           <h1 className="mt-4 text-3xl font-bold text-balance text-slate-900 md:text-5xl dark:text-white">
-            SynapseCity <span className="bg-linear-to-r from-sky-500 to-cyan-400 bg-clip-text text-transparent">NGSI-LD API</span>
+            {uiCopy("SynapseCity")}{" "} <span className="bg-linear-to-r from-sky-500 to-cyan-400 bg-clip-text text-transparent">{uiCopy("NGSI-LD API")}</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-balance text-slate-600 dark:text-slate-300">{d.lead}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -644,7 +648,7 @@ const ApiDocsPage = () => {
                       rel="noopener noreferrer"
                       className="font-medium text-sky-700 hover:underline dark:text-sky-400"
                     >
-                      PDDL 1.0
+                      {uiCopy("PDDL 1.0")}
                     </a>
                   </span>
                 </li>

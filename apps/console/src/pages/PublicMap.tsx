@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { useProductCopy } from "../lib/product-copy";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import { useQuery } from "@tanstack/react-query";
@@ -55,6 +56,7 @@ function toMapAsset(asset: PublicAssetInfo): Asset | null {
 }
 
 const PublicMap: React.FC = () => {
+  const uiCopy = useProductCopy();
     const { lang } = useI18n();
     const vi = lang === 'vi';
     const navigate = useNavigate();
@@ -153,7 +155,7 @@ const PublicMap: React.FC = () => {
                 <div className="text-center">
                     <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                     <p className="text-slate-500 font-medium">
-                        {vi ? 'Đang tải tài nguyên hệ thống...' : 'Loading infrastructure assets...'}
+                        {vi ? uiCopy("Đang tải tài nguyên hệ thống...") : uiCopy("Loading infrastructure assets...")}
                     </p>
                 </div>
             </div>
@@ -162,7 +164,7 @@ const PublicMap: React.FC = () => {
     if (error)
         return (
             <div className="p-8 text-center text-red-500">
-                {vi ? 'Lỗi khi tải danh sách tài sản' : 'Could not load the asset list'}
+                {vi ? uiCopy("Lỗi khi tải danh sách tài sản") : uiCopy("Could not load the asset list")}
             </div>
         );
 
@@ -200,7 +202,7 @@ const PublicMap: React.FC = () => {
                                             {selectedAsset.feature_code}
                                         </span>
                                         <span className="text-xs text-slate-400">
-                                            ID:{" "}
+                                            {uiCopy("ID:")}{" "}
                                             {getAssetId(selectedAsset).slice(
                                                 -6
                                             )}
@@ -228,7 +230,7 @@ const PublicMap: React.FC = () => {
                                 <button
                                     onClick={handleCloseAssetInfoModal}
                                     className="p-1 hover:bg-slate-200 rounded transition-colors shrink-0"
-                                    title="Đóng"
+                                    title={uiCopy("Đóng")}
                                 >
                                     <X size={20} />
                                 </button>
@@ -240,7 +242,7 @@ const PublicMap: React.FC = () => {
                                     {/* Location */}
                                     <div>
                                         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                                            Vị trí
+                                            {uiCopy("Vị trí")}
                                         </h4>
                                         <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
                                             {selectedAsset.geometry.type ===
@@ -252,7 +254,7 @@ const PublicMap: React.FC = () => {
                                                 <div className="grid grid-cols-2 gap-4 text-sm">
                                                     <div>
                                                         <p className="text-slate-500 text-xs">
-                                                            Vĩ độ
+                                                            {uiCopy("Vĩ độ")}
                                                         </p>
                                                         <p className="font-mono font-medium">
                                                             {(
@@ -264,7 +266,7 @@ const PublicMap: React.FC = () => {
                                                     </div>
                                                     <div>
                                                         <p className="text-slate-500 text-xs">
-                                                            Kinh độ
+                                                            {uiCopy("Kinh độ")}
                                                         </p>
                                                         <p className="font-mono font-medium">
                                                             {(
@@ -278,7 +280,7 @@ const PublicMap: React.FC = () => {
                                             ) : (
                                                 <div className="text-sm">
                                                     <p className="text-slate-500 text-xs mb-1">
-                                                        Loại hình học
+                                                        {uiCopy("Loại hình học")}
                                                     </p>
                                                     <p className="font-mono font-medium mb-2">
                                                         {
@@ -287,14 +289,14 @@ const PublicMap: React.FC = () => {
                                                         }
                                                     </p>
                                                     <p className="text-slate-500 text-xs mb-1">
-                                                        Chi tiết
+                                                        {uiCopy("Chi tiết")}
                                                     </p>
                                                     <p className="font-mono font-medium">
                                                         {selectedAsset.geometry
                                                             .type ===
                                                         "LineString"
                                                             ? `${selectedAsset.geometry.coordinates.length} điểm`
-                                                            : "Hình học phức tạp"}
+                                                            : uiCopy("Hình học phức tạp")}
                                                     </p>
                                                 </div>
                                             )}
@@ -304,7 +306,7 @@ const PublicMap: React.FC = () => {
                                     {/* Maintenance History */}
                                     <div>
                                         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-                                            {vi ? 'Lịch sử bảo trì' : 'Maintenance history'}
+                                            {vi ? uiCopy("Lịch sử bảo trì") : uiCopy("Maintenance history")}
                                         </h4>
                                         <PublicMaintenanceSummary
                                             assetCode={String(selectedAsset.feature_code || getAssetId(selectedAsset))}
@@ -325,7 +327,7 @@ const PublicMap: React.FC = () => {
                                     className="flex flex-row items-center gap-2"
                                 >
                                     <MessageCircle size={16} />
-                                    {vi ? 'Thêm vào hội thoại' : 'Add to chat'}
+                                    {vi ? uiCopy("Thêm vào hội thoại") : uiCopy("Add to chat")}
                                 </Button>
                                 <Button
                                     variant="outline"
@@ -340,7 +342,7 @@ const PublicMap: React.FC = () => {
                                     className="flex flex-row items-center gap-2"
                                 >
                                     <ExternalLink size={16} />
-                                    {vi ? 'Xem chi tiết' : 'View details'}
+                                    {vi ? uiCopy("Xem chi tiết") : uiCopy("View details")}
                                 </Button>
                                 <Button
                                     className="flex flex-row items-center gap-2"
@@ -348,7 +350,7 @@ const PublicMap: React.FC = () => {
                                     onClick={() => setShowReportModal(true)}
                                 >
                                     <AlertTriangle size={16} />
-                                    Báo cáo
+                                    {uiCopy("Báo cáo")}
                                 </Button>
                             </div>
                         </div>
