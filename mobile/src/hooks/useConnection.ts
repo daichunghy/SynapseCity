@@ -12,11 +12,14 @@ export function useConnection() {
     let receivedEvent = false;
     let offline = false;
     const update = (network: Network.NetworkState) => {
-      if (network.isConnected === undefined && network.isInternetReachable === undefined) return;
-      const nextOffline = network.isConnected === false || network.isInternetReachable === false;
+      if (network.isConnected === undefined && network.type === undefined) return;
+      // Do not treat isInternetReachable === false as offline: Android frequently
+      // leaves NET_CAPABILITY_VALIDATED false behind VPNs, private DNS, or emulators
+      // while synapsecity.sbs is reachable, which would freeze React Query fetches.
+      const nextOffline = network.isConnected === false || network.type === Network.NetworkStateType.NONE;
       if (nextOffline !== offline) {
         offline = nextOffline;
-        setConnection({ offline, verifiedAfter: Date.now() });
+        setConnection({ offline, verifiedAfter: nextOffline ? Date.now() : 0 });
       }
       onlineManager.setOnline(!nextOffline);
     };

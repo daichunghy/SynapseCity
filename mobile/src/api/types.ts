@@ -44,6 +44,7 @@ export interface PublicAsset {
   qr_code?: string;
   public_url?: string;
   nfc_tag_id?: string | null;
+  maintenance?: MaintenanceSummary | null;
 }
 
 export interface MaintenanceSummary {

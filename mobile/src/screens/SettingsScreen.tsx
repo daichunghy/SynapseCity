@@ -37,7 +37,7 @@ export function SettingsScreen({
   navigate,
   onBack,
 }: SettingsScreenProps) {
-  const appVersion = Constants.expoConfig?.version ?? '0.1.1';
+  const appVersion = Constants.expoConfig?.version ?? '0.1.2';
 
   return (
     <Screen>

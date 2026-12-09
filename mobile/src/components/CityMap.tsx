@@ -87,15 +87,20 @@ function buildHtml(
   var origin = ${escapeJson(location)};
   var focusDataOnly = ${focusDataOnly ? 'true' : 'false'};
   var map = L.map('map', { zoomControl: false, attributionControl: true }).setView([origin.latitude, origin.longitude], 15);
+  var loaded = false;
+  function signalReady() {
+    if (!loaded && window.ReactNativeWebView) {
+      loaded = true;
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready' }));
+    }
+  }
+  map.whenReady(signalReady);
+  setTimeout(signalReady, 1500);
   var tiles = L.tileLayer(${escapeJson(mapConfig.tileUrl)}, {
     maxZoom: ${Number(mapConfig.maxZoom) || 20},
     attribution: ${escapeJson(mapConfig.attribution)}
   });
-  var loaded = false;
-  tiles.on('tileload', function () {
-    if (!loaded) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready' }));
-    loaded = true;
-  });
+  tiles.on('tileload', signalReady);
   tiles.addTo(map);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
@@ -285,7 +290,6 @@ export function CityMap({
         setSupportMultipleWindows={false}
         onMessage={handleMessage}
         onError={() => setFailed(true)}
-        onHttpError={() => setFailed(true)}
         style={styles.web}
         allowsInlineMediaPlayback
       />

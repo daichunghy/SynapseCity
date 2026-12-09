@@ -56,7 +56,8 @@ if (Platform.OS !== 'web') Notifications.setNotificationHandler({
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      networkMode: 'always',
+      retry: 2,
       staleTime: 30_000,
       refetchOnWindowFocus: 'always',
       refetchOnReconnect: 'always',
@@ -117,11 +118,10 @@ function AppShell() {
 
   useCityWidgetSync(
     locationState.location,
-    assetsQuery.data,
+    catalog.data,
     online,
   );
-  const incidents = !connection.offline && !incidentsQuery.isError && incidentsQuery.dataUpdatedAt >= connection.verifiedAfter
-    ? incidentsQuery.data : undefined;
+  const incidents = incidentsQuery.data;
   useCityNotifications(incidents, locationState.location, settings);
 
   const refreshAll = useCallback(() => {

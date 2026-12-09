@@ -36,6 +36,7 @@ export function AssetDetailScreen({ code, connection, location, navigate, onBack
   const assetQuery = cached.query;
   const maintenanceQuery = useMaintenanceSummary(code);
   const asset = cached.data;
+  const maintenance = asset?.maintenance ?? maintenanceQuery.data ?? null;
   const coords = asset ? assetCoordinates(asset) : null;
   const distance = coords
     ? distanceMeters({ latitude: location.latitude, longitude: location.longitude }, coords)
@@ -116,23 +117,23 @@ export function AssetDetailScreen({ code, connection, location, navigate, onBack
 
       <SectionHeader title="Bảo trì" icon="construct" />
       <Card>
-        {cached.stale || maintenanceQuery.isError ? (
-          <Text style={styles.muted}>Chưa xác minh được lịch sử bảo trì.</Text>
-        ) : maintenanceQuery.isLoading ? (
-          <Text style={styles.muted}>Đang tải lịch sử bảo trì…</Text>
-        ) : maintenanceQuery.data ? (
+        {maintenance ? (
           <>
             <View style={styles.maintenanceRow}>
-              <Text style={styles.maintenanceNumber}>{maintenanceQuery.data.work_order_count}</Text>
+              <Text style={styles.maintenanceNumber}>{maintenance.work_order_count}</Text>
               <Text style={styles.maintenanceLabel}>lệnh công việc</Text>
             </View>
             <Text style={styles.muted}>
-              Đã hoàn thành {maintenanceQuery.data.completed_count} · Lần cuối{' '}
-              {maintenanceQuery.data.last_completed_at
-                ? new Date(maintenanceQuery.data.last_completed_at).toLocaleDateString('vi-VN')
+              Đã hoàn thành {maintenance.completed_count} · Lần cuối{' '}
+              {maintenance.last_completed_at
+                ? new Date(maintenance.last_completed_at).toLocaleDateString('vi-VN')
                 : 'chưa có'}
             </Text>
           </>
+        ) : cached.stale || maintenanceQuery.isError ? (
+          <Text style={styles.muted}>Chưa xác minh được lịch sử bảo trì.</Text>
+        ) : maintenanceQuery.isLoading ? (
+          <Text style={styles.muted}>Đang tải lịch sử bảo trì…</Text>
         ) : (
           <Text style={styles.muted}>Chưa có dữ liệu bảo trì công khai cho tài sản này.</Text>
         )}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
-import { request } from './client';
+import { ApiError, request } from './client';
 import { getEntity, listEntities, toMaintenanceSummary, toPublicAsset, toPublicIncident } from './publicEntities';
 import type {
   CreateIncidentInput,
@@ -81,16 +81,29 @@ export const cityApi = {
       ...(options?.turnstileToken ? { 'CF-Turnstile-Response': options.turnstileToken } : {}),
     };
     const body = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes as ArrayBuffer);
-    const response = await fetch(`${API_BASE}/public/files`, {
-      method: 'POST',
-      headers,
-      // React Native fetch accepts Uint8Array as body.
-      body: body as unknown as BodyInit,
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}/public/files`, {
+        method: 'POST',
+        headers,
+        // React Native fetch accepts Uint8Array as body.
+        body: body as unknown as BodyInit,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new ApiError(0, 'timeout', 'Tải ảnh lên quá chậm. Vui lòng thử lại.');
+      }
+      throw new ApiError(0, 'network_error', 'Không tải được ảnh lên máy chủ SynapseCity.');
+    } finally {
+      clearTimeout(timeout);
+    }
     const parsed: unknown = await response.json().catch(() => null);
     if (!response.ok) {
       const record = (parsed || {}) as Record<string, unknown>;
-      throw new Error(String(record.detail || record.error || `http_${response.status}`));
+      throw new ApiError(response.status, String(record.code || record.error || `http_${response.status}`), typeof record.detail === 'string' ? record.detail : undefined);
     }
     const record = (parsed || {}) as Record<string, unknown>;
     const id = String(record.file_id || record.id || '');

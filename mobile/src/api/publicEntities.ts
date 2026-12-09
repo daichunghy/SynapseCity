@@ -40,6 +40,7 @@ export function toPublicAsset(entity: Entity): PublicAsset {
     qr_code: string(entity.qrCode) || undefined,
     public_url: string(entity.publicUrl) || undefined,
     nfc_tag_id: string(entity.nfcTagId) || undefined,
+    maintenance: toMaintenanceSummary(entity),
   };
 }
 
@@ -93,8 +94,9 @@ export async function listEntities(type: EntityType, limit: number, offset = 0) 
       if (count !== null && /^\d+$/.test(count)) total = Number(count);
     },
   });
-  if (!Array.isArray(rows) || rows.some((row) => row?.type !== type)) {
+  if (!Array.isArray(rows)) {
     throw new ApiError(502, 'invalid_public_response');
   }
-  return { rows: rows as Entity[], total };
+  const typed = rows.filter((row): row is Entity => Boolean(row && typeof row === 'object' && row.type === type));
+  return { rows: typed, total };
 }
