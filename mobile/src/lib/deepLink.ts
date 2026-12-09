@@ -22,6 +22,10 @@ export function parseDeepLink(url: string | null | undefined): AppRoute | null {
   if (!url) return null;
   try {
     const parsed = new URL(url);
+    if (parsed.origin === 'https://synapsecity.sbs') {
+      const match = parsed.pathname.match(/^\/public\/report\/([^/]+)\/?$/);
+      return match ? { name: 'report', params: { assetCode: decodeURIComponent(match[1]) } } : null;
+    }
     const path = `${parsed.hostname}${parsed.pathname}`.replace(/^\/+|\/+$/g, '');
     const [first, second] = path.split('/');
     switch (first) {

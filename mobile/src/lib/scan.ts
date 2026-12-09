@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
+import { parseDeepLink } from './deepLink';
 
 const URI_PREFIXES = [
   '',
@@ -104,12 +105,23 @@ export function parseAssetCode(raw: string | null | undefined): string | null {
   return null;
 }
 
-export function parseNfcRecords(records: Array<{ payload?: unknown; type?: unknown }> | undefined): string | null {
+export type ScanTarget = { code: string; destination: 'asset' | 'report' };
+
+export function parseScanTarget(raw: string): ScanTarget | null {
+  const report = parseDeepLink(raw.trim());
+  if (report?.name === 'report' && report.params?.assetCode) {
+    return { code: report.params.assetCode, destination: 'report' };
+  }
+  const code = parseAssetCode(raw);
+  return code ? { code, destination: 'asset' } : null;
+}
+
+export function parseNfcRecords(records: Array<{ payload?: unknown; type?: unknown }> | undefined): ScanTarget | null {
   if (!records) return null;
   for (const record of records) {
     const decoded = decodeNdefUriPayload(record.payload);
-    const code = parseAssetCode(decoded);
-    if (code) return code;
+    const target = decoded && parseScanTarget(decoded);
+    if (target) return target;
   }
   return null;
 }

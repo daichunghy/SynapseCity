@@ -304,6 +304,12 @@ export const vi = {
         kicker: "Dành cho người dân",
         title: "Báo sự cố hạ tầng",
         lead: "Thấy đèn hỏng, nắp cống mất hay đường hư? Gửi cho chúng tôi trong vài phút, không cần tài khoản.",
+        linkedAsset: "Tài sản được báo cáo",
+        assetLoading: "Đang tải thông tin tài sản…",
+        assetUnavailable: "Tài sản này hiện không khả dụng để báo cáo công khai.",
+        assetLoadError: "Không tải được thông tin tài sản.",
+        assetRetry: "Thử lại",
+        reportWithoutAsset: "Gửi báo cáo không gắn tài sản",
         whatTitle: "Sự cố gì?",
         categories: {
             malfunction: "Không hoạt động",

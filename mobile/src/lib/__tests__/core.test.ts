@@ -8,7 +8,7 @@ import {
   formatDistance,
   pointInDirection,
 } from '../geo';
-import { parseAssetCode, parseNfcRecords } from '../scan';
+import { parseAssetCode, parseNfcRecords, parseScanTarget } from '../scan';
 import { parseDeepLink } from '../deepLink';
 
 describe('geo', () => {
@@ -65,7 +65,16 @@ describe('scan payload parsing', () => {
   it('decodes an NFC URI record with the https prefix byte', () => {
     const text = 'synapsecity.sbs/asset/TRA-A65B10';
     const bytes = [0x04, ...Array.from(new TextEncoder().encode(text))];
-    expect(parseNfcRecords([{ payload: bytes }])).toBe('TRA-A65B10');
+    expect(parseNfcRecords([{ payload: bytes }])).toEqual({ code: 'TRA-A65B10', destination: 'asset' });
+  });
+
+  it('opens the linked report from public QR and NFC payloads', () => {
+    const text = 'synapsecity.sbs/public/report/TRA-A65B10';
+    const bytes = [0x04, ...Array.from(new TextEncoder().encode(text))];
+    const target = { code: 'TRA-A65B10', destination: 'report' };
+    expect(parseScanTarget(`https://${text}`)).toEqual(target);
+    expect(parseNfcRecords([{ payload: bytes }])).toEqual(target);
+    expect(parseScanTarget('https://example.com/public/report/TRA-A65B10')).toBeNull();
   });
 });
 

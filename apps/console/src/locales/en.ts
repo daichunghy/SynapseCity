@@ -306,6 +306,12 @@ export const en: Messages = {
         kicker: "For residents",
         title: "Report an infrastructure problem",
         lead: "Broken street light, missing drain cover, damaged road? Tell us in a few minutes, no account needed.",
+        linkedAsset: "Asset in this report",
+        assetLoading: "Loading the asset…",
+        assetUnavailable: "This asset is unavailable for public reporting.",
+        assetLoadError: "Could not load the asset.",
+        assetRetry: "Try again",
+        reportWithoutAsset: "Report without linking an asset",
         whatTitle: "What is wrong?",
         categories: {
             malfunction: "Not working",

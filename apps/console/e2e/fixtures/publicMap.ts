@@ -13,6 +13,7 @@ export const publishedAsset = {
   featureCode: 'tram_dien',
   featureType: 'infrastructure',
   status: 'active',
+  address: '42 Test Street',
   location: { type: 'Point', coordinates: [108.20623, 16.047079] },
 };
 
@@ -33,6 +34,15 @@ export function publicMapFixture(): Plugin {
             maxZoom: 20,
             provider: 'fixture',
           }));
+          return;
+        }
+
+        if (
+          decodeURIComponent(url.pathname) === `${entitiesPath}/${publishedAsset.id}` &&
+          url.searchParams.get('options') === 'keyValues'
+        ) {
+          response.setHeader('Content-Type', 'application/ld+json');
+          response.end(JSON.stringify(publishedAsset));
           return;
         }
 

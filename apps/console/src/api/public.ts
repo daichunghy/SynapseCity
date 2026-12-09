@@ -85,7 +85,7 @@ export function ngsiLdEntityToPublicAsset(entity: Record<string, unknown>): Publ
   const urnId = typeof entity.id === 'string' ? entity.id : '';
   const codeFromUrn = stripUrnPrefix(urnId, 'urn:ngsi-ld:CityAsset:');
   const assetCode = asString(entity.assetCode, asString(entity.asset_code, codeFromUrn));
-  const assetId = asString(entity.assetId, asString(entity.id, assetCode));
+  const assetId = asString(entity.assetId, assetCode);
   const rawGeom = unwrapNgsiValue(entity.location) ?? unwrapNgsiValue(entity.geometry);
   const geomObj =
     rawGeom && typeof rawGeom === 'object' && !Array.isArray(rawGeom)

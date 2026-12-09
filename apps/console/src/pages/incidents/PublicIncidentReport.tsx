@@ -22,7 +22,7 @@ import {
 } from "lucide-react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
-import { publicApi, type PublicIncidentDraft } from "../../api/public"
+import { publicApi, type PublicAssetInfo, type PublicIncidentDraft } from "../../api/public"
 import { fetchTileConfig } from "../../lib/tileConfig"
 import { uploadPublicFile } from "../../lib/files"
 import { Turnstile } from "../../components/Turnstile"
@@ -203,7 +203,7 @@ function LocationPickerMap({
   )
 }
 
-const PublicIncidentReport: React.FC = () => {
+const PublicIncidentReport: React.FC<{ asset?: PublicAssetInfo }> = ({ asset }) => {
   const navigate = useNavigate()
   const { m, lang } = useI18n()
   const vi = lang === 'vi'
@@ -213,9 +213,9 @@ const PublicIncidentReport: React.FC = () => {
   const [severity, setSeverity] = useState<IncidentSeverity>("medium")
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
-  const [address, setAddress] = useState("")
-  const [lat, setLat] = useState("")
-  const [lng, setLng] = useState("")
+  const [address, setAddress] = useState(asset?.location.address ?? "")
+  const [lat, setLat] = useState(asset?.location.coordinates?.latitude.toString() ?? "")
+  const [lng, setLng] = useState(asset?.location.coordinates?.longitude.toString() ?? "")
   const [showCoords, setShowCoords] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState("")
@@ -341,6 +341,7 @@ const PublicIncidentReport: React.FC = () => {
       description: description.trim(),
       category,
       severity,
+      ...(asset ? { asset_id: asset.id || asset.asset_code } : {}),
       location: {
         address: address.trim(),
         ...(hasCoords
@@ -400,6 +401,15 @@ const PublicIncidentReport: React.FC = () => {
       <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:px-8">
         {/* Report form */}
         <form onSubmit={handleSubmit} noValidate className={`${card} space-y-8 p-6 md:p-8`}>
+          {asset && (
+            <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/60 dark:text-amber-100">
+              <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <div className="min-w-0 wrap-break-word">
+                <p>{r.linkedAsset}</p>
+                <p className="font-semibold">{asset.name} · {asset.asset_code}</p>
+              </div>
+            </div>
+          )}
           <Section step={1} title={r.whatTitle}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {CATEGORIES.map(({ id, icon: Icon }) => {

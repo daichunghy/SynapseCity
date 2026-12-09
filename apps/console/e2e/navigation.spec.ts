@@ -4,6 +4,7 @@ import { describe, test, expect, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { navigateTo, signOut } from './helpers';
+import { publishedAsset } from './fixtures/publicMap';
 
 describe('Navigation Flow', () => {
   beforeEach(async () => {
@@ -53,6 +54,12 @@ describe('Navigation Flow', () => {
     expect(hrefs).toContain('/public/report');
     expect(hrefs).toContain('/map');
     expect(hrefs).toContain('/docs');
+  });
+
+  test('opens the report for the asset in the public link', async () => {
+    await navigateTo(`/public/report/${publishedAsset.assetCode}`);
+    expect(await screen.findByText(`${publishedAsset.name} · ${publishedAsset.assetCode}`)).toBeVisible();
+    expect(document.querySelector('#report-address')).toHaveValue(publishedAsset.address);
   });
 
 });

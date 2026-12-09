@@ -8,7 +8,7 @@ import NfcManager, { NfcTech } from 'react-native-nfc-manager';
 import { cityApi } from '../api/city';
 import type { PublicAsset } from '../api/types';
 import { errorMessage } from '../api/client';
-import { parseAssetCode, parseNfcRecords } from '../lib/scan';
+import { parseNfcRecords, parseScanTarget, type ScanTarget } from '../lib/scan';
 import { colors } from '../lib/format';
 import type { AppRoute } from '../lib/deepLink';
 import { Card, Chip, ErrorNotice, PrimaryButton, Screen, SectionHeader, TextField } from '../components/ui';
@@ -41,13 +41,13 @@ export function ScanScreen({ navigate, onBack }: ScanScreenProps) {
   }, []);
 
   const resolve = useCallback(
-    async (raw: string) => {
+    async (target: ScanTarget | null) => {
       if (lock.current) return;
-      const code = parseAssetCode(raw);
-      if (!code) {
+      if (!target) {
         setError('Mã quét được không phải tài sản SynapseCity hợp lệ.');
         return;
       }
+      const { code, destination } = target;
       lock.current = true;
       setBusy(true);
       setError(null);
@@ -55,7 +55,9 @@ export function ScanScreen({ navigate, onBack }: ScanScreenProps) {
       try {
         const asset: PublicAsset = await cityApi.getPublicAsset(code);
         if (!mounted.current) return;
-        navigate({ name: 'asset', params: { code: asset.asset_code } });
+        navigate(destination === 'report'
+          ? { name: 'report', params: { assetCode: asset.asset_code } }
+          : { name: 'asset', params: { code: asset.asset_code } });
         setTimeout(() => {
           lock.current = false;
           setBusy(false);
@@ -74,7 +76,7 @@ export function ScanScreen({ navigate, onBack }: ScanScreenProps) {
 
   const onBarcode = useCallback(
     (result: { data?: string }) => {
-      if (result.data) resolve(result.data).catch(() => undefined);
+      if (result.data) resolve(parseScanTarget(result.data)).catch(() => undefined);
     },
     [resolve],
   );
@@ -98,9 +100,9 @@ export function ScanScreen({ navigate, onBack }: ScanScreenProps) {
       NfcManager.requestTechnology(NfcTech.Ndef)
         .then(async () => {
           const tag = await NfcManager.getTag();
-          const code = parseNfcRecords(tag?.ndefMessage);
-          if (code) {
-            await resolve(code);
+          const target = parseNfcRecords(tag?.ndefMessage);
+          if (target) {
+            await resolve(target);
           } else {
             setError('Đã chạm thẻ nhưng thẻ không chứa mã tài sản SynapseCity.');
           }
@@ -146,7 +148,7 @@ export function ScanScreen({ navigate, onBack }: ScanScreenProps) {
       <PageHeader
         eyebrow="NHẬN DIỆN"
         title="Quét QR / NFC"
-        subtitle="Quét mã trên tài sản hoặc chạm thẻ NFC để mở hồ sơ công khai."
+        subtitle="Quét mã hoặc chạm thẻ NFC để mở hồ sơ tài sản hoặc form báo sự cố."
         onBack={onBack}
       />
 
@@ -247,7 +249,7 @@ export function ScanScreen({ navigate, onBack }: ScanScreenProps) {
           icon="search"
           loading={busy}
           disabled={!manualCode.trim()}
-          onPress={() => resolve(manualCode).catch(() => undefined)}
+          onPress={() => resolve(parseScanTarget(manualCode)).catch(() => undefined)}
         />
       </Card>
 
