@@ -17,10 +17,11 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 async function androidTool(name) {
   const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
-  if (!sdk) return name;
+  const bin = process.platform === 'win32' ? (name === 'apksigner' ? 'apksigner.bat' : `${name}.exe`) : name;
+  if (!sdk) return bin;
   const root = join(sdk, 'build-tools');
   const versions = (await readdir(root)).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
-  return join(root, versions[0], name);
+  return join(root, versions[0], bin);
 }
 
 async function verifyRelease() {
@@ -37,7 +38,11 @@ async function verifyRelease() {
     execFileSync('curl', ['--fail', '--silent', '--show-error', '--location', '--proto', '=https',
       '--proto-redir', '=https', '--max-time', '90', '--max-filesize', '209715200', '--output', apk, url.href]);
     if (sha256(await readFile(apk)) !== release.sha256) throw new Error('APK checksum mismatch');
-    const signer = execFileSync(await androidTool('apksigner'), ['verify', '--print-certs', apk], { encoding: 'utf8' });
+    const apksignerPath = await androidTool('apksigner');
+    const signer = execFileSync(apksignerPath, ['verify', '--print-certs', apk], {
+      encoding: 'utf8',
+      shell: process.platform === 'win32',
+    });
     const fingerprints = [...signer.matchAll(/certificate SHA-256 digest: ([a-f0-9]{64})/g)];
     if (/Android Debug/i.test(signer) || !fingerprints.length ||
         !fingerprints.every(([, fingerprint]) => fingerprint === release.certificateSha256)) {
@@ -80,7 +85,7 @@ await writeFile(join(preview, 'register-sw.js'),
   'if ("serviceWorker" in navigator) navigator.serviceWorker.register("/mobile-preview/sw.js").catch(console.warn);\n');
 const paths = (await readdir(preview, { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile() && entry.name !== 'sw.js')
-  .map((entry) => join(entry.parentPath, entry.name).slice(preview.length).split('/').map(encodeURIComponent).join('/'))
+  .map((entry) => join(entry.parentPath, entry.name).slice(preview.length).replaceAll('\\', '/').split('/').map(encodeURIComponent).join('/'))
   .sort();
 const contentHash = createHash('sha256');
 for (const path of paths) contentHash.update(await readFile(preview + decodeURIComponent(path)));

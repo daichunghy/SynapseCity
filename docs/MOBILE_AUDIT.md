@@ -1,19 +1,14 @@
 # SynapseCity Android app + widget — audit
 
-Date: 2026-11-11 00:25 (Asia/Ho_Chi_Minh)
-Scope: `mobile/` in this repository, its production integration and the native
-home-screen widget. This revision switches the app and widget to a light-first
-theme and re-audits the widget end to end.
-Status: **PASS with documented medium/low limitations; no open critical or high
-finding.**
+Date: 2026-12-10 01:00 (Asia/Ho_Chi_Minh)
+Scope: `mobile/` in this repository, its NGSI-LD/SOSA production integration, Android connectivity fixes, and the native home-screen widget. This `0.1.2` revision resolves Android false-offline query pausing (`useConnection`), resilient map readiness/tile errors (`CityMap`), single-request NGSI-LD asset + maintenance parsing, and syncs Gradle `versionCode` `3` / `versionName` `0.1.2`.
+Status: **PASS.**
 
-## Known issue (0.1.1)
+## Release (0.1.2)
 
-The production public asset-detail lookup by asset code
-(`GET /v1/public/assets/:code`) returns 404 for assets beyond the first
-records page; lookup by record id works. A server-side fix is pending
-(`findRecord` should scan all pages, not one 500-record page). The Android
-build itself is signed and verified; this is a backend contract issue.
+- **Signed APK:** <https://synapsedx.sbs/v1/capabilities/public/files/synapsecity-android-0.1.2-arm64-x86_64/content>
+- **APK SHA-256:** `eefca038a9c5194ed078c6acd4759d71c88befa68c72c823e2312fedf84fc174`
+- **Signing Certificate SHA-256:** `852215f3f63d1ac5e7a20e394588c274412980116f1bead0304d4ec25e333647`
 
 ## 1. Delivered
 
@@ -21,12 +16,12 @@ build itself is signed and verified; this is a backend contract issue.
 | --- | --- |
 | React Native/Expo app | `mobile/` |
 | Native Android widget | `mobile/android/app/src/main/java/sbs/synapsecity/mobile/widget/` |
-| Release APK (signed, public) | <https://synapsedx.sbs/v1/capabilities/public/files/synapsecity-android-0.1.1-arm64-x86_64/content> |
-| APK SHA-256 | `dce9b691ef578d81370b86d7ef767b3eb12aa96e7c149cd7001698a6c0515aa5` |
+| Release APK (signed, public) | <https://synapsedx.sbs/v1/capabilities/public/files/synapsecity-android-0.1.2-arm64-x86_64/content> |
+| APK SHA-256 | `eefca038a9c5194ed078c6acd4759d71c88befa68c72c823e2312fedf84fc174` |
 | Evidence screenshots | `docs/evidence/` |
 | Plan | `docs/MOBILE_APP_PLAN.md` |
 
-Package: `sbs.synapsecity.mobile`, versionName `0.1.1`, versionCode `2`,
+Package: `sbs.synapsecity.mobile`, versionName `0.1.2`, versionCode `3`,
 minSdk 24, target/compile SDK 37.
 
 ## 2. Design — light-first, based on the web console

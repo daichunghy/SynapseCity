@@ -334,8 +334,8 @@ CITY_DEMO_TOKEN=<token> npm run demo:reset
 
 ### Android Client & Home-Screen Widget
 
-- **Signed APK:** <https://synapsedx.sbs/v1/capabilities/public/files/synapsecity-android-0.1.1-arm64-x86_64/content>
-- **GitHub Release:** [`mobile-v0.1.1`](https://github.com/vku-open-source-2026/SynapseCity/releases/tag/mobile-v0.1.1) (`SHA-256: dce9b691ef578d81370b86d7ef767b3eb12aa96e7c149cd7001698a6c0515aa5`)
+- **Signed APK:** <https://synapsedx.sbs/v1/capabilities/public/files/synapsecity-android-0.1.2-arm64-x86_64/content>
+- **GitHub Release:** [`mobile-v0.1.2`](https://github.com/vku-open-source-2026/SynapseCity/releases/tag/mobile-v0.1.2) (`SHA-256: eefca038a9c5194ed078c6acd4759d71c88befa68c72c823e2312fedf84fc174`)
 
 Build and verify from source ([mobile/README.md](mobile/README.md)):
 
