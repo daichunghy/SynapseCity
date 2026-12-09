@@ -12,6 +12,8 @@
   <a href="https://github.com/vku-open-source-2026/SynapseCity/actions/workflows/release.yml"><img src="https://github.com/vku-open-source-2026/SynapseCity/actions/workflows/release.yml/badge.svg" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
   <a href="https://opendatacommons.org/licenses/pddl/1-0/"><img src="https://img.shields.io/badge/data-PDDL--1.0-brightgreen" alt="Data License"></a>
+  <a href="https://synapsecity.sbs/docs"><img src="https://img.shields.io/badge/ETSI-NGSI--LD%20v1.9-0EA5E9" alt="ETSI NGSI-LD v1.9"></a>
+  <a href="https://synapsecity.sbs/v1/public/ngsi-ld/v1/sosa-context.jsonld"><img src="https://img.shields.io/badge/W3C-SOSA%20%2F%20SSN-14B8A6" alt="W3C SOSA / SSN"></a>
 </p>
 
 <p align="center">
@@ -62,7 +64,7 @@ Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4) · Poster: [sy
   <img src="docs/screenshots/architecture-light.png" width="100%" alt="SynapseCity Tier-3 Urban Infrastructure Architecture">
 </p>
 
-> **Isolated VPC & Product Boundary:** SynapseCity runs with zero direct database access—publishing `:8085` via Tier-1 **SynapseDNS & Synapse Tunnel** (`synapseone tunnel run`) while routing all `@synapsedx/capabilities` SDK calls to **SynapseDX (Tier 2)** (over HTTPS tunnel in isolated VPCs, or direct HTTP in local Docker). SynapseCity owns physical urban infrastructure only; emergency operations live in its sibling product, [SynapseCitySOS](https://github.com/vku-open-source-2026/SynapseCitySOS) ([PRODUCT_BOUNDARY.md](PRODUCT_BOUNDARY.md)).
+> **Isolated VPC & Product Boundary:** SynapseCity runs with zero direct database access—publishing `:8085` via Tier-1 **Synapse Tunnel** (`synapseone tunnel run`) while routing all `@synapsedx/capabilities` SDK calls to **SynapseDX (Tier 2)** (over HTTPS tunnel in isolated VPCs, or direct HTTP in local Docker). SynapseCity owns physical urban infrastructure only; emergency operations live in its sibling product, [SynapseCitySOS](https://github.com/vku-open-source-2026/SynapseCitySOS) ([PRODUCT_BOUNDARY.md](PRODUCT_BOUNDARY.md)).
 
 ```mermaid
 erDiagram
@@ -122,19 +124,59 @@ erDiagram
     }
 ```
 
+## Open Data Standards (ETSI NGSI-LD & W3C SOSA)
+
+All public read endpoints in SynapseCity expose linked context data using [**ETSI NGSI-LD v1.9**](https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.9.jsonld) combined with the [**W3C SOSA/SSN**](https://www.w3.org/TR/vocab-ssn/) vocabulary for urban IoT telemetry under **PDDL-1.0** ([Interactive NGSI-LD Explorer](https://synapsecity.sbs/docs)):
+
+| Standard | Entity / Context | URN Pattern | Key Attributes & Relationships |
+| :--- | :--- | :--- | :--- |
+| **ETSI NGSI-LD v1.9** | `CityAsset` | `urn:ngsi-ld:CityAsset:<assetCode>` | `assetCode`, `category`, `featureCode`, `location` (`GeoProperty`), `status`, `maintenanceSummary` |
+| **ETSI NGSI-LD v1.9** | `CityIncident` | `urn:ngsi-ld:CityIncident:<incidentCode>` | `incidentCode`, `category`, `severity`, `status`, `location` (`GeoProperty`), PII-stripped public feed |
+| **W3C SOSA / SSN** | `sosa:Sensor` | `urn:ngsi-ld:Sensor:<sensorCode>` | `sosa:observes`, `sosa:isHostedBy` (`Relationship` → `CityAsset`), `latestReading`, `@context` → [`sosa-context.jsonld`](https://synapsecity.sbs/v1/public/ngsi-ld/v1/sosa-context.jsonld) |
+| **W3C SOSA / SSN** | `sosa:Observation` | `urn:ngsi-ld:Observation:<sensorCode>:latest` | `sosa:madeBySensor`, `sosa:hasFeatureOfInterest`, `sosa:observedProperty`, `sosa:hasSimpleResult` (QUDT `unitCode`), `sosa:resultTime` |
+
+<details>
+<summary>Inspect live <code>sosa:Observation</code> JSON-LD payload returned by production</summary>
+
+```json
+{
+  "@context": [
+    "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.9.jsonld",
+    "https://synapsecity.sbs/v1/public/ngsi-ld/v1/sosa-context.jsonld"
+  ],
+  "id": "urn:ngsi-ld:Observation:cong-nc-001-wl:latest",
+  "type": "sosa:Observation",
+  "sosa:madeBySensor": { "type": "Relationship", "object": "urn:ngsi-ld:Sensor:cong-nc-001-wl" },
+  "sosa:hasFeatureOfInterest": { "type": "Relationship", "object": "urn:ngsi-ld:CityAsset:cong-nc-001" },
+  "sosa:observedProperty": { "type": "Property", "value": "water_level" },
+  "sosa:hasSimpleResult": { "type": "Property", "value": 135.72, "unitCode": "cm", "observedAt": "2026-11-24T14:18:39Z" },
+  "sosa:resultTime": { "type": "Property", "value": { "@type": "DateTime", "@value": "2026-11-24T14:18:39Z" } },
+  "location": { "type": "GeoProperty", "value": { "type": "Point", "coordinates": [108.1495, 16.0678] } }
+}
+```
+
+</details>
+
 ## Quickstart
 
 ### 1. Query the Live Open API (Zero Setup)
 
-Published city infrastructure datasets are available anonymously under **PDDL-1.0**:
+Published city infrastructure, incidents, and W3C SOSA IoT sensor datasets are available anonymously as **ETSI NGSI-LD** (`application/ld+json`) under **PDDL-1.0**:
 
 ```bash
-# List published infrastructure assets
-curl -s "https://synapsecity.sbs/v1/public/assets?limit=2"
+# List published CityAsset entities in compact keyValues format
+curl -sH "Accept: application/ld+json" \
+  "https://synapsecity.sbs/v1/public/ngsi-ld/v1/entities?type=CityAsset&limit=2&options=keyValues"
 
-# Inspect a single asset and its maintenance summary
-curl -s "https://synapsecity.sbs/v1/public/assets/DN-LIGHT-0001"
-curl -s "https://synapsecity.sbs/v1/public/assets/DN-LIGHT-0001/maintenance-summary"
+# Fetch a single asset entity by NGSI-LD URN
+curl -sH "Accept: application/ld+json" \
+  "https://synapsecity.sbs/v1/public/ngsi-ld/v1/entities/urn:ngsi-ld:CityAsset:TRA-A65B10?options=keyValues"
+
+# Query public W3C SOSA sensors and latest sensor observations
+curl -sH "Accept: application/ld+json" \
+  "https://synapsecity.sbs/v1/public/ngsi-ld/v1/entities?type=sosa:Sensor&limit=2"
+curl -sH "Accept: application/ld+json" \
+  "https://synapsecity.sbs/v1/public/ngsi-ld/v1/entities?type=sosa:Observation&limit=1"
 ```
 
 ### 2. Self-Host with Docker Compose (Recommended)
@@ -200,16 +242,17 @@ npm run dev --workspace=@synapsecity/console
 
 ## Usage
 
-### Public Open Data Endpoints
+### Public Open Data Endpoints (NGSI-LD v1 & Citizen Reporting)
 
-| Method & Path | Description |
-| :--- | :--- |
-| `GET /v1/public/assets` | List published assets (`id`, `asset_code`, `category`, `status`, `location`). |
-| `GET /v1/public/assets/:code` | Fetch asset details by record ID or human-readable `asset_code`. |
-| `GET /v1/public/assets/:code/qr-code` | Retrieve QR payload for on-site physical asset labels. |
-| `GET /v1/public/assets/:code/maintenance-summary` | Read aggregate maintenance counts and latest completed work type. |
-| `GET /v1/public/incidents` | List sanitized public infrastructure incident reports. |
-| `POST /v1/public/incidents` | File a new citizen report (returns a one-time `edit_token` for photo uploads). |
+| Method & Path | Standard | Description |
+| :--- | :---: | :--- |
+| `GET /v1/public/ngsi-ld/v1/entities?type=CityAsset` | NGSI-LD | Query urban infrastructure assets (`options=keyValues` & spatial `georel` supported). |
+| `GET /v1/public/ngsi-ld/v1/entities?type=CityIncident` | NGSI-LD | Query sanitized public infrastructure incident reports. |
+| `GET /v1/public/ngsi-ld/v1/entities?type=sosa:Sensor` | NGSI-LD + SOSA | List public urban IoT sensors (`sosa:Sensor`) linked to city assets. |
+| `GET /v1/public/ngsi-ld/v1/entities?type=sosa:Observation` | NGSI-LD + SOSA | Read latest timestamped sensor measurements (`sosa:Observation`, QUDT `unitCode`). |
+| `GET /v1/public/ngsi-ld/v1/entities/:urn` | NGSI-LD | Fetch any single entity by URN (e.g., `urn:ngsi-ld:CityAsset:TRA-A65B10`). |
+| `GET /v1/public/ngsi-ld/v1/sosa-context.jsonld` | JSON-LD | Machine-readable `@context` mapping `sosa:` and `qudt:` terms. |
+| `POST /v1/public/incidents` | REST JSON | Submit an anonymous citizen incident report (returns a one-time `edit_token`). |
 
 File a citizen incident report from the command line:
 
