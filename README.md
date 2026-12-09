@@ -124,6 +124,19 @@ erDiagram
     }
 ```
 
+### Data Standards and Schema Constraints
+
+| Standard | What it defines | Role in this repository |
+| --- | --- | --- |
+| [CAP](https://docs.oasis-open.org/emergency/cap/v1.2/CAP-v1.2-os.html) | OASIS Common Alerting Protocol, a message format for exchanging emergency alerts. | Reference only. Emergency feeds belong to SynapseCitySOS. [Product boundary](PRODUCT_BOUNDARY.md#not-owned) |
+| [NGSI-LD](https://www.etsi.org/deliver/etsi_gs/CIM/001_099/009/01.09.01_60/gs_CIM009v010901p.pdf) | ETSI context information model and API for entities, properties, and relationships. | The City service maps SynapseDX records to `CityAsset`, `CityIncident`, sensor, and observation entities in its read-only `/v1/public/ngsi-ld/v1` API. [Entity handler](apps/city-service/src/routes.rs#L7227) |
+| [SOSA](https://www.w3.org/TR/vocab-ssn/) | W3C Sensor, Observation, Sample, and Actuator vocabulary. | The City service maps devices to `sosa:Sensor` and readings to `sosa:Observation` using `sosa:madeBySensor` and `sosa:hasSimpleResult`. Its JSON-LD context binds `sosa` to `http://www.w3.org/ns/sosa/`. [Context](apps/city-service/src/routes.rs#L7451) · [API test](apps/city-service/src/routes.rs#L8935) |
+| [GeoJSON](https://www.rfc-editor.org/rfc/rfc7946.html) | RFC 7946 format for geographic geometries and features. Positions put longitude before latitude. | The City service exposes asset geometry as the NGSI-LD `location` attribute, including GeoJSON `Point` values built from asset coordinates. [Asset mapping](apps/city-service/src/routes.rs#L7129) |
+
+A **standard** defines shared interoperability rules. A **schema** defines a record’s fields, types, and required values. A **constraint** is a rule enforced by the system.
+
+The City public API exposes sensors and their observations only for sensor IDs on the project’s `PUBLIC_IOT_SENSORS` allowlist. [Public telemetry filter](apps/city-service/src/routes.rs#L4929)
+
 ## Open Data Standards (ETSI NGSI-LD & W3C SOSA)
 
 All public read endpoints in SynapseCity expose linked context data using [**ETSI NGSI-LD v1.9**](https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context-v1.9.jsonld) combined with the [**W3C SOSA/SSN**](https://www.w3.org/TR/vocab-ssn/) vocabulary for urban IoT telemetry under **PDDL-1.0** ([Interactive NGSI-LD Explorer](https://synapsecity.sbs/docs)):
