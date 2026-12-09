@@ -64,6 +64,64 @@ Full-quality video: [synapsecity.mp4](docs/demos/synapsecity.mp4) · Poster: [sy
 
 > **Isolated VPC & Product Boundary:** SynapseCity runs with zero direct database access—publishing `:8085` via Tier-1 **SynapseDNS & Synapse Tunnel** (`synapseone tunnel run`) while routing all `@synapsedx/capabilities` SDK calls to **SynapseDX (Tier 2)** (over HTTPS tunnel in isolated VPCs, or direct HTTP in local Docker). SynapseCity owns physical urban infrastructure only; emergency operations live in its sibling product, [SynapseCitySOS](https://github.com/vku-open-source-2026/SynapseCitySOS) ([PRODUCT_BOUNDARY.md](PRODUCT_BOUNDARY.md)).
 
+```mermaid
+erDiagram
+    city-assets |o..o{ city-incidents : "asset_id"
+    city-incidents ||..o| city-incident-internal : "incident_id"
+    city-assets |o..o{ city-maintenance : "asset_id"
+    city-assets |o..o{ city-iot-sensors : "asset_id"
+    city-iot-sensors |o..o{ city-iot-readings : "sensor_id"
+    city-assets |o..o{ city-alerts : "asset_id"
+    city-alerts |o..o{ city-maintenance : "source_alert_id"
+    city-assets |o..o{ city-reports : "asset_id"
+    city-assets {
+        string id
+        string asset_code
+        object geometry
+    }
+    city-incidents {
+        string id
+        string asset_id
+        string incident_number
+        string status
+        boolean public_visible
+    }
+    city-incident-internal {
+        string id "internal- plus incident ID"
+        string incident_id
+        string internal_notes
+    }
+    city-maintenance {
+        string id
+        string asset_id
+        string source_alert_id
+        string status
+    }
+    city-iot-sensors {
+        string id
+        string asset_id
+        string sensor_type
+    }
+    city-iot-readings {
+        string id
+        string sensor_id
+        number value
+        string timestamp
+    }
+    city-alerts {
+        string id
+        string asset_id
+        string severity
+        string status
+    }
+    city-reports {
+        string id
+        string asset_id
+        string report_type
+        string format
+    }
+```
+
 ## Quickstart
 
 ### 1. Query the Live Open API (Zero Setup)
