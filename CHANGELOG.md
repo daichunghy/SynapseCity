@@ -70,6 +70,11 @@ Keep a Changelog format and version tags use Semantic Versioning.
   it keeps the existing City boundary, auth gate, console proxy, CORS,
   correlation-ID and binary-body behavior.
 
+### Fixed
+- The public contribution map distinguishes failed loads from empty results,
+  supports retry without reloading the page, and keeps the last loaded features
+  if a refresh fails.
+
 ## [0.3.0] - 2026-11-10
 
 ### Added

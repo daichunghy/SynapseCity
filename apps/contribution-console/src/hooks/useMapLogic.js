@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 VKU.VIC
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import apiClient from '../services/apiClient';
+import { createMapFeatureLoader } from '../services/mapFeatureLoader.js';
 import { MAP_CENTER as DEFAULT_CENTER, MAP_ZOOM as DEFAULT_ZOOM, INFRASTRUCTURE_TYPES } from '../constants';
 
-export function useMapLogic() {
+const loadAdminFeatures = async (signal) => {
+    const response = await apiClient.get('/api/features', { signal });
+    return response.data;
+};
+
+export function useMapLogic(loadFeatures = loadAdminFeatures) {
     const [features, setFeatures] = useState([]);
+    const [featureLoad, setFeatureLoad] = useState({ phase: 'loading', denied: false, hasSnapshot: false });
     const [pendingFeatures, setPendingFeatures] = useState([]);
     const [currentZoom, setCurrentZoom] = useState(DEFAULT_ZOOM);
     const [mapCenter, setMapCenter] = useState(DEFAULT_CENTER);
@@ -18,19 +25,20 @@ export function useMapLogic() {
     const [showExportModal, setShowExportModal] = useState(false);
     const [selectedExportTypes, setSelectedExportTypes] = useState([]);
 
-    const fetchFeatures = useCallback(async () => {
-        try {
-            const response = await apiClient.get('/api/features');
-            // Backend returns FeatureCollection, extract features array
-            setFeatures(response.data.features || []);
-        } catch (error) {
-            console.error("Error fetching features:", error);
-        }
-    }, []);
+    const featureLoader = useMemo(() => createMapFeatureLoader(loadFeatures, (event) => {
+        if (event.phase === 'ready') setFeatures(event.features);
+        setFeatureLoad((previous) => ({
+            phase: event.phase,
+            denied: event.denied === true,
+            hasSnapshot: previous.hasSnapshot || event.phase === 'ready',
+        }));
+    }), [loadFeatures]);
+    const fetchFeatures = featureLoader.refresh;
 
     useEffect(() => {
         fetchFeatures();
-    }, [fetchFeatures]);
+        return featureLoader.cancel;
+    }, [featureLoader, fetchFeatures]);
 
     const addPendingFeature = (feature) => {
         setPendingFeatures(prev => [...prev, feature]);
@@ -128,6 +136,7 @@ export function useMapLogic() {
 
     return {
         features,
+        featureLoad,
         setFeatures,
         pendingFeatures,
         setPendingFeatures,

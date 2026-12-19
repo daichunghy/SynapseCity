@@ -6,6 +6,7 @@ import { useMapLogic } from '../hooks/useMapLogic';
 import { SidebarControls } from '../components/UI/SidebarControls';
 import { MapView } from '../components/Map/MapView';
 import { API_URL } from '../config';
+import { readPublicFeatureCollection } from '../services/mapFeatureLoader.js';
 import { SiteHeader } from '../components/UI/SiteHeader';
 import { UnitSelect, UnitLogo } from '../components/UI/UnitSelect';
 import { UNIT_OPTIONS, normalizeUnitForSubmit } from '../constants/units';
@@ -49,8 +50,12 @@ function resolveUnit(form) {
     return normalizeUnitForSubmit(form.unit, form.customUnit);
 }
 
+const loadPublicFeatures = (signal) => readPublicFeatureCollection(`${API_URL}/api/features`, signal);
+
 export function ContributorView() {
-    const logic = useMapLogic();
+    const logic = useMapLogic(loadPublicFeatures);
+    const { phase, denied, hasSnapshot } = logic.featureLoad;
+    const featuresLoading = phase === 'loading';
     const [showContribModal, setShowContribModal] = useState(false);
     const [showIdentityModal, setShowIdentityModal] = useState(false);
     const [savedIdentity, setSavedIdentity] = useState(readSavedIdentity);
@@ -171,6 +176,33 @@ export function ContributorView() {
             <SiteHeader />
             <div className="app-container">
             <div className="sidebar left-sidebar">
+                <section className="section" aria-labelledby="public-map-data-heading">
+                    <h3 id="public-map-data-heading">Dữ liệu trên bản đồ</h3>
+                    {phase === 'error' ? (
+                        <p role="alert">
+                            {denied
+                                ? 'Không có quyền tải dữ liệu bản đồ công khai.'
+                                : 'Không tải được dữ liệu bản đồ.'}
+                            {hasSnapshot && ' Đang giữ dữ liệu đã tải trước đó; có thể chưa cập nhật.'}
+                        </p>
+                    ) : (
+                        <p role="status">
+                            {featuresLoading
+                                ? 'Đang tải dữ liệu bản đồ…'
+                                : logic.features.length === 0
+                                    ? 'Chưa có dữ liệu công khai.'
+                                    : `Đã tải ${logic.features.length} đối tượng công khai.`}
+                        </p>
+                    )}
+                    <button
+                        type="button"
+                        className="type-btn"
+                        aria-disabled={featuresLoading}
+                        onClick={() => { if (!featuresLoading) logic.fetchFeatures(); }}
+                    >
+                        {phase === 'error' ? 'Thử lại' : 'Làm mới dữ liệu'}
+                    </button>
+                </section>
                 <SidebarControls logic={logic}>
                     <button onClick={openContribution} className="save-btn">
                         Đóng góp dữ liệu
