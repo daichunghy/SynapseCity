@@ -20,6 +20,7 @@ import type { Asset as ApiAsset } from "../api";
 import { publicApi } from "../api/public";
 import Header from "../components/Header";
 import { useI18n } from "../lib/i18n-context";
+import { canPreviewPublicAsset, publicAssetCoordinates } from "../lib/public-asset-preview";
 import PublicMaintenanceSummary from "../components/PublicMaintenanceSummary";
 import MapComponent from "../components/Map";
 import ReportModal from "../components/ReportModal";
@@ -47,7 +48,7 @@ const AssetDetailPage: React.FC = () => {
             const publicAsset = await publicApi.getPublicAsset(id);
             const coordinates = publicAsset.location?.coordinates;
             return {
-                id: publicAsset.id || id,
+                id: publicAsset.id || publicAsset.asset_code || id,
                 asset_code: publicAsset.asset_code,
                 name: publicAsset.name,
                 feature_type: publicAsset.feature_type,
@@ -157,23 +158,8 @@ const AssetDetailPage: React.FC = () => {
         }
     )?.coordinates;
 
-    const coordinates =
-        asset.geometry?.coordinates &&
-        Array.isArray(asset.geometry.coordinates) &&
-        asset.geometry.coordinates.length >= 2 &&
-        typeof asset.geometry.coordinates[0] === "number" &&
-        typeof asset.geometry.coordinates[1] === "number"
-            ? {
-                  lng: asset.geometry.coordinates[0],
-                  lat: asset.geometry.coordinates[1],
-              }
-                        : typeof locationCoordinates?.longitude === "number" &&
-                            typeof locationCoordinates?.latitude === "number"
-            ? {
-                                    lng: locationCoordinates.longitude,
-                                    lat: locationCoordinates.latitude,
-              }
-            : null;
+    const coordinates = publicAssetCoordinates(asset.geometry, locationCoordinates);
+    const canShowMap = canPreviewPublicAsset(asset.geometry, coordinates);
 
     return (
         <div className="flex flex-col min-h-screen bg-slate-50">
@@ -257,7 +243,7 @@ const AssetDetailPage: React.FC = () => {
                                     </a>
                                 )}
                             </div>
-                            {coordinates && (
+                            {canShowMap && (
                                 <Button
                                     onClick={() => setShowMap(!showMap)}
                                     variant="outline"
@@ -338,7 +324,7 @@ const AssetDetailPage: React.FC = () => {
                     </div>
 
                     {/* Map View */}
-                    {showMap && coordinates && (
+                    {showMap && canShowMap && (
                         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 h-96">
                             <MapComponent
                                 assets={[asset]}
@@ -621,7 +607,7 @@ const AssetDetailPage: React.FC = () => {
                                     Quick Actions
                                 </h3>
                                 <div className="flex flex-col gap-2">
-                                    <Link to="/map" search={{ assetId: id }}>
+                                    <Link to="/map" search={{ assetId: asset.id }}>
                                         <Button
                                             className="w-full"
                                             variant="default"

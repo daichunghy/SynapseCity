@@ -70,6 +70,10 @@ Keep a Changelog format and version tags use Semantic Versioning.
   it keeps the existing City boundary, auth gate, console proxy, CORS,
   correlation-ID and binary-body behavior.
 
+### Fixed
+- Public asset details show a map preview for valid line geometry even without
+  a separate point, and use the public asset identifier for map links from QR pages.
+
 ## [0.3.0] - 2026-11-10
 
 ### Added
