@@ -685,3 +685,74 @@ test('cron spam-triage workflow uses Synapse Decision Engine and keeps incident 
     assert.equal(approvePatch.body.data.ai_verification_status, 'suggested_approve');
     assert.equal(approvePatch.body.data.ai_suggested_action, 'approve');
 });
+
+test('maintenance UI-to-workflow contract keeps submitted cost and notes', async (t) => {
+    const now = '2026-12-15T09:30:00.000Z';
+    const bundles = ['city-maintenance-workshop', 'city-technician-work'];
+    const create = {
+        asset_id: 'fixture-asset', title: 'Replace valve', priority: 'high',
+        scheduled_date: '2026-12-16', description: 'Synthetic test order', estimated_cost: '125.75',
+    };
+    const complete = {
+        work_order_id: 'fixture-order', work_performed: ' Replaced valve ',
+        actual_cost: '0', notes: ' Confirmed no leak ',
+    };
+    const cancel = { work_order_id: 'fixture-order', notes: ' Crew rescheduled ' };
+    const phases = [
+        { op: 'create', values: create, expected: { status: 'scheduled', estimated_cost: 125.75 } },
+        { op: 'complete', values: complete, expected: {
+            status: 'completed', work_performed: 'Replaced valve', actual_cost: 0, notes: 'Confirmed no leak',
+        } },
+        { op: 'cancel', values: cancel, expected: { status: 'cancelled', notes: 'Crew rescheduled' } },
+    ];
+    const run = (workflow, id, input) => {
+        const node = workflow.nodes.find((entry) => entry.id === id);
+        assert.equal(node?.type, 'code', 'Only the local code node is evaluated; HTTP nodes are never run');
+        return JSON.parse(JSON.stringify(vm.runInNewContext(
+            `(function () { ${node.parameters.code}\n })()`,
+            { $input: input, $now: now },
+            { timeout: 1000 },
+        )));
+    };
+
+    for (const bundleId of bundles) {
+        const widgets = readWorkflow(`plugins/${bundleId}.plugin.json`).plugin.widgets;
+        for (const { op, values, expected } of phases) {
+            if (bundleId === 'city-technician-work' && op === 'cancel') continue;
+            await t.test(`${bundleId} / ${op}`, () => {
+                const formId = `maintenance-${op}`;
+                const form = widgets.find((widget) => widget.id === formId);
+                assert.equal(form?.type, 'form');
+                assert.deepEqual(form.fields.map((field) => field.name).sort(), Object.keys(values).sort());
+                const submit = widgets.find((widget) => widget.id === form.onSubmit);
+                assert.equal(submit.operation.target, formId);
+                const fields = {};
+                for (const mapping of submit.operation.mappings) {
+                    assert.equal(mapping.source, 'event');
+                    assert.equal(mapping.value, `values.${mapping.field}`);
+                    fields[mapping.field] = values[mapping.field];
+                }
+                assert.deepEqual(fields, values);
+
+                const workflow = readWorkflow(`plugins/workflows/city-${formId}.workflow.json`);
+                const envelope = {
+                    pluginId: bundleId, widgetId: formId, product: 'city', resource: 'maintenance',
+                    submittedBy: 'fixture-member', submittedAt: now, action: op, fields,
+                };
+                const action = run(workflow, 'validate-envelope', envelope);
+                const existing = { status: 'in_progress', asset_id: 'fixture-asset', unrelated: 'keep', comments: [] };
+                const output = op === 'create' ? action : run(workflow, 'merge-record', {
+                    statusCode: 200, input: action, body: { data: existing, version: 7 },
+                });
+                for (const [field, value] of Object.entries(expected)) {
+                    assert.deepEqual(output.body.data[field], value, `${field} survives the contract`);
+                }
+                assert.equal(output.body.publish, false);
+                if (op !== 'create') {
+                    assert.equal(output.body.data.unrelated, 'keep');
+                    assert.equal(output.body.ifVersion, 7);
+                }
+            });
+        }
+    }
+});
